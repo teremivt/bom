@@ -551,6 +551,23 @@
       }
       .tile.is-cut::after { content: "✂"; color: #fff; text-shadow: 0 1px 3px #000; }
       .tile.is-safe { outline: 3px solid var(--green); outline-offset: -1px; box-shadow: 0 0 14px rgba(47, 191, 151, .5); }
+      /* equipment modes (swap / ≠ token): selectable & selected tiles */
+      .tile.selectable { outline: 3px solid var(--yellow); outline-offset: 2px; cursor: pointer !important; }
+      .tile.selected { outline: 3px solid var(--green); outline-offset: 2px; box-shadow: 0 0 16px rgba(47, 191, 151, .65); }
+      /* ≠ token: faithful to the physical game — a chunky yellow-orange
+         square token with a black ≠, centred on the shared edge of the two
+         tiles so half of it lies on each card. It is drawn on the pair's
+         right-hand tile, centred on that tile's left edge. */
+      .tile .neq-flag {
+        position: absolute; top: 50%; left: 0; transform: translate(calc(-50% - 4px), -50%); z-index: 6;
+        width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(180deg, #ffd94d 0%, #ffc81f 45%, #f59e0b 100%);
+        color: #161006;
+        border: 2px solid #7a4d00; border-radius: 9px;
+        box-shadow: 0 3px 0 #7a4d00, 0 5px 10px rgba(0, 0, 0, .55), inset 0 2px 0 rgba(255, 246, 210, .8), inset 0 -3px 0 rgba(146, 90, 0, .35);
+        font-size: 1.75rem; font-weight: 900; font-family: inherit; line-height: 1;
+        pointer-events: none;
+      }
       .tile .info-flag { background: var(--green); border: 1px solid #0b3d2f; box-shadow: 0 2px 0 #0b3d2f; }
       .tile .not-flag { background: #0d1728; border-color: var(--red); color: #ff8a7a; }
       .stand-label { color: var(--muted); font-family: var(--head-font); font-weight: 700; }
@@ -617,7 +634,7 @@
     <main>
       <!-- ================= SETUP ================= -->
       <section id="setupView">
-        <h1>ボムバスターズオンライン</h1>
+        <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月18日13:01</span></h1>
         <div class="wire-strip" aria-hidden="true"></div>
 
         <div class="panel">
@@ -690,7 +707,7 @@
               <li><strong>ソロカット：</strong>ある値の青4本全部を自分が持っている、または2本が切断済みで残り2本を自分が持っている場合、その値のタイルをまとめて切断できます。</li>
               <li><strong>赤の安全化（M3以降）：</strong>自分の残りタイルが全部赤だけになったら、すべて公開して安全化できます。</li>
               <li><strong>手番：</strong>成功・失敗に関わらず次の人へ。手札が空の人はスキップ。</li>
-              <li><strong>装備（M3以降）：</strong>装備カードの値のコードが2本切れると使用可能に（ミッション中1回だけ）。ダブル探知機は全員が1回ずつ、デュオカットで同じスタンドの2本を同時に指せます（黄は対象外）。スタビライザーを使うとダイヤルが進まず爆発もしません（宣言前に使用）。</li>
+              <li><strong>装備（M3以降）：</strong>装備カードの値のコードが2本切れると使用可能に（ミッション中1回だけ）。フツーノ探知機は全員が1回ずつ、デュオカットで同じスタンドの2本を同時に指せます（黄は対象外）。万能氷を使うとダイヤルが進まず爆発もしません（宣言前に使用）。</li>
               <li><strong>会話の制限：</strong>自分の手札の値や、自分の推理・結論を口に出すのは禁止です。話せるのは特殊ルールや装備の使い方などの相談だけ。</li>
               <li><strong>失敗したら：</strong>新しいコードで再挑戦し、隊長は新しいコードから引き直して、同じミッションを最初からやり直します。</li>
             </ul>
@@ -719,6 +736,8 @@
 
         <div id="outcomeArea"></div>
 
+        <div id="equipModeArea"></div>
+
         <div class="panel hidden" id="missionRulesPanel">
           <h2>このミッションの特殊ルール</h2>
           <div id="missionRulesBody"></div>
@@ -743,10 +762,10 @@
 
         <div class="panel" id="equipPanel">
           <h2>装備カード</h2>
-          <h3>ダブル探知機（全員1回ずつ）</h3>
+          <h3>フツーノ探知機（全員1回ずつ）</h3>
           <div id="detectorList"></div>
           <div id="equipList"></div>
-          <p class="hint">装備は、その値のコードが2本切れると使用可能（✓）になります。使用はミッション中1回だけ。効果の相談は通話で。スタビライザーを使うと起爆ダイヤルが進まず、爆発もしません（宣言の前に使うこと）。</p>
+          <p class="hint">装備は全て最初から使用可能（✓）です。使用はミッション中1回だけ。イレカエレシーバーは自分のタイル1枚と仲間のタイル1枚を実際に交換でき、コトナルラベルは隣り合う2本に≠トークンを置けます。効果の相談は通話で。万能氷を使うと起爆ダイヤルが進まず、爆発もしません（宣言の前に使うこと）。</p>
         </div>
 
         <div class="panel">
@@ -1206,6 +1225,11 @@
       }
       deck.forEach(function (tile, i) { stands[i % stands.length].tiles.push(tile); });
       stands.forEach(function (st) { st.tiles.sort(function (a, b) { return a.sort - b.sort; }); });
+      // Stable tile IDs (deterministic from the seed on every terminal).
+      // Public state (cut/info/safe, ≠ tokens) is keyed by tile ID, and
+      // swaps are recorded as ID pairs, so state travels with the tile.
+      var tileSeq = 0;
+      stands.forEach(function (st) { st.tiles.forEach(function (t) { t.id = "t" + (tileSeq++); }); });
 
       // equipment: one card per player, values drawn from 1..12
       var equip = [];
@@ -1222,27 +1246,27 @@
 
     /* ---------- equipment effects (the 12 physical cards; card number = unlock value) ---------- */
     var EQUIP_INFO = {
-      1:  { name: "ラベル ≠（Label ≠）", timing: "いつでも",
-            effect: "自分の隣り合う2本のコード（値が異なるもの）の前に「≠」トークンを置く。1本は切断済みでもよい。黄2本・赤2本は常に同じ値扱いで「異なる」組み合わせにならない。" },
-      2:  { name: "トランシーバー（Talkies-walkies）", timing: "いつでも",
+      1:  { name: "コトナルラベル", timing: "いつでも",
+            effect: "隣り合う数字の違う2本のコードの前に「≠」トークンを置く。片方は切断済みでもよい。黄2本・赤2本は不可。" },
+      2:  { name: "イレカエレシーバー", timing: "いつでも",
             effect: "コード2本を交換する。自分の未切断コード1本を裏向きで仲間1人の前に置き、その仲間も同じことをする。各自新しいコードを自分のスタンドに並べる。黄・赤も交換可。" },
-      3:  { name: "トリプル探知機3000（Triple detector 3000）", timing: "自分のターン",
-            effect: "デュオカットの際、1つの値（黄除く）を宣言して仲間のスタンドのコード3本を指定できる（ダブル探知機の3本版）。" },
-      4:  { name: "ポストイット（Post-it）", timing: "いつでも",
+      3:  { name: "ミッツケル探知機", timing: "自分のターン",
+            effect: "カット時、数字を宣言してコードを3本指定できる。" },
+      4:  { name: "ヒント付箋", timing: "いつでも",
             effect: "自分の青コード1本の前に情報トークンを1つ置く。" },
-      5:  { name: "スーパー探知機（Super detector）", timing: "自分のターン",
-            effect: "デュオカットの際、1つの値（黄除く）を宣言して仲間のスタンド1台まるごとを指定できる。" },
-      6:  { name: "リワインダー（Rewinder）", timing: "いつでも",
-            effect: "起爆ダイヤルを1目盛り戻す。" },
-      7:  { name: "非常用バッテリー（Emergency Batteries）", timing: "いつでも",
-            effect: "使用済みのキャラクターカードを1枚か2枚、表向きに戻す。その個人装備が再び使えるようになる。" },
-      8:  { name: "ジェネラルレーダー（General Radar）", timing: "いつでも",
+      5:  { name: "スーパー探知機", timing: "自分のターン",
+            effect: "「この中のどれかは〇ですか？」など、1人の手札全部を指定できる。(黄は不可)" },
+      6:  { name: "失敗帳消し機", timing: "いつでも",
+            effect: "ミスを1減らす。" },
+      7:  { name: "非常電池", timing: "いつでも",
+            effect: "使用済みのフツーノ探知機を2枚まで未使用に戻せる。" },
+      8:  { name: "なんでもレーダー", timing: "いつでも",
             effect: "数字を1つ（1〜12）宣言する。全プレイヤーは、その値の未切断の青コードを自分のスタンドに少なくとも1本持っていれば「はい」と答える。スタンド2台のプレイヤーはスタンドごとに答える。" },
-      9:  { name: "スタビライザー（Stabilizer）", timing: "ターン開始時",
-            effect: "デュオカットの前に使う。このターンは失敗しても起爆ダイヤルは進まず、赤を指しても爆発しない。間違った指定では通常通り情報トークンが置かれる。" },
-      10: { name: "X or Y レイ（X or Y ray）", timing: "自分のターン",
+      9:  { name: "万能氷", timing: "ターン開始時",
+            effect: "カットの前に使用。このターンは失敗してもミスにならず、赤を指しても爆発しない。間違った指定で通常通り公開ができる。" },
+      10: { name: "ドッチカアタ・レイ", timing: "自分のターン",
             effect: "デュオカットの際、コード1本を指定して値を2つ宣言できる（黄も対象）。その2つの値を両方とも自分が持っていなければならない。" },
-      11: { name: "コーヒーサーモス（Coffee thermos）", timing: "自分のターン",
+      11: { name: "いつでもコーヒー", timing: "自分のターン",
             effect: "自分のターンをパスし、次に行動するプレイヤーを（相談なしで）選ぶ。その後はそのプレイヤーから時計回り。" },
       12: { name: "ラベル =（Label =）", timing: "いつでも",
             effect: "自分の隣り合う2本のコード（値が同じもの）の前に「=」トークンを置く。1本は切断済みでもよい。黄2本・赤2本は常に同じ値扱い。" }
@@ -1254,24 +1278,75 @@
     function freshPlay() {
       return {
         turn: setup.captain, miss: 0, outcome: null,
-        own: {},        // SHARED public state for ALL tiles: key -> {cut, info, safe} (synced via MQTT)
+        own: {},        // SHARED public state for ALL tiles: tileId -> {cut, info, safe} (synced via MQTT)
+        swaps: [],      // イレカエレシーバー: exchanged tile-ID pairs, applied over the seeded deal (synced)
+        neqPairs: [],   // コトナルラベル: [{a, b}] tile-ID pairs carrying a ≠ token (synced)
         detectorUsed: (function () { var a = []; for (var i = 0; i < setup.players; i++) a.push(false); return a; })()
       };
     }
-    function tileKey(si, ti) { return si + ":" + ti; }
-    function ownState(key) {
-      if (!play.own[key]) play.own[key] = { cut: false, info: false, safe: false };
-      return play.own[key];
+    function ownState(tileId) {
+      if (!play.own[tileId]) play.own[tileId] = { cut: false, info: false, safe: false };
+      return play.own[tileId];
     }
+    function tileState(tile) { return play.own[tile.id] || { cut: false, info: false, safe: false }; }
+    function findTilePos(stands, tileId) {
+      for (var si = 0; si < stands.length; si++) {
+        for (var ti = 0; ti < stands[si].tiles.length; ti++) {
+          if (stands[si].tiles[ti].id === tileId) return { si: si, ti: ti };
+        }
+      }
+      return null;
+    }
+    // Rebuild the effective stands from the seeded deal + the swap list.
+    // After each exchange the two affected stands re-sort by tile value,
+    // matching the usual stand ordering.
+    function rebuildStands() {
+      if (!game || !game.baseStands) return;
+      var stands = JSON.parse(JSON.stringify(game.baseStands));
+      (play && play.swaps ? play.swaps : []).forEach(function (pair) {
+        var a = findTilePos(stands, pair[0]), b = findTilePos(stands, pair[1]);
+        if (!a || !b) return;
+        var tmp = stands[a.si].tiles[a.ti];
+        stands[a.si].tiles[a.ti] = stands[b.si].tiles[b.ti];
+        stands[b.si].tiles[b.ti] = tmp;
+        var bySort = function (x, y) { return x.sort - y.sort; };
+        stands[a.si].tiles.sort(bySort);
+        if (b.si !== a.si) stands[b.si].tiles.sort(bySort);
+      });
+      game.stands = stands;
+    }
+    function tileHasNeq(tileId) {
+      if (!play || !play.neqPairs) return false;
+      for (var i = 0; i < play.neqPairs.length; i++) {
+        if (play.neqPairs[i].a === tileId || play.neqPairs[i].b === tileId) return true;
+      }
+      return false;
+    }
+    // One ≠ token per pair: it is drawn only on the RIGHT-hand tile of the
+    // pair, centred on that tile's left edge, so it straddles the boundary
+    // between the two tiles instead of looking like two separate tokens.
+    function neqFlagHere(tile, si, ti) {
+      if (!play || !play.neqPairs) return false;
+      for (var i = 0; i < play.neqPairs.length; i++) {
+        var p = play.neqPairs[i];
+        var otherId = p.a === tile.id ? p.b : (p.b === tile.id ? p.a : null);
+        if (!otherId) continue;
+        var op = findTilePos(game.stands, otherId);
+        if (op && op.si === si && op.ti < ti) return true;
+      }
+      return false;
+    }
+    /* Local-only equipment interaction mode (never synced until completed):
+       { type: "swap" | "neq", equipIdx, firstId, msg } */
+    var equipMode = null;
     function isMine(stand) { return stand.player === setup.me; }
     function myStands() { return game.stands.map(function (st, si) { return { st: st, si: si }; }).filter(function (x) { return isMine(x.st); }); }
     function playerStands(p) { return game.stands.map(function (st, si) { return { st: st, si: si }; }).filter(function (x) { return x.st.player === p; }); }
     function playerRemaining(p) {
       var n = 0;
       playerStands(p).forEach(function (x) {
-        x.st.tiles.forEach(function (t, ti) {
-          var key = tileKey(x.si, ti);
-          var o = play.own[key]; if (!o || (!o.cut && !o.safe)) n++;
+        x.st.tiles.forEach(function (t) {
+          var o = play.own[t.id]; if (!o || (!o.cut && !o.safe)) n++;
         });
       });
       return n;
@@ -1281,8 +1356,7 @@
       var yellowCut = 0, redSafe = 0, resolved = 0, unknownCut = 0;
       game.stands.forEach(function (st, si) {
         st.tiles.forEach(function (t, ti) {
-          var key = tileKey(si, ti);
-          var o = play.own[key];
+          var o = play.own[t.id];
           if (o && o.cut) { resolved++; if (t.type === "blue") blue[t.value]++; else if (t.type === "yellow") yellowCut++; else if (t.type === "red") redSafe++; }
           else if (o && o.safe) { resolved++; redSafe++; }
         });
@@ -1301,15 +1375,76 @@
       var bot = document.createElement("span"); bot.className = "t-num t-bot" + sm + (underline ? " u" : ""); bot.textContent = numText;
       b.appendChild(top); b.appendChild(mid); b.appendChild(bot);
     }
+    function equipTileClass(tile, mine) {
+      if (!equipMode) return "";
+      if (equipMode.firstId === tile.id) return " selected";
+      var o = tileState(tile);
+      if (equipMode.type === "swap") {
+        if (o.cut || o.safe) return "";
+        if (!equipMode.firstId) return mine ? " selectable" : "";
+        return mine ? "" : " selectable";
+      }
+      if (equipMode.type === "neq") {
+        if (!mine) return "";
+        if (!equipMode.firstId) return " selectable";
+        var fp = findTilePos(game.stands, equipMode.firstId);
+        var cp = findTilePos(game.stands, tile.id);
+        if (fp && cp && fp.si === cp.si && Math.abs(fp.ti - cp.ti) === 1) return " selectable";
+        return "";
+      }
+      return "";
+    }
+    function handleEquipTileClick(si, ti, mine) {
+      var tile = game.stands[si].tiles[ti];
+      var o = tileState(tile);
+      if (equipMode.type === "swap") {
+        if (!equipMode.firstId) {
+          if (!mine) { equipMode.msg = "まず自分のタイルを選んでください。"; renderPlay(); return; }
+          if (o.cut || o.safe) { equipMode.msg = "未切断のタイルだけ交換できます。"; renderPlay(); return; }
+          equipMode.firstId = tile.id; equipMode.msg = ""; renderPlay(); return;
+        }
+        if (mine) {
+          if (tile.id === equipMode.firstId) { equipMode.firstId = null; equipMode.msg = ""; }
+          else if (!o.cut && !o.safe) { equipMode.firstId = tile.id; equipMode.msg = ""; }
+          else equipMode.msg = "未切断のタイルだけ交換できます。";
+          renderPlay(); return;
+        }
+        if (o.cut || o.safe) { equipMode.msg = "未切断のタイルだけ交換できます。"; renderPlay(); return; }
+        play.swaps.push([equipMode.firstId, tile.id]);
+        game.equip[equipMode.equipIdx].used = true;
+        equipMode = null;
+        rebuildStands();
+        publishAndRender();
+        return;
+      }
+      /* neq (コトナルラベル) */
+      if (!mine) { equipMode.msg = "自分のスタンドのタイルを選んでください。"; renderPlay(); return; }
+      if (!equipMode.firstId) { equipMode.firstId = tile.id; equipMode.msg = ""; renderPlay(); return; }
+      if (tile.id === equipMode.firstId) { equipMode.firstId = null; equipMode.msg = ""; renderPlay(); return; }
+      var fp = findTilePos(game.stands, equipMode.firstId);
+      var cp = findTilePos(game.stands, tile.id);
+      if (!fp || !cp || fp.si !== cp.si || Math.abs(fp.ti - cp.ti) !== 1) {
+        equipMode.msg = "隣り合う2本を選んでください。"; renderPlay(); return;
+      }
+      var firstTile = game.stands[fp.si].tiles[fp.ti];
+      var vKey = function (t) { return t.type === "blue" ? "B" + t.value : t.type; };
+      if (vKey(firstTile) === vKey(tile)) {
+        equipMode.msg = "値が異なる2本の組み合わせにだけ置けます。"; renderPlay(); return;
+      }
+      play.neqPairs.push({ a: equipMode.firstId, b: tile.id });
+      game.equip[equipMode.equipIdx].used = true;
+      equipMode = null;
+      publishAndRender();
+    }
     function tileEl(tile, si, ti, mine) {
-      var key = tileKey(si, ti);
+      var modeCls = equipTileClass(tile, mine);
       var b = document.createElement("button");
       b.type = "button";
       var pos = document.createElement("span"); pos.className = "t-pos"; pos.textContent = String.fromCharCode(65 + ti);
       b.appendChild(pos);
       if (mine) {
-        var o = play.own[key] || { cut: false, info: false, safe: false };
-        b.className = "tile " + tile.type + (o.cut ? " is-cut" : "") + (o.safe ? " is-safe" : "");
+        var o = tileState(tile);
+        b.className = "tile " + tile.type + (o.cut ? " is-cut" : "") + (o.safe ? " is-safe" : "") + modeCls;
         var numText, midHtml, labelText;
         if (tile.type === "blue") { numText = String(tile.value); midHtml = wireSvg(); labelText = "青コード " + tile.value; }
         else if (tile.type === "yellow") { numText = fmtSort(tile.sort); midHtml = '<span class="t-switch" aria-hidden="true"></span>'; labelText = "黄コード（並び値 " + numText + "）"; }
@@ -1317,15 +1452,22 @@
         tileFace(b, numText, midHtml, tile.type === "blue" && (tile.value === 6 || tile.value === 9));
         if (o.info) { var f = document.createElement("span"); f.className = "info-flag"; f.textContent = "公開中"; b.appendChild(f); }
         b.setAttribute("aria-label", "自分のタイル " + String.fromCharCode(65 + ti) + " " + labelText);
-        b.addEventListener("click", function () { openOwnSheet(si, ti); });
+        b.addEventListener("click", function () {
+          if (equipMode) { handleEquipTileClick(si, ti, true); return; }
+          openOwnSheet(si, ti);
+        });
       } else {
-        var sh = play.own[key] || { cut: false, info: false, safe: false };
+        var sh = tileState(tile);
         var cls2 = "tile back";
         if (sh.info) cls2 += " known";
         if (sh.cut) cls2 += " is-cut";
         if (sh.safe) cls2 += " is-safe";
+        cls2 += modeCls;
         b.className = cls2;
-        b.style.cursor = "default";
+        b.style.cursor = modeCls.indexOf("selectable") >= 0 || modeCls.indexOf("selected") >= 0 ? "pointer" : "default";
+        b.addEventListener("click", function () {
+          if (equipMode) handleEquipTileClick(si, ti, false);
+        });
         if (!sh.info) {
           var midOnly = document.createElement("span"); midOnly.className = "t-mid full"; midOnly.innerHTML = wireSvg();
           b.appendChild(midOnly);
@@ -1338,6 +1480,10 @@
           var f2 = document.createElement("span"); f2.className = "info-flag"; f2.textContent = "公開中"; b.appendChild(f2);
         }
         b.setAttribute("aria-label", "他人のタイル " + String.fromCharCode(65 + ti) + (sh.info ? "（公開中）" : "") + (sh.cut ? "（切断済み）" : ""));
+      }
+      if (neqFlagHere(tile, si, ti)) {
+        var nf = document.createElement("span"); nf.className = "neq-flag"; nf.textContent = "≠";
+        b.appendChild(nf);
       }
       return b;
     }
@@ -1356,18 +1502,22 @@
       var html = "";
       function chipsFor(info, label, cls) {
         if (!info || info.candidates.length === 0) return "";
+        // Count line in the status bar, right under the total wire count:
+        // 「黄コード：○本」/「赤コード：○本」, colour-coded and
+        // right-aligned (.color-line). Shown whenever this colour is in
+        // the mission (candidates exist), whether or not it is uncertain.
+        var s = "<div class='color-line " + cls + "'>" + label + info.used.length + "本</div>";
         if (info.uncertain) {
-          // 「N out of M」only: candidate chips show the value alone (no「？」).
-          var s = "<div class='chips'><strong style='font-size:.85rem;'>" + label + "</strong>";
+          // 「N out of M」only: candidate chips show the value alone (no「？」)
+          // and NO colour label — the label belongs to the count line above.
+          s += "<div class='chips'>";
           info.candidates.forEach(function (v) {
             s += "<span class='chip " + cls + " cand'>" + fmtSort(v) + "</span>";
           });
-          s += "<span class='hint' style='margin:0;'>候補" + info.candidates.length + "本中" + "一部が投入（どれかは不明）</span>";
-          return s + "</div>";
+          s += "<span class='hint' style='margin:0;'>この" + info.candidates.length + "本のうち何本か投入</span>";
+          s += "</div>";
         }
-        // Every other red/yellow wire (random-drawn or fixed-value alike):
-        // count only — the actual value (e.g. 6.5) is never shown.
-        return "<div class='color-line " + cls + "'>" + label + info.used.length + "本</div>";
+        return s;
       }
       html += chipsFor(game.yellowInfo, "黄コード：", "yellow");
       html += chipsFor(game.redInfo, "赤コード：", "red");
@@ -1396,7 +1546,7 @@
         var gf = setup.missMax <= 1 ? 1 : (i - 1) / (setup.missMax - 1);
         pips += "<span class='g-seg" + (play.miss >= i ? " on" : "") + "' style='--gf:" + gf.toFixed(2) + "'></span>";
       }
-      pips += "<span class='g-skull" + (play.miss >= setup.missMax ? " boom" : "") + "'>☠</span></span>";
+      pips += "</span>";
       $("stPips").innerHTML = pips;
       $("stMissText").textContent = "ミス " + play.miss + " / " + setup.missMax;
       // miss label colour: white while no misses yet; once misses start it
@@ -1415,8 +1565,28 @@
       // outcome
       var oa = $("outcomeArea"); oa.innerHTML = "";
       if (play.outcome === "win") oa.innerHTML = "<div class='banner win'>ミッション成功！ 全コード切断おつかれさま。次のミッションへ進めます。</div>";
-      else if (play.outcome === "boom") oa.innerHTML = "<div class='banner boom'>爆発…ミッション失敗。新しいコードで再挑戦して（隊長は引き直し）、同じミッションを最初からやり直そう。</div>";
+      else if (play.outcome === "boom") oa.innerHTML = "<div class='banner boom'>爆発…ミッション失敗。同じミッションを最初からやり直そう。</div>";
       else if (play.miss >= setup.missMax) oa.innerHTML = "<div class='banner boom'>起爆ダイヤルが最後のスペースに到達…爆発・ミッション失敗。</div>";
+      // equipment interaction mode banner (local mode, visible until done/cancelled)
+      var ema = $("equipModeArea");
+      if (!equipMode) { ema.innerHTML = ""; }
+      else {
+        var emTitle = equipMode.type === "swap" ? "イレカエレシーバー：入れ替え中" : "コトナルラベル：≠トークン配置中";
+        var emInstr;
+        if (equipMode.type === "swap") {
+          emInstr = equipMode.firstId
+            ? "①で自分のタイルを選びました。② 仲間のスタンドの未切断タイルを1枚タップすると、2枚が入れ替わります（並びは値の昇順に直ります）。"
+            : "① 自分の未切断タイルを1枚タップして選んでください（黄・赤も可）。";
+        } else {
+          emInstr = equipMode.firstId
+            ? "1本目を選びました。同じスタンドで隣り合う、もう1本（値が異なるもの）をタップすると≠トークンを置きます。"
+            : "自分のスタンドで、隣り合う2本のうち1本目をタップしてください（1本は切断済みでも可）。";
+        }
+        ema.innerHTML = "<div class='banner note'><strong>" + emTitle + "</strong><br>" + emInstr +
+          (equipMode.msg ? "<br><span style='color:var(--red); font-weight:800;'>" + equipMode.msg + "</span>" : "") +
+          "<br><button type='button' class='btn' id='equipCancelBtn' style='margin-top:8px;'>キャンセル</button></div>";
+        $("equipCancelBtn").addEventListener("click", function () { equipMode = null; renderPlay(); });
+      }
       // mission special rules panel
       var mrp = $("missionRulesPanel"), mrb = $("missionRulesBody");
       if (!m.rules && !m.tpText && m.conf !== "中") { mrp.classList.add("hidden"); }
@@ -1477,22 +1647,43 @@
         ep.classList.remove("hidden");
         var el = $("equipList"); el.innerHTML = "";
         game.equip.forEach(function (eq, idx) {
-          var unlocked = prog.blue[eq.value] >= 2;
+          var unlocked = true; /* debug: all 12 equipment cards usable from the start (the once-per-mission limit still applies) */
           var card = document.createElement("div");
           card.className = "equip-card" + (unlocked && !eq.used ? " unlocked" : "") + (eq.used ? " used" : "");
           var val = document.createElement("span"); val.className = "e-val"; val.textContent = eq.value;
           var info = EQUIP_INFO[eq.value];
           var txt = document.createElement("span");
-          txt.innerHTML = "<strong>" + (info ? escHtml(info.name) : "装備カード " + (idx + 1)) + "</strong>（値 " + eq.value + "）" +
+          txt.innerHTML = "<strong>" + (info ? escHtml(info.name) : "装備カード " + (idx + 1)) + "</strong>" +
             (info ? " <span class='e-timing'>" + escHtml(info.timing) + "</span>" : "") +
             "<br><span class='hint' style='margin:0;'>" +
-            (eq.used ? "使用済み" : unlocked ? "使用可能 ✓（値" + eq.value + "が2本切断済み）" : "未解禁（値" + eq.value + "の切断 " + prog.blue[eq.value] + " / 2 本）") + "</span>";
+            (eq.used ? "使用済み" : "使用可能 ✓") + "</span>";
           var btn = document.createElement("button");
           btn.type = "button"; btn.className = "btn" + (eq.used ? "" : " primary");
-          btn.textContent = eq.used ? "未使用に戻す" : "使ったことにする";
+          btn.textContent = eq.used ? "未使用に戻す" : (equipMode && equipMode.equipIdx === idx ? "キャンセル" : "使ったことにする");
           btn.disabled = !eq.used && !unlocked;
           btn.style.marginLeft = "auto";
-          btn.addEventListener("click", function () { eq.used = !eq.used; publishAndRender(); });
+          btn.addEventListener("click", function () {
+            // イレカエレシーバー (2) and コトナルラベル (1) run an interactive
+            // mode first; "used" is only confirmed when the action completes.
+            if ((eq.value === 2 || eq.value === 1) && !eq.used) {
+              if (equipMode && equipMode.equipIdx === idx) { equipMode = null; renderPlay(); return; }
+              equipMode = { type: eq.value === 2 ? "swap" : "neq", equipIdx: idx, firstId: null, msg: "" };
+              renderPlay();
+              var target = equipMode.type === "swap" ? $("equipModeArea") : $("myHandPanel");
+              if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+              return;
+            }
+            if ((eq.value === 2 || eq.value === 1) && eq.used) {
+              // Undoing the mark also undoes that card's recorded action.
+              eq.used = false;
+              if (equipMode && equipMode.equipIdx === idx) equipMode = null;
+              if (eq.value === 2 && play.swaps.length) { play.swaps.pop(); rebuildStands(); }
+              if (eq.value === 1 && play.neqPairs.length) { play.neqPairs.pop(); }
+              publishAndRender();
+              return;
+            }
+            eq.used = !eq.used; publishAndRender();
+          });
           card.appendChild(val); card.appendChild(txt); card.appendChild(btn);
           if (info) {
             var eff = document.createElement("div");
@@ -1507,7 +1698,7 @@
           (function (p) {
             var row = document.createElement("div"); row.className = "equip-card" + (play.detectorUsed[p] ? " used" : "");
             var t = document.createElement("span");
-            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='hint' style='margin:0;'>" + (play.detectorUsed[p] ? "使用済み" : "未使用（デュオカットで2本同時指し可・黄は対象外）") + "</span>";
+            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='hint' style='margin:0;'>" + (play.detectorUsed[p] ? "使用済み" : "未使用（カット時、2本同時指定が可能。黄は不可）") + "</span>";
             var b = document.createElement("button");
             b.type = "button"; b.className = "btn" + (play.detectorUsed[p] ? "" : " primary");
             b.textContent = play.detectorUsed[p] ? "未使用に戻す" : "使ったことにする";
@@ -1534,8 +1725,7 @@
 
     function openOwnSheet(si, ti) {
       var tile = game.stands[si].tiles[ti];
-      var key = tileKey(si, ti);
-      var o = ownState(key);
+      var o = ownState(tile.id);
       var label = tile.type === "blue" ? "青コード " + tile.value : tile.type === "yellow" ? "黄コード（並び値 " + fmtSort(tile.sort) + "）" : "赤コード（並び値 " + fmtSort(tile.sort) + "）";
       openSheet("自分のタイル " + String.fromCharCode(65 + ti) + "：" + label, function (body) {
         function mkBtn(text, active, fn, large, parent) {
@@ -1554,7 +1744,7 @@
           body.appendChild(p);
         }
         body.appendChild(actionRow);
-        mkBtn(o.cut ? "切断済みを取り消す" : "切る", o.cut, function () { o.cut = !o.cut; if (o.cut) o.safe = false; }, true, actionRow);
+        mkBtn(o.cut ? "切断済みを取り消す" : "切る", o.cut, function () { o.cut = !o.cut; if (o.cut) { o.safe = false; if (tile.type === "red") play.miss = setup.missMax; } }, true, actionRow);
         if (tile.type === "red" && game.cfg.equip) {
           mkBtn(o.safe ? "安全化を取り消す" : "安全化", o.safe, function () { o.safe = !o.safe; if (o.safe) o.cut = false; }, true, actionRow);
         }
@@ -1581,6 +1771,8 @@
         nameFrom: setup.me, name: setup.myName,
         turn: play.turn, miss: play.miss, outcome: play.outcome,
         tiles: play.own,
+        swaps: play.swaps.map(function (p) { return p.slice(); }),
+        neqPairs: play.neqPairs.map(function (p) { return { a: p.a, b: p.b }; }),
         equipUsed: game.equip.map(function (e) { return !!e.used; }),
         detectorUsed: play.detectorUsed.slice()
       };
@@ -1596,6 +1788,9 @@
     function applyRemoteState(msg) {
       play.turn = msg.turn; play.miss = msg.miss; play.outcome = msg.outcome || null;
       play.own = (msg.tiles && typeof msg.tiles === "object") ? msg.tiles : {};
+      play.swaps = Array.isArray(msg.swaps) ? msg.swaps.filter(function (p) { return Array.isArray(p) && p.length === 2; }) : [];
+      play.neqPairs = Array.isArray(msg.neqPairs) ? msg.neqPairs.filter(function (p) { return p && typeof p.a === "string" && typeof p.b === "string"; }) : [];
+      rebuildStands();
       if (Array.isArray(msg.equipUsed)) game.equip.forEach(function (e, i) { if (i < msg.equipUsed.length) e.used = !!msg.equipUsed[i]; });
       if (Array.isArray(msg.detectorUsed)) play.detectorUsed = msg.detectorUsed.slice();
       renderPlay();
@@ -1703,8 +1898,11 @@
       }
       setup.captain = randomCaptain(setup.code, setup.players);
       remoteNames = {};
+      equipMode = null;
       game = generateGame();
+      game.baseStands = JSON.parse(JSON.stringify(game.stands));
       play = freshPlay();
+      rebuildStands();
       $("setupView").classList.add("hidden");
       $("playView").classList.remove("hidden");
       renderPlay();
