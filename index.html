@@ -1027,7 +1027,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月18日23:44</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日00:05</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -1142,7 +1142,6 @@
           <h2>切断の進捗</h2>
           <div class="track-grid" id="trackGrid"></div>
           <div class="chips" id="trackExtra" style="margin-top:10px;"></div>
-          <p class="hint">全員の切断済みタイル（同期された公開状態）から自動で数えています。ある値の青4本がそろうと確定（緑）になります。</p>
         </div>
 
         <div class="panel" id="equipPanel">
@@ -2059,7 +2058,14 @@
         });
       } else {
         var sh = tileState(tile);
-        var cls2 = "tile back";
+        /* 公開 (info) never flips another player's tile: the card
+           stays face-down (back design) and only the info chip
+           placed on top shows the value — the physical game's
+           behaviour. A CUT tile is the opposite case: a cut wire is
+           placed face-up for everyone, so its value shows on the
+           tile face itself on every player's screen. */
+        var faceUp = !!sh.cut;
+        var cls2 = faceUp ? "tile " + tile.type : "tile back";
         if (sh.info) cls2 += " known";
         if (sh.cut) cls2 += " is-cut";
         if (sh.safe) cls2 += " is-safe";
@@ -2069,18 +2075,18 @@
         b.addEventListener("click", function () {
           if (equipMode) handleEquipTileClick(si, ti, false);
         });
-        if (!sh.info) {
+        var nText2, mHtml2;
+        if (tile.type === "yellow") { nText2 = fmtSort(tile.sort); mHtml2 = wireYellowSvg(); }
+        else if (tile.type === "red") { nText2 = fmtSort(tile.sort); mHtml2 = wireRedSvg(); }
+        else { nText2 = String(tile.value); mHtml2 = wireSvg(); }
+        if (faceUp) {
+          tileFace(b, nText2, mHtml2, tile.type === "blue" && (tile.value === 6 || tile.value === 9));
+        } else {
           var midOnly = document.createElement("span"); midOnly.className = "t-mid full back-mid"; midOnly.innerHTML = wireBackSvg();
           b.appendChild(midOnly);
-        } else {
-          var nText2, mHtml2;
-          if (tile.type === "yellow") { nText2 = fmtSort(tile.sort); mHtml2 = wireYellowSvg(); }
-          else if (tile.type === "red") { nText2 = fmtSort(tile.sort); mHtml2 = wireRedSvg(); }
-          else { nText2 = String(tile.value); mHtml2 = wireSvg(); }
-          tileFace(b, nText2, mHtml2, tile.type === "blue" && (tile.value === 6 || tile.value === 9));
-          b.appendChild(infoTokenEl(tile, nText2));
         }
-        b.setAttribute("aria-label", "他人のタイル " + String.fromCharCode(65 + ti) + (sh.info ? "（公開中）" : "") + (sh.cut ? "（切断済み）" : ""));
+        if (sh.info) b.appendChild(infoTokenEl(tile, nText2));
+        b.setAttribute("aria-label", "他人のタイル " + String.fromCharCode(65 + ti) + (sh.info ? "（チップで公開中）" : "") + (sh.cut ? "（切断済み・公開中）" : ""));
       }
       if (neqFlagHere(tile, si, ti)) {
         var nf = document.createElement("span"); nf.className = "neq-flag"; nf.textContent = "≠";
