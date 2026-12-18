@@ -100,7 +100,6 @@
         font-size: 1rem; font-weight: 700;
       }
       .seg button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
-      .seg button.captain-on { background: var(--yellow); border-color: #c79a06; color: var(--yellow-ink); }
       button.btn {
         padding: 10px 16px; border-radius: 10px; border: 1.5px solid var(--line);
         background: var(--panel-2); color: var(--ink); font-size: .95rem; font-weight: 700; cursor: pointer;
@@ -123,9 +122,6 @@
       .stepper { display: flex; align-items: center; gap: 10px; }
       .stepper button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink); font-size: 1.25rem; font-weight: 800; cursor: pointer; }
       .stepper .val { font-size: 1.3rem; font-weight: 800; min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
-      .names-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-      @media (max-width: 480px) { .names-grid { grid-template-columns: 1fr; } }
-
       /* ===== play view ===== */
       .statusbar {
         position: sticky; top: 0; z-index: 30;
@@ -159,6 +155,8 @@
       @media (prefers-color-scheme: dark) { .chip.yellow.cand { color: var(--yellow); } }
 
       .stand-block { margin: 10px 0 4px; }
+      .stands-row { display: flex; gap: 16px; align-items: flex-start; }
+      .stands-row .stand-block { flex: 1 1 0; min-width: 0; }
       .stand-label { font-size: .82rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
       .tiles { display: flex; flex-wrap: nowrap; gap: 7px; }
       .tile {
@@ -198,8 +196,7 @@
       .banner.boom { background: var(--danger-bg); border: 2px solid var(--red); }
       .banner.note { background: var(--blue-soft); border: 1.5px solid var(--blue); font-size: .92rem; text-align: left; font-weight: 600; }
 
-      .track-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-      @media (max-width: 480px) { .track-grid { grid-template-columns: repeat(3, 1fr); } }
+      .track-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; max-width: 680px; }
       .track-cell { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 6px; text-align: center; background: var(--panel-2); }
       .track-cell .v { font-size: 1.15rem; font-weight: 900; font-family: ui-monospace, Menlo, monospace; }
       .track-cell .dots { font-size: .78rem; letter-spacing: .15em; color: var(--blue); font-weight: 900; }
@@ -227,6 +224,9 @@
       }
       .sheet h3 { margin-top: 0; font-size: 1.05rem; }
       .sheet .btn { margin: 4px 0; width: 100%; }
+      .sheet .action-row { display: flex; gap: 8px; }
+      .sheet .action-row .btn { flex: 1 1 0; width: auto; min-width: 0; }
+      .sheet .btn.action-xl { font-size: 1.9rem; padding: 16px; line-height: 1.25; }
       .sheet .btn.active { background: var(--green); border-color: var(--green); color: #fff; }
       .num-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
       .num-pad button { padding: 10px 4px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink); font-weight: 800; cursor: pointer; font-size: .95rem; }
@@ -234,6 +234,16 @@
       .num-pad button.yel[aria-pressed="true"] { background: var(--yellow); color: var(--yellow-ink); border-color: #c79a06; }
       .num-pad button.red[aria-pressed="true"] { background: var(--red); color: #fff; border-color: var(--red-dark); }
       .hidden { display: none !important; }
+      .mission-detail {
+        margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+        border: 1.5px solid var(--line); background: var(--panel-2);
+        font-size: .9rem;
+      }
+      .mission-detail .md-name { font-weight: 800; font-size: 1rem; }
+      .mission-detail .md-comp { font-weight: 700; margin-top: 2px; }
+      .mission-detail p { margin: 6px 0 0; }
+      .mission-detail .md-conf { color: var(--yellow); font-weight: 700; font-size: .82rem; }
+      .rules-text { font-size: .92rem; white-space: pre-wrap; }
     </style>
     <style>
       /* ============================================================
@@ -349,11 +359,6 @@
         border-color: #0b2f4a; color: #fff;
         box-shadow: 0 3px 0 #0b2f4a, 0 0 14px rgba(63, 159, 216, .45), inset 0 1px 0 rgba(220, 245, 255, .5);
       }
-      .seg button.captain-on {
-        background: linear-gradient(180deg, #ffd94d, #ffc81f 55%, #e0a800);
-        border-color: #6b4e00; color: var(--yellow-ink);
-        box-shadow: 0 3px 0 #6b4e00, 0 0 14px rgba(255, 200, 31, .4), inset 0 1px 0 rgba(255, 255, 220, .6);
-      }
       .stepper button {
         background: linear-gradient(180deg, #2b3c58, #1a2942);
         border: 1.5px solid #0a101d; color: #fff;
@@ -379,6 +384,17 @@
         box-shadow: inset 0 0 0 1px var(--blue), 0 0 16px rgba(63, 159, 216, .35);
       }
       .mission-card .m-desc { color: var(--muted); }
+      /* ---- M9 and later: hidden until the toggle slides them open ---- */
+      .mission-late {
+        grid-column: 1 / -1; min-height: 0;
+        display: grid; grid-template-rows: 0fr; opacity: 0;
+        transition: grid-template-rows .55s cubic-bezier(.22, .9, .28, 1), opacity .4s ease;
+      }
+      .mission-late.open { grid-template-rows: 1fr; opacity: 1; }
+      .mission-late-inner { overflow: hidden; min-height: 0; }
+      .mission-late-inner .mission-grid { padding-top: 2px; }
+      #lateMissionBtn { width: 100%; margin-top: 10px; font-family: var(--head-font); letter-spacing: .03em; }
+      @media (prefers-reduced-motion: reduce) { .mission-late { transition: none; } }
       /* ---- status bar ---- */
       .statusbar {
         position: sticky; top: 0; z-index: 30;
@@ -397,13 +413,43 @@
         color: #ff4a33; text-shadow: 0 0 6px rgba(255, 62, 32, .9);
         box-shadow: inset 0 0 10px rgba(0, 0, 0, .85);
       }
-      .turn-line { font-weight: 800; font-size: 1.12rem; }
+      /* ---- total wire count: bomb-timer readout, scary warning style ---- */
+      #stTotal {
+        font-family: var(--led-font); font-size: 1.5rem; font-weight: 400; line-height: 1.25;
+        letter-spacing: .12em; white-space: nowrap;
+        background: #0d0503; border: 2px solid #5a1408; border-radius: 8px; padding: 2px 12px;
+        color: #ff3b1f;
+        text-shadow: 0 0 7px rgba(255, 62, 32, .95), 0 0 20px rgba(255, 62, 32, .5), 0 0 34px rgba(255, 120, 20, .35);
+        box-shadow: inset 0 0 16px rgba(0, 0, 0, .92), inset 0 0 5px rgba(255, 62, 32, .35), 0 0 14px rgba(232, 64, 47, .35);
+        animation: st-total-pulse 1.6s ease-in-out infinite;
+      }
+      @keyframes st-total-pulse {
+        0%, 100% { box-shadow: inset 0 0 16px rgba(0, 0, 0, .92), inset 0 0 5px rgba(255, 62, 32, .35), 0 0 10px rgba(232, 64, 47, .25); }
+        50% { box-shadow: inset 0 0 16px rgba(0, 0, 0, .92), inset 0 0 8px rgba(255, 62, 32, .55), 0 0 22px rgba(232, 64, 47, .6); }
+      }
+      @media (prefers-reduced-motion: reduce) { #stTotal { animation: none; } }
+      .turn-line { font-weight: 800; font-size: 1.68rem; line-height: 1.3; }
+      /* captain badge: outside the red turn banner, attached to its right */
+      .turn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .turn-row .turn-line { margin-top: 4px; }
+      #stCaptainBadge { font-size: .95rem; }
+      .turn-line .t-name { color: var(--yellow); text-shadow: 0 0 10px rgba(255, 200, 31, .45); }
+      .turn-line .badge { font-size: .95rem; vertical-align: middle; }
+      .turn-line.mine {
+        width: fit-content; max-width: 100%;
+        padding: 6px 20px; border-radius: 10px;
+        text-align: left;
+        background: linear-gradient(180deg, #ff6a3d, #e8402f 55%, #c22a18);
+        border: 1.5px solid #5f0f06; color: #fff;
+        text-shadow: 0 1px 2px rgba(90, 10, 0, .6);
+        box-shadow: 0 0 18px rgba(232, 64, 47, .55), inset 0 1px 0 rgba(255, 200, 170, .5);
+      }
       .badge { background: var(--yellow); color: var(--yellow-ink); border: 1px solid #6b4e00; box-shadow: 0 2px 0 #6b4e00; }
       .badge.blue { background: var(--blue); color: #fff; border-color: #0b2f4a; box-shadow: 0 2px 0 #0b2f4a; }
       .badge.gray { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); box-shadow: none; }
       .badge.green { background: var(--green); color: #fff; border-color: #0b3d2f; box-shadow: 0 2px 0 #0b3d2f; }
       /* ---- detonator gauge: yellow -> orange -> red, skull at the end ---- */
-      .detonator strong { font-family: var(--head-font); }
+      .detonator strong { font-family: var(--head-font); font-size: 1.15rem; font-weight: 800; letter-spacing: .03em; }
       .gauge { display: inline-flex; align-items: center; gap: 3px; }
       .g-seg {
         width: 24px; height: 17px; border-radius: 3px; transform: skewX(-14deg);
@@ -432,7 +478,7 @@
       .tile,
       .tile.blue, .tile.yellow, .tile.red, .tile.back, .tile.back.known {
         flex: 1 1 0; min-width: 0; max-width: 76px;
-        width: 58px; min-height: 108px; padding: 7px 3px 8px;
+        width: 58px; min-height: 108px; padding: 19px 3px 8px;
         flex-direction: column; align-items: center; justify-content: flex-start; gap: 0;
         background: linear-gradient(180deg, #333a45 0%, #171b21 22%, #0b0d11 60%, #05070a 100%);
         border: 1.5px solid #000; border-radius: 9px; color: #fff;
@@ -440,7 +486,7 @@
         font-family: var(--head-font);
       }
       .tile:active { transform: translateY(2px); }
-      .tile .t-pos { top: 3px; left: 5px; font-size: .58rem; color: rgba(255, 255, 255, .5); font-family: var(--led-font); opacity: 1; }
+      .tile .t-pos { top: 2px; left: 5px; font-size: 1.16rem; font-weight: 700; color: rgba(255, 255, 255, .65); font-family: var(--led-font); opacity: 1; }
       .tile .t-num {
         font-weight: 800; font-size: 1.32rem; line-height: 1.05; color: #fff;
         text-shadow: 0 2px 3px rgba(0, 0, 0, .8); letter-spacing: .01em;
@@ -464,7 +510,16 @@
         border: 2px solid #4d0801;
         box-shadow: inset 0 -3px 5px rgba(60, 4, 0, .55), inset 0 2px 3px rgba(255, 200, 180, .5), 0 2px 5px rgba(0, 0, 0, .6);
       }
-      .tile.is-cut { opacity: .42; filter: grayscale(.55) brightness(.75); }
+      /* Cut tiles stay face-up like the physical game (a cut wire is placed
+         face-up for everyone to see): only the wire graphic in the middle
+         dims out — the numbers keep full brightness and contrast. */
+      .tile.is-cut { opacity: 1; filter: none; }
+      .tile.is-cut .t-mid { opacity: .3; filter: grayscale(.8); }
+      .tile.is-cut::before {
+        content: ""; position: absolute; left: 5%; right: 5%; top: 50%; height: 3px;
+        background: var(--red); border-radius: 2px; transform: rotate(-16deg);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .7); pointer-events: none;
+      }
       .tile.is-cut::after { content: "✂"; color: #fff; text-shadow: 0 1px 3px #000; }
       .tile.is-safe { outline: 3px solid var(--green); outline-offset: -1px; box-shadow: 0 0 14px rgba(47, 191, 151, .5); }
       .tile .info-flag { background: var(--green); border: 1px solid #0b3d2f; box-shadow: 0 2px 0 #0b3d2f; }
@@ -499,10 +554,10 @@
       }
       .equip-card .btn { margin-left: auto; }
       /* ---- banners ---- */
-      .banner.win { background: linear-gradient(180deg, #124534, #0c2f24); border: 2px solid var(--green); color: #d9fff1; box-shadow: 0 0 18px rgba(47, 191, 151, .3); font-family: var(--head-font); }
+      .banner.win { background: linear-gradient(180deg, #124534, #0c2f24); border: 2px solid var(--green); color: #d9fff1; box-shadow: 0 0 18px rgba(47, 191, 151, .3); font-family: var(--head-font); font-size: 1.65rem; line-height: 1.45; }
       .banner.boom {
         background: linear-gradient(180deg, #571a10, #380f08); border: 2px solid var(--red); color: #ffe3dc;
-        box-shadow: 0 0 20px rgba(232, 64, 47, .4); font-family: var(--head-font);
+        box-shadow: 0 0 20px rgba(232, 64, 47, .4); font-family: var(--head-font); font-size: 1.65rem; line-height: 1.45;
       }
       .banner.note { background: var(--blue-soft); border: 1.5px solid var(--blue); color: var(--ink); }
       /* ---- modal sheet ---- */
@@ -542,19 +597,18 @@
           <div class="seg" id="playerCountSeg" role="group" aria-label="プレイヤー人数"></div>
           <p class="hint" id="standHint"></p>
 
-          <label class="field">隊長の決め方</label>
-          <div class="seg" id="captainModeSeg" role="group" aria-label="隊長の決め方"></div>
-
           <label class="field">隊長（キャプテン）</label>
-          <div class="seg" id="captainSeg" role="group" aria-label="隊長"></div>
-          <p class="hint" id="captainRandomInfo"></p>
-          <p class="hint">隊長から時計回りが手番順です。3人プレイでは隊長だけスタンド2台持ちになります。</p>
+          <p class="hint" id="captainInfo" style="margin-top:0; font-size:.95rem; font-weight:700; color:var(--ink);"></p>
+          <p class="hint">隊長はゲームコードと人数から自動で決まります（同じコード・同じ人数なら全員の端末で同じ人になります）。隊長から時計回りが手番順です。3人プレイでは隊長だけスタンド2台持ちになります。</p>
 
-          <label class="field">プレイヤー名（任意・自分の端末だけの表示）</label>
-          <div class="names-grid" id="namesGrid"></div>
+          <label class="field" for="myNameInput">自分の名前（任意）</label>
+          <input type="text" id="myNameInput" maxlength="12" placeholder="例：てれみ（空欄なら番号で表示）" />
+          <p class="hint">名前欄はこれ1つだけです。他のプレイヤーは P1〜P5 の番号で表示され、同期がつながると各端末で入力した名前が自動で表示されます。</p>
 
-          <label class="field">ミッション</label>
+          <label class="field">ミッション（全66＋ボーナス3種・TTS MOD抽出データ）</label>
           <div class="mission-grid" id="missionGrid"></div>
+          <button type="button" class="btn" id="lateMissionBtn" aria-expanded="false" aria-controls="lateMissions">M9以降を表示 ▼</button>
+          <div class="mission-detail hidden" id="missionDetail"></div>
 
           <div id="customPanel" class="hidden">
             <h3>カスタム設定</h3>
@@ -611,7 +665,7 @@
               <li><strong>手番：</strong>成功・失敗に関わらず次の人へ。手札が空の人はスキップ。</li>
               <li><strong>装備（M3以降）：</strong>装備カードの値のコードが2本切れると使用可能に（ミッション中1回だけ）。ダブル探知機は全員が1回ずつ、デュオカットで同じスタンドの2本を同時に指せます（黄は対象外）。スタビライザーを使うとダイヤルが進まず爆発もしません（宣言前に使用）。</li>
               <li><strong>会話の制限：</strong>自分の手札の値や、自分の推理・結論を口に出すのは禁止です。話せるのは特殊ルールや装備の使い方などの相談だけ。</li>
-              <li><strong>失敗したら：</strong>隊長を次の人に移して、同じミッションを最初からやり直します。</li>
+              <li><strong>失敗したら：</strong>新しいコードで再挑戦し、隊長は新しいコードから引き直して、同じミッションを最初からやり直します。</li>
             </ul>
           </details>
         </div>
@@ -627,12 +681,11 @@
           </div>
           <div id="syncStatus" style="font-size:.78rem; font-weight:700; color:var(--muted); margin-top:4px;">同期：未接続</div>
           <div id="syncWarn"></div>
-          <div class="turn-line" id="stTurn"></div>
+          <div class="turn-row"><div class="turn-line" id="stTurn"></div><span class="badge hidden" id="stCaptainBadge">隊長</span></div>
           <div id="stCaptain" style="font-weight:700; margin-top:2px;"></div>
           <div class="detonator">
-            <strong>起爆ダイヤル</strong>
+            <strong id="stMissText">ミス 0 / 5</strong>
             <span class="pips" id="stPips"></span>
-            <span id="stMissText"></span>
             <button type="button" class="mini-btn" id="missMinus" aria-label="ミスを減らす">−</button>
             <button type="button" class="mini-btn" id="missPlus" aria-label="ミスを増やす（ダイヤルを進める）">＋ミス</button>
             <button type="button" class="btn" id="nextTurnBtn" style="margin-left:auto;">手番を次へ →</button>
@@ -641,19 +694,22 @@
         </div>
 
         <div id="outcomeArea"></div>
-        <div id="soloHintArea"></div>
+
+        <div class="panel hidden" id="missionRulesPanel">
+          <h2>このミッションの特殊ルール</h2>
+          <div id="missionRulesBody"></div>
+          <p class="hint">音声ファイル・書き込み式カード・制約カードなど、このツールで自動化できないギミックは上記の要約どおり実物で進めてください。切断・公開・ミス・手番の基本進行はこのまま使えます。</p>
+        </div>
 
         <div class="panel" id="myHandPanel">
           <h2>自分の手札 <span class="badge blue" id="myBadge"></span>
             <button type="button" class="btn ghost" id="hideHandBtn" style="margin-left:auto; padding:6px 12px;">手札を隠す</button>
           </h2>
-          <p class="hint" style="margin-top:0;">タイルをタップすると「情報公開」「切断済み」「赤の安全化」を切り替えられます。左上の数字はスタンド内の位置（左から何番目か）です。</p>
           <div id="myStands"></div>
         </div>
 
         <div class="panel">
           <h2>他のプレイヤー</h2>
-          <p class="hint" style="margin-top:0;">他のプレイヤーが切断・公開したタイルは、同期で自動的にこの画面にも反映されます。位置番号は相手のスタンドの左からの順番です。</p>
           <div id="otherPlayers"></div>
         </div>
 
@@ -679,7 +735,7 @@
             <button type="button" class="btn danger" id="boomBtn">爆発した（失敗）</button>
           </div>
           <div class="row" style="margin-top:10px;">
-            <button type="button" class="btn" id="retryBtn">新しいコードで再挑戦（隊長を次へ）</button>
+            <button type="button" class="btn" id="retryBtn">新しいコードで再挑戦（隊長は新しいコードでランダム）</button>
             <button type="button" class="btn ghost" id="backBtn">設定に戻る</button>
           </div>
         </div>
@@ -692,7 +748,7 @@
               <li><strong>ソロカット：</strong>青4本全部を所持、または2本切断済み＋残り2本を所持のとき、まとめて切断。</li>
               <li><strong>赤の安全化：</strong>残りが全部赤だけになったら公開して安全化（M3以降）。</li>
               <li><strong>会話制限：</strong>自分の手札の値や推理を口に出すのは禁止。</li>
-              <li><strong>勝敗：</strong>全員のスタンドが空→成功。赤を誤指定／ダイヤルが最後に到達→失敗。ミスは人数＋1回まで（ボードの開始位置基準）。失敗時は隊長を次へ移して最初から。</li>
+              <li><strong>勝敗：</strong>全員のスタンドが空→成功。赤を誤指定／ダイヤルが最後に到達→失敗。ミスは人数＋1回まで（ボードの開始位置基準）。失敗時は新しいコードで再挑戦（隊長は引き直し）。</li>
             </ul>
           </details>
         </div>
@@ -778,15 +834,98 @@
         desc: "青48本＋赤「2本中1本」＋黄「3本中2本」（2人時は別構成）。" },
       { id: "CUSTOM", name: "カスタム", equip: true, cfg: null, desc: "青の範囲・赤・黄の本数を手動で指定。" }
     ];
+    /* ---------- missions 9-66 + bonus (extracted from the TTS mod) ---------- */
+    var EXTRA_MISSIONS = [
+      { id: "M9", name: "M9 The sense of priorities", equip: true, rules: "セットアップ: Numberカードをシャッフルして3枚引き、表向きに横並びに置き、Sequenceカード（A面）を一番左のカードの上に置く。優先順位ルール: 値aのワイヤーを少なくとも2本切るまで値b・cのワイヤーは切れない。値bを2本切るまで値eは切れない。他の値は自由。aを2本切ったらカードaを裏返してSequenceカードをずらし、bについても同様に進める。", tpText: "赤×2・黄×4", data: {blueMax:12,red:[1,1],yellow:[2,2],tpRed:[2, 2],tpYellow:[4, 4]} },
+      { id: "M10", name: "M10 A bad quarter of an hour", equip: true, rules: "制限時間（15分タイマー）内に爆弾を解体する。手番は時計回りではなく、「Quack!」と言った処理員が手番プレイヤーになる（手番終了まで次の宣言は不可）。同じ処理員が連続で手番を取ることはできない（2人時を除く）。", tpText: "制限時間12分（通常15分）", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} },
+      { id: "M11", name: "M11 Blue on red, nothing moves", equip: true, rules: "セットアップでNumberカードを1枚ランダムに引いて表向きに置く。その値の青ワイヤー4本は赤ワイヤーと全く同じ扱いになる: 切ると爆発し、公開するには手番開始時にその値のワイヤーだけが残っている必要がある。", tpText: "黄×4。さらにキャプテンはセットアップ時にInfoトークンを置かない", data: {blueMax:12,red:null,yellow:[2,2],tpRed:null,tpYellow:[4, 4]} },
+      { id: "M12", name: "M12 Equipment out of reach", equip: true, rules: "装備の使用条件が厳しくなる: 装備を使うには、その装備の値のワイヤー2本に加え、その上に置かれたNumberカードの値のワイヤー2本も切らなければならない（順序は不問）。装備「Double Bottom」を使うと新しい装備2枚にもNumberカードが載る（既に2本切れていれば即座に取り除ける）。", tpText: "赤×2・黄×4", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:[2, 2],tpYellow:[4, 4]} },
+      { id: "M13", name: "M13 Red alert!", equip: true, rules: "特殊アクション「赤ワイヤー3本の同時切断」: まだ切られていないワイヤーの中から赤ワイヤー3本を指名する。1本でも赤でなければ爆発する。4〜5人時は赤を手札に持たない処理員でもこのアクションを実行できる。赤ワイヤーしか残っていない処理員は必ずこのアクションを行わなければならない。", tpText: "キャプテンはセットアップ時にInfoトークンを置かない（配線変更なし）", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null} },
+      { id: "M14", name: "M14 High risk mine clearance", equip: true, rules: "キャラクターカードを裏向きにシャッフルして各プレイヤーに1枚配り公開する。「キャプテン」のカードを引いたプレイヤーがこのミッションの研修生（Intern）になる。研修生がデュオカットに失敗すると即爆発する。研修生は装備9（Stabilizer）を使用できない。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[2,2],yellow:[3,2],tpRed:[3, 3],tpYellow:[4, 4]} },
+      { id: "M15", name: "M15 Mission à NOVOSIBIRSK CK (we don't know how to pronounce it either)", equip: true, rules: "装備カードは中身を見ずに裏向きで場に置く。Numberカード12枚を山にして1枚目をめくる。そのNumberカードの値のワイヤー4本が全て切れたら、装備カード1枚を裏返して即使用可能にし（番号に関係なく上段へ移動）、次のNumberカードをめくる。めくったNumberカードの値が既に全て切れている場合は装備を得ずに次へ進む。フレーバー: 道具箱のラベルがロシア語で読めないという設定。", tpText: "赤 2 out of 3（3本引いて2本使用）", data: {blueMax:12,red:[3,1],yellow:null,tpRed:[3, 2],tpYellow:null}, conf: "中" },
+      { id: "M16", name: "M16 A story of common sense", equip: true, rules: "優先順位ルール（厳格版）: 値aのワイヤー全4本を切るまで値b・cは切れない。値bの全4本を切るまで値eは切れない。他の値は自由。セットアップはNumberカード3枚＋Sequenceカード（#9と同様）。", tpText: "赤×2・黄×4", data: {blueMax:12,red:[1,1],yellow:[3,2],tpRed:[2, 2],tpYellow:[4, 4]} },
+      { id: "M17", name: "M17 Sergio El Mytho", equip: true, rules: "キャラクターカードを裏向きにシャッフルして配布し、1人が「Sergio El Mytho」になる。Sergioの置くInfoトークンは全て偽情報:「このワイヤーはその値ではない」という意味になる。Sergioの手番でデュオカットが失敗した場合も、宣言値のInfoトークンを対象ワイヤーの前に置く（偽情報）。Sergioは装備カードを使用できないが、装備2（Walkie-Talkies）と装備8（General Radar）の効果には参加できる。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M18", name: "M18 BAT-helping hand", equip: true, rules: "装備8「General Radar（BAT-RADAR）」がこのミッション中ずっと使用可能。手番の処理: ①Numberカードの山から1枚目を公開する ②その値に対してGeneral Radarを使う ③その値のワイヤーで切断アクションを行う者を（自分を含めて）指名する。値の4本が切れたらそのNumberカードを破棄。山が尽きたら捨て札を再シャッフル。手番開始時に赤ワイヤーしか残っていない者は赤公開アクションを行う。過去のラウンドのレーダー回答を口に出して思い出すことは禁止。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M19", name: "M19 In the villain's lair...", equip: true, rules: "サウンドファイル再生型ミッション（スマートフォンのアイコンで示される。開始前に音声ファイルを再生）。裏面は成功/失敗時のフレーバー文と、次ボックス「Missions 20 to 30」の開封指示のみで、切断に関する追加ルールはない。", tpText: "カード表面に2人用変更の記載なし", data: {blueMax:12,red:[1,1],yellow:[3,2],tpRed:null,tpYellow:null}, conf: "中" },
+      { id: "M20", name: "M20 The big bad wolf", equip: true, rules: "各サポートで最後に配られたワイヤー1本は分類されず、値に関係なく必ずサポートの右端に置かれ、前にトークンが置かれる（Xワイヤー）。Xワイヤーは通常通り切断できるが、装備は一切使えず全ての装備の対象外になる（個人装備、装備5 Super Detector、装備8 General Radarも不可）。セットアップ注記: 装備2（Walkie-Talkies）を引いた場合は交換する。", tpText: "赤 2 out of 3（3本引いて2本使用）・黄×4", data: {blueMax:12,red:[2,2],yellow:[2,2],tpRed:[3, 2],tpYellow:[4, 4]} },
+      { id: "M21", name: "M21 Kouign amann mortal", equip: true, rules: "ミッション全体を通して、Infoトークンの代わりに偶数/奇数トークン（偶数: 2/4/6/8/10/12、奇数: 1/3/5/7/9/11）を常に使う。切断の失敗時も、装備4（Post-it）使用時も同様。赤ワイヤーには「値」がないため偶数でも奇数でもない。", tpText: "赤×2", data: {blueMax:12,red:[2,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
+      { id: "M22", name: "M22 None of that in my house!", equip: true, rules: "セットアップ変更: 通常の1つではなく、各員が「自分のゲームに持っていない値」のInfoトークンを2つ同時に選んで自分のゲームの横に置く（黄のInfoトークンを選ぶことも可）。サポートを2つ持つ処理員は各サポートに1つずつ置く。欠けている値が2未満なら置くトークンは少なくなる。ゲーム中: 最初の黄ワイヤー2本が切れた時点で、全員（キャプテンから時計回り）が盤上のInfoトークン1つを選んで左隣のプレイヤーに渡し、受け取った者はそれを自分の前に正しく配置する（その値を持たなければ横に置く）。", tpText: "カード表面に2人用変更の記載なし", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} },
+      { id: "M23", name: "M23 Mission in Sevenans (700 inhabitants, 7 km from Belfort).", equip: true, rules: "装備は通常通り引かず、ランダムな装備カード7枚で裏向きの山を作りボード上に置く。特殊アクション: Numberカードの値のワイヤー4本を同時指名して切断する（装備・Double Detector 2000は使えない。自分のゲームにその値がなくても実行可）。成功すれば4本とも切断され、失敗すれば爆発する。特殊アクションが実行されるまで、各ラウンド終了時（キャプテンの手番前）に装備の山から1枚を破棄する。特殊アクション実行時点で残っている装備は、切断済みワイヤーに関係なく全て使用可能になる。", tpText: "赤 2 out of 3（3本引いて2本使用）", data: {blueMax:12,red:[3,1],yellow:null,tpRed:[3, 2],tpYellow:null} },
+      { id: "M24", name: "M24 The count is good!", equip: true, rules: "ミッション全体を通して、Infoトークンの代わりに×1/×2/×3トークン（その値のワイヤーがサポート上に何本あるかを示す）を常に使う。失敗時も装備4（Post-it）も同様で、Post-itでは切断済みワイヤーの前に置くこともできる。これらのトークンは赤ワイヤーの前には置けない。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M25", name: "M25 It's to hear you better...", equip: true, rules: "処理員はワイヤーの数字を口に出して言ってはいけない。綴って言う、音を出す、指で示す、「1週間の日数」など言い換えるといった代替手段は何でも使える。うっかり数字を口頭で言ってしまったら起爆装置が1ノッチ進む。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M26", name: "M26 When we talk about the wolf:...", equip: true, rules: "Numberカード12枚を全て表向きに並べる。手番の処理員は、まず見えているNumberカード1枚を選んで裏返し、その後その値のワイヤーを切断しなければならない（デュオ/ソロ）。以降のラウンドでは見えている（表向きの）値のワイヤーしか切れない。全てのカードが裏返ったら全て表向きに戻す。値の4本が切れたら対応するNumberカードをゲームから取り除く。見えている値のワイヤーを自分のゲームに持たない処理員は、起爆装置を進めずに手番をパスする。それ以外の場合は見えている値の中から必ず切らなければならない。", tpText: "カード表面に2人用変更の記載なし（注記: 装備10（X-Ray or Y-Ray）を引いたら交換）", data: {blueMax:12,red:[2,2],yellow:null,tpRed:null,tpYellow:null} },
+      { id: "M27", name: "M27 Dough threads", equip: true, rules: "最初の黄ワイヤー2本が切れた時点で: 処理員の人数と同数のInfoトークンをランダムに取り、表向きに並べる。全員（キャプテンから時計回り）がその中から1つを選んで自分の前に正しく配置する（その値を持たなければ横に置く）。", tpText: "キャプテンはセットアップ時にInfoトークンを置かない（配線変更なし）", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} },
+      { id: "M28", name: "M28 Captain Lazy", equip: true, rules: "キャラクター「Captain Lazy」は装備カードを使用できず、個人装備も持たない。Captain Lazyがデュオカットに失敗すると即爆発する。装備2（Walkie-Talkies）と装備8（General Radar）の効果には参加できる。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[2,2],yellow:[4,4],tpRed:[3, 3],tpYellow:[4, 4]} },
+      { id: "M29", name: "M29 Number error", equip: true, rules: "セットアップ: Numberカードをシャッフルし、各プレイヤーに裏向きで2枚ずつ配る。各手番の開始時: ①手番プレイヤーの右隣が、自分のNumberカード1枚を裏向きでテーブルに出す ②手番プレイヤーは通常通り手番を行う ③隠されていたNumberカードを公開する: 手番プレイヤーがその値のワイヤーを切っていた場合、起爆装置が1ノッチ進む ④手番プレイヤーはそのNumberカードを自分の手札に加える。値の4本が切れたら対応するNumberカードは破棄される。手札が1枚だけになったら補充する（その値が既に切れている場合は引き直す）。切るべき値が残り1つになったら、最後のNumberカードは即座に破棄される。", tpText: "キャプテンはセットアップ時にInfoトークンを置かない（配線変更なし）", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null} },
+      { id: "M30", name: "M30 A very speedy mission!", equip: true, rules: "サウンドファイル再生型の時間制限ミッション。セットアップ: Numberカード12枚をシャッフルしてボードの横に裏向きの山として置く。表面にはスマートフォンのアイコンがあり、裏面は音声ファイルの再生指示と成功/失敗時のフレーバー文、次ボックス「Missions 31 to 42」の開封指示。制限時間の詳細は音声ファイル側に依存する。", tpText: "カード表面に2人用変更の記載なし", data: {blueMax:12,red:[2,1],yellow:[4,4],tpRed:null,tpYellow:null}, conf: "中" },
+      { id: "M31", name: "M31 Everyone has their own constraints", equip: true, rules: "制約カード（A〜E）を各プレイヤーにランダムに配布し表向きに置く。全員が自分の制約を適用しなければならない。自分の手番開始時に制約を適用できなくなっていたプレイヤーは、そのカードを裏返し、以後は通常通りプレイする。", tpText: "ワイヤー変更なし。2人時は制約A+BまたはC+Dの組み合わせを選ばないよう推奨", data: {blueMax:12,red:[3,2],yellow:null,tpRed:null,tpYellow:null} },
+      { id: "M32", name: "M32 Prank attack!", equip: true, rules: "制約カード12枚をシャッフルして裏向きの山にし、最初の1枚をめくって全員に適用する。各手番の開始時ではなく各ラウンドの開始時に、キャプテンは相談の上で表示中の制約カードを次の一枚に差し替えてもよい。制約のためにプレイできない処理員は、その旨を言って手番をパスする（起爆装置は進まない）。制約は「赤ワイヤーの公開」アクションには適用されない。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M33", name: "M33 Ce qui se passe à Vegas...", equip: true, rules: "ミッション全体を通して、Infoトークンの代わりに偶数/奇数トークンを常に使う。切断の失敗時も、装備4（Post-it）使用時も同様（#21と同系統のルール）。", tpText: "赤×3（カード上はフランス語表記「À 2 joueurs」）", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null}, conf: "中" },
+      { id: "M34", name: "M34 The weak link", equip: true, rules: "キャラクターカードと制約カードが伏せられている間、処理員に個人装備はない。「弱い輪（weak link）」のプレイヤーは、自分の制約カードを誰にも話さず適用しなければならない。弱い輪が制約のためにプレイできない場合: 起爆装置が2ノッチ進み、全処理員が制約カードとキャラクターカードを引き直す。他の処理員は制約カードを無視して通常通りプレイし、自分の手番開始時に、弱い輪だと思うプレイヤーとその制約の内容を（他の者と相談せずに）指摘できる。指摘が外れた場合（正体・制約のいずれか）は起爆装置+1ノッチ。当たった場合は全てのキャラクターカードが表向きになって使用可能になり、弱い輪は制約を適用しなくてよくなり、ゲームは通常通り続く。", tpText: "2人プレイ不可（カードに「MISSION IMPOSSIBLE. Not playable with 2 Minesweepers.」と明記）", data: {blueMax:12,red:[1,1],yellow:null,tpRed:null,tpYellow:null,no2p:true} },
+      { id: "M35", name: "M35 No ties, single thread", equip: true, rules: "トークンで示されたワイヤー（Xワイヤー）は、黄ワイヤー4本が全て切断された後にのみ、通常通り（デュオ/ソロで）切断できる。Xワイヤーには装備を一切使えず、全ての装備の対象外（個人装備、装備5 Super Detector、装備8 General Radarも不可）。セットアップ注記: 装備2（Walkie-Talkies）を引いた場合は交換する。赤と黄を混ぜる前の配布手順に特殊指定あり（表面）。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[3,2],yellow:[4,4],tpRed:[3, 3],tpYellow:[4, 4]} },
+      { id: "M36", name: "M36 Panic in the Tropics", equip: true, rules: "セットアップ: Numberカードをシャッフルして5枚引き、表向きに横一列に並べる。キャプテンは（相談せずに）Sequenceカード（A面）を列のどちらかの端に、矢印が列の方向を向くように置く。表示された値のワイヤーはSequenceカードの矢印が示す順序で切らなければならない。先頭の値のワイヤー2本を切るごとに、そのNumberカードを取り除き、Sequenceカードを列の両端のどちらかへ（相談せずに）移動できる。5枚のNumberカード以外の値のワイヤーはいつでも切れる。", tpText: "赤 2 out of 3（3本引いて2本使用）・黄×4", data: {blueMax:12,red:[3,1],yellow:[2,2],tpRed:[3, 2],tpYellow:[4, 4]} },
+      { id: "M37", name: "M37 The boss of the farce!", equip: true, rules: "表示中の制約カードを全員が適用する。いずれかの値のワイヤー4本が全て切れるごとに、表示中の制約カードを次の一枚に交換する。制約のために手番プレイヤーがプレイできない場合は宣言してパスするが、誰もプレイできないラウンドが丸ごと発生した場合は起爆装置が1ステップ進み、制約が交換される。山が尽きたら制約はなくなる。制約は「赤ワイヤーの公開」アクションには適用されない。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M38", name: "M38 One thread upside down, one thread right side up...", equip: true, rules: "配布の際、キャプテンは自分のワイヤー1本を裏向き（値が仲間に見える向き）で置かなければならない。キャプテンはそのワイヤーを通常の切断アクションで自分自身で切らなければならず、失敗すると爆発する。他の処理員はキャプテンのそのワイヤーを切ることはできない（それが唯一の選択肢の場合、その処理員は手番をパスして起爆装置を1ノッチ進める）。裏向きに置かれたワイヤーには装備も個人装備も使えない。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M39", name: "M39 The Doctor's 4 Sons Walk", equip: true, rules: "特殊アクション: 手番の処理員は、表示中のNumberカードの値のワイヤー4本を同時指名して切断できる（個人装備は使えない。自分のデッキにその値がなくても実行可）。失敗すると爆発する。特殊アクションが実行されるまで、各ラウンド終了時（キャプテンの手番前）にNumberカードの山（全8枚）から1枚を破棄する。特殊アクションが実行されたら、山に残っているNumberカードを全処理員に1枚ずつ裏向きで配布し（キャプテンから時計回り）、各処理員は受け取ったNumberカードの値に対応するInfoトークンを自分のデッキの前に置く（その値のInfoトークンが残っていなければ無視する）。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[3,2],yellow:[4,4],tpRed:[3, 3],tpYellow:[4, 4]} },
+      { id: "M40", name: "M40 Christmas Trap", equip: true, rules: "プレイヤーごとに2種類のトークンを使い分ける（いずれもInfoトークンの代わりで、失敗時も装備4（Post-it）も同様）。キャプテンと、人数に応じて3番目・5番目のプレイヤーは「×1/×2/×3」トークンを使う: これは切断済みのものを含めて、その値がそのサポート上に何回現れるかを示す（×2・×3はその値のどのワイヤーの前に置いてもよい）。2番目と、人数に応じて4番目のプレイヤーは偶数/奇数トークンを使う。Post-itでは×系トークンを切断済みワイヤーの前に置くこともできる。×1〜×3トークンと偶数/奇数トークンは赤ワイヤーの前に置くことはできない。セットアップでは両タイプのトークンを交互に使う。", tpText: "キャプテンはトークンを置かない。2番目のプレイヤーだけが偶数/奇数トークンを1つ置く", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null} },
+      { id: "M41", name: "M41 Bomba latina", equip: true, rules: "黄ワイヤー（IBERIAN threads）は通常通りには切らず、1本ずつ切る。特殊アクション: 仲間のIBERIAN threadを1本だけ指名し、「これはIBERIAN threadだ」と宣言する。成功した場合、その指名した黄ワイヤーが公開され、起爆装置が1ノッチ戻る。失敗した場合はそこにInfoトークンが置かれ、起爆装置が1ステップ進む。自分のゲームにIBERIAN thread（黄）しか残っていない処理員（赤がある場合はそれも含む）は手番をパスする。セットアップ注記: 装備（Double Bottom）を引いた場合は交換する。", tpText: "赤 2 out of 3（3本引いて2本使用）・黄×2", data: {blueMax:12,red:[3,1],yellow:null,tpRed:[3, 2],tpYellow:null,yPer:true} },
+      { id: "M42", name: "M42 What is this circus?", equip: true, rules: "サウンドファイル再生型ミッション（スマートフォンのアイコン。開始前に音声ファイルを再生）。裏面は成功/失敗時のフレーバー文と、次ボックス「Missions 43 to 54」の開封指示のみで、切断に関する追加ルールはない。", tpText: "カード表面に2人用変更の記載なし", data: {blueMax:12,red:[3,1],yellow:[4,4],tpRed:null,tpYellow:null}, conf: "中" },
+      { id: "M43", name: "M43 Nano and robot", equip: true, rules: "ボード上にNanoロボットを1マスの位置に置く。各プレイヤーの手番終了時にNanoは前方へ1マス進み、12に到達すると向きを変えて11に戻る方向に進む（往復）。手番の処理員がNanoのいる位置の数字に対応するワイヤーを切ると、ロボットからワイヤーを1本（見せずに）受け取り、自分のゲームに正しく分類する（サポートが2つある場合は好きな方）。勝つにはNanoの分も含め全てのワイヤーを切らなければならない（赤は公開）。装備11（Coffee Thermos）ではNanoの前進を止められない。配線の詳細（ボードからの配布分）はカード表面下部の記載に依存する。", tpText: "セットアップ時、キャプテンはInfoトークンをランダムに引いて置く", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null}, conf: "中" },
+      { id: "M44", name: "M44 Underwater pressure", equip: true, rules: "セットアップ: 処理員1人につき酸素トークン2個をこのカード（Reserve）に積む（例: 3人なら6個）。装備10（X-ray / Y-ray）を引いた場合は交換し、X/Y-Ray装備の新キャラクターは取らない。切断するには、まず対象の区画に必要な酸素トークンをReserveから取り除く: ワイヤー1〜4なら1個、5〜8なら2個、9〜12なら3個。各ラウンド終了時にキャプテンは全てのトークンをReserveに戻す。酸素不足でプレイできないプレイヤーはパスし、起爆装置が1ステップ進む。水中設定: 会話禁止。許可されるジェスチャーは1つだけ——酸素が必要なことを示す親指の上げ/下げ。", tpText: "専用条項なし（酸素の準備量が人数別で、表面のセットアップ欄に記載）", data: {blueMax:12,red:[3,1],yellow:null,tpRed:null,tpYellow:null}, conf: "中" },
+      { id: "M45", name: "M45 My thread, my battle!", equip: true, rules: "Numberカード12枚をシャッフルして裏向きの山にする。装備10（X or Y Ray）と装備11（Coffee Thermos）を引いた場合は交換する。手番は時計回りではなく、キャプテンがNumberカードを1枚めくり、その値を手札に持つ者が最初に「Squeak!」と言った処理員（キャプテンを含む）がその値を切らなければならない。値の4本が切れたら対応するNumberカードを破棄。山が尽きたら捨て札を再シャッフル。その値を持たないのに「Squeak!」と言ったり、ほのめかし（ヒント）を出したりした場合は起爆装置+1ノッチ。誰も手を挙げない場合はキャプテンがプレイヤーを指名し、そのプレイヤーが値を持たなければInfoトークンを置いて起爆装置が1ノッチ進む。赤ワイヤーしか残っていないプレイヤーは「Squeak!」と言って赤公開アクションを行うことができる。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M46", name: "M46 Agent 007", equip: true, rules: "セットアップ注記: 装備7（Emergency Batteries）を引いた場合は交換する。4本のワイヤー「007」（=値7のワイヤー）は最後に切らなければならない。特殊アクション: 手番開始時に値7のワイヤーしか残っていないプレイヤーは、4本の7ワイヤーを同時に切らなければならない。失敗すると爆発する。ミッション中に値7のワイヤーを（早期に）指名した場合は通常の失敗処理となる（Infoトークン配置＋起爆装置1ノッチ）。", tpText: "キャプテンはセットアップ時にInfoトークンを置かない", data: {blueMax:12,red:null,yellow:[4,4],tpRed:null,tpYellow:null,yFixed:[5.1,6.1,7.1,8.1]} },
+      { id: "M47", name: "M47 L'addition SVP!", equip: true, rules: "Numberカード12枚を全て表向きに並べる。装備10（X-Ray or Y-Ray）を引いた場合は交換し、X/Y-Ray装備の新キャラクターは取らない。ワイヤーを切るには: Numberカードを2枚選んで加算または減算して切断する値を決め、その2枚を破棄する（例: 3と9→値12を切る、10と3→値7を切る）。見えているカードが尽きたら捨て札を取り戻して12枚を再び並べる。プレイできない、またはプレイしたくないプレイヤーは、好きなカード2枚を破棄して起爆装置を1ステップ進める。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M48", name: "M48 3-wire plan", equip: true, rules: "黄ワイヤーは通常通りには切らない。特殊アクション: 黄ワイヤー3本を同時切断する。4人または5人プレイ時は、黄ワイヤーを手札に持たないプレイヤーでもこのアクションを実行できる。失敗した場合、指名した全てのワイヤーにInfoトークンが置かれるが、起爆装置は1ステップだけ進む。", tpText: "赤×3・黄×3", data: {blueMax:12,red:[2,2],yellow:[3,3],tpRed:[3, 3],tpYellow:null} },
+      { id: "M49", name: "M49 Bottles in the sea", equip: true, rules: "セットアップ: 酸素トークンを各プレイヤーの前に見えるように置く（人数別個数は2人欄に記載）。装備10（X or Y Ray）を引いた場合は交換し、X/Y-Ray装備の新キャラクターは取らない。切断アクションの前に、切断したいワイヤーの値と同数の酸素トークンを仲間1人に渡さなければならない（例: 値5のワイヤーを切るなら酸素5個を渡す。受け取るのは切断の相手でなくてもよい）。酸素不足でプレイできないプレイヤーはパスし、起爆装置が1ステップ進む。水中設定: 会話禁止。親指の上げ/下げジェスチャー＝酸素が必要という意味。", tpText: "赤×3。酸素は2人時 各7個（3人: 各6個、4人: 各5個、5人: 各4個）", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M50", name: "M50 The Black Sea", equip: true, rules: "バリデーショントークン、赤ポーン、黄ポーンは使用しない（箱に戻す）。記憶ミッション: ワイヤーを混ぜる前に、赤/黄ワイヤーの位置をよく覚える。切断に失敗した場合、Infoトークンは対象ワイヤーの前ではなく、そのサポートの横に置かれる。覚えた情報を処理員同士で交換してはならない。装備は通常通り使用する。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[2,2],yellow:[2,2],tpRed:[3, 3],tpYellow:[4, 4]} },
+      { id: "M51", name: "M51 Unlucky day", equip: true, rules: "セットアップ: Numberカード12枚をシャッフルして裏向きの山にし、起爆装置を1ステップ戻す（処理員が1人多いものとして扱う）。「ボス」交代制: 手番プレイヤーがボスになる。①山の1枚目を公開する ②相談せずに、その値のワイヤーで切断アクションを行う者を決める（自分でも可） ③指名された者は「Leader, yes, leader」と宣言して切断を行う。その後、ボスの左隣が新しいボスになる。指名されたプレイヤーがその値を持たない場合、好きなInfoトークンを自分のデッキの前に置き、起爆装置が1ノッチ進む。値の4本が切れたら対応するNumberカードを破棄。山が尽きたら再シャッフル。手番開始時に通常ワイヤー（青）しか残っていないプレイヤーは「赤ワイヤーの公開」アクションを行う。", tpText: "赤×2。さらにキャプテンはセットアップ時にInfoトークンを置かない", data: {blueMax:12,red:[1,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
+      { id: "M52", name: "M52 All traitors!", equip: true, rules: "セットアップ注記: 装備1（Label）と装備12（Label =）を引いた場合は交換する。このミッションでは全てのInfoトークンが偽情報: ゲームの前に置くことは「このワイヤーはその値ではない」という意味になる。デュオカットが失敗したとき、対象のプレイヤーは宣言値のInfoトークンをちょうど1つ、指名されたワイヤーの前に置く（したがって偽情報になる）。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[3,3],yellow:null,tpRed:[3, 3],tpYellow:[4, 4]} },
+      { id: "M53", name: "M53 Nano is back", equip: true, rules: "セットアップ: Nanoをボードの1マスの直前に置く。このミッションでは起爆装置は使用しない。装備6（Retardator）と装備9（Stabilizer）を引いた場合は交換する。各プレイヤーの手番終了時にNanoが移動する: 切断成功 +1マス、Nanoのいる位置の数字に一致するワイヤーの切断成功 −1マス、切断失敗 +2マス。Nanoが12マスを超えたら爆弾が爆発する。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M54", name: "M54 The Attack of Red Rabbit", equip: true, rules: "セットアップ: 赤ワイヤー11本は他のワイヤーと混ぜず、裏向きでこのカード上に積む。酸素トークンを全員の前に見えるように置く（2人: 各9個、3人: 各6個、4人: 各3個、5人: 各2個。残りは中央にリザーブとして置く）。装備10（X or Y Ray）を引いた場合は交換し、X/Y-Ray装備の新キャラクターは取らない。最初のラウンドの前に音声ファイル（QR）を再生する。切断するには、まず対象の区画に応じた酸素トークンを中央のリザーブに支払う: ワイヤー1〜4なら1個、5〜8なら2個、9〜12なら3個。手番開始時に酸素不足でプレイできないプレイヤーはパスし、起爆装置が1ノッチ進む。バリデーショントークンがボードに置かれるたびに、各プレイヤーは酸素トークンを1個取り戻す。このミッションをクリアすると次ボックス「Missions 55 to 66」を開封する。", tpText: "配線変更の専用条項なし（酸素は2人時 各9個）", data: {blueMax:12,red:[11,11],yellow:null,tpRed:null,tpYellow:null} },
+      { id: "M55", name: "M55 Doctor No's Challenge", equip: true, rules: "セットアップ: チャレンジカードを処理員の人数分だけランダムに取り、表向きでテーブルに置く。起爆装置は（カード表面の指示に従い）反対側のノッチに置く。ゲーム中のチャレンジが成功するたびに、そのカードを破棄し、起爆装置を1ノッチ戻す。チャレンジカードには、1人のプレイヤーに対する条件（例: サポート上のワイヤーの配置）またはチーム全体に対する条件（例: 切断するワイヤーの順序）が書かれている。", tpText: "赤 2 out of 3（3本引いて2本使用）", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 2],tpYellow:null} },
+      { id: "M56", name: "M56 The rebel sons", equip: true, rules: "セットアップ: ワイヤーを配布する際、各プレイヤーは自分のワイヤー1本を（見ずに）裏向き（値が仲間に見える向き）で自分のゲームの端に置く。各プレイヤーは自分の裏向きワイヤーを通常の切断アクションで自分自身で切らなければならず、失敗すると爆発する。裏向きワイヤーには装備も個人装備も使えない。仲間の裏向きワイヤーとのデュオカットは可能だが（選択でも義務でも）、その場合は起爆装置が1ノッチ進む。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M57", name: "M57 Mission impossible", equip: true, rules: "セットアップ: Numberカードを表向きにし、各カードの横に1枚置く（表面の指定通り）。装備10-10（Disintegrator）を引いた場合は交換する。バリデーショントークンをボードに置くたびに、その数字に対応する制約カードをボードに（前のカードの上に重ねて）置く: したがってアクティブな制約は常に1つだけで、全プレイヤーがそれを適用しなければならない。制約のためにプレイできないプレイヤーは宣言してパスする（起爆装置は進まない）。しかし誰もプレイできないラウンドが丸ごと発生した場合は爆発する。制約は「赤ワイヤーの公開」アクションには適用されない。", tpText: "赤×2", data: {blueMax:12,red:[1,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
+      { id: "M58", name: "M58 System D", equip: true, rules: "セットアップ: Infoトークンは箱にしまう——セットアップ時を含め一切使用しない。装備4（Post-it）と装備7（Emergency Batteries）を引いた場合は交換する。新キャラクターは取らない（全員の個人装備はDouble Detector 2000になる）。切断に失敗しても、指名したワイヤーに関する情報は一切得られない。その代わり、全プレイヤーは毎手番Double Detector 2000を使え、電力は決して切れない。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M59", name: "M59 Nano to the rescue", equip: true, rules: "セットアップ: Numberカード12枚をランダムに表向きで並べ、Nanoロボットをカード7の上に置き、最も多くのカードがある方向を向かせる。装備10（X or Y Ray）を引いた場合は交換し、X/Y-Ray装備の新キャラクターは取らない。切断アクションを行うには、手番プレイヤーは: 1) Nanoを前方へ移動させる（その場に留まってもよいが、後方には不可）自分の値のいずれかに対応するカードまで 2) Nanoがいる値で切断アクションを試みる 3) Nanoをどちらかの方向に向ける（留めるか裏返す）。手元にある値（Nanoの位置と前方のカード）でプレイできない場合は、Nanoを裏返し、起爆装置を進めてプレイする。ある数字のワイヤー4本が全て切れたら、そのカードを裏返す。装備11（Coffee Thermos）は手番全体をパスする。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M60", name: "M60 The Return of Doctor No", equip: true, rules: "セットアップ: チャレンジカードを処理員の人数分取り、表向きでテーブルに置く。起爆装置は反対側のノッチに置く。#55と同じチャレンジ制: ゲーム中のチャレンジが成功するたびに、そのカードを破棄し、起爆装置を1ノッチ戻す。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M61", name: "M61 Quiet, we're filming!", equip: true, rules: "全員が制約カード（A〜E）をランダムに受け取り、表向きで前に置く。全員が自分の制約を適用しなければならない。制約を適用できないプレイヤーは手番をパスする（起爆装置は進まない）が、全プレイヤーがラウンド全体を通してパスした場合は爆発する。各ラウンド、キャプテンの手番の前に、プレイヤーは相談してテーブル上の全ての制約カードを回転させることができる（方向も選べる）。プレイヤーは起爆装置を1ノッチ進めることで、自分の制約カードをいつでも破棄してランダムな1枚（F〜L）と交換できる。制約は「赤ワイヤーの公開」アクションには適用されない。", tpText: "赤×2。追加: 制約カード（A〜E）2枚をテーブルに置く（キャプテンの左に1枚、右に1枚）。3人時はキャプテンの左に1枚追加", data: {blueMax:12,red:[1,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
+      { id: "M62", name: "M62 Armageddon Dumpling", equip: true, rules: "セットアップ: Numberカードを処理員の人数分取り、表向きでテーブルに置く。起爆装置は反対側のノッチに置く。表示中のNumberカードのいずれかについて、その値のワイヤー4本が切れるたびに、起爆装置を1ノッチ戻す。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M63", name: "M63 Titanic II", equip: true, rules: "セットアップ: キャプテンが酸素トークンを受け取る（人数別個数は2人欄に記載）。装備10（X-Ray or Y-Ray）を引いた場合は交換し、X-Ray/Y-Ray装備の新キャラクターは取らない。切断アクションを行うには、まず指定したワイヤーの値と同数の酸素トークンをReserve（カード裏面）に置く（例: 値5を切るなら5個）。手番の終了時に、手番プレイヤーは残りのトークン全てを左隣に渡す。各ラウンドの後、キャプテンはまずReserveの全トークンを受け取る（キャプテンがプレイしない場合——全てのワイヤーが切れている、または装備11 Coffee Thermos使用時——トークンは次のプレイヤーに渡る）。酸素不足でプレイできないプレイヤーはパスし、起爆装置が1ステップ進む。水中設定: 会話禁止。許可されるジェスチャーは1つだけ——酸素が必要であることを示す親指の上げ（高く/低く）。", tpText: "赤×3。酸素はキャプテンが持つ: 2人時 14個（3人: 18個、4人: 24個、5人: 30個）", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M64", name: "M64 The return of the rebel sons!", equip: true, rules: "セットアップ: 配布の際、各プレイヤーは（見ずに）自分のワイヤー2本を裏向き（仲間に見える向き）で置く。仲間の指示のもと、各プレイヤーは裏向きワイヤーのうち小さい方を自分のゲームの左端に、大きい方を右端に置く。#56と同様: 各プレイヤーは自分の裏向きワイヤーを通常の切断アクションで自分自身で切らなければならず（失敗で爆発）、裏向きワイヤーには装備もDouble Detector 2000も使えない。仲間の裏向きワイヤーとのデュオカットは可能だが起爆装置が1ノッチ進む。", tpText: "赤×2", data: {blueMax:12,red:[1,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
+      { id: "M65", name: "M65 Good thread and not good thread", equip: true, rules: "セットアップ: Numberカード全てをプレイヤーにランダムに配布し、各プレイヤーの前に表向きで置く。5人時はキャプテンとその左隣が他のプレイヤーより1枚多く受け取る。切断するには、プレイヤーは自分のNumberカードのいずれかに対応する値で切断を試みなければならない。一致するワイヤーを持たないプレイヤーはパスし、起爆装置が1ノッチ進む。手番の終了時に、手番プレイヤーは自分のNumberカードのうち任意の1枚を好きな仲間に渡さなければならない。ある値のワイヤー4本が切れたら、そのカードを裏返す（表向きのカード＝まだ切るべき値。裏向きのカードも渡すことはできる）。装備11（Coffee Thermos）は全員の手番をパスする。", tpText: "2人プレイ不可（カードに「MISSION IMPOSSIBLE. Not playable with 2 Minesweepers.」と明記）", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null,no2p:true}, conf: "中" },
+      { id: "M66", name: "M66 The final boss!", equip: true, rules: "最終ミッション。セットアップ: BUNKERカードをボードの横に置き、Bomb Bustersのポーンをヘリコプターのマスに置く。制約カードA〜Eをシャッフルし、4枚を表向きでBUNKERカードの各辺に隣接させて置く。5枚目は表向きでその横に置き、それが「ACTION」制約になる。最初のラウンドの前に音声ファイル（QRコード）を再生する。ルール: 切断アクションの後（成功・失敗を問わず）、尊重した制約の方向へBomb Bustersのポーンを必ず移動させなければならない（選択可。例: ワイヤー10を切る→「EVEN（偶数）」条件または「7〜12」条件の方向へ移動）。黄ワイヤーは指示されたときのみ切る。壁は通過できない。全ての移動先が壁に当たる場合、ポーンはその場に留まる。斜線マス上では、「ACTION」制約を尊重した切断を行うことでACTIONを実行できる（内容はミッション中に説明される）。ワイヤー4本のソロカットは別々の2回の切断として数える（移動/ACTIONも2回分）。「ACTION」制約を使用するには、その制約に対応する切断に成功しなければならない（その場合は移動しない）。カードを裏返すと階層が変わる——ポーンを「N」の向きを保ったまま階段のマスに置く。雷アイコン＝起爆装置+1ノッチ。バンカー周囲の制約カードにはフランス語のものも混在する（例: 「Vous devez couper des fils de 7 à 12 uniquement」「You must cut wires from 4 to 9 uniquely」、偶数/奇数のみ等）。", tpText: "カード表面に専用条項なし（表面下部はバンカー配置図）", data: {blueMax:12,red:[2,2],yellow:[2,2],tpRed:null,tpYellow:null}, conf: "中" },
+      { id: "B1", name: "ボーナス1/3 Balancing on the wire", equip: true, rules: "書き込み式カード（ペン使用）。ペアを切るたびに、カードのグリッドでその数字にチェックを入れる。各数字は（ペア1回分として）2回現れ、プレイヤーはどちらの出現にチェックするか選べる。値の4本全てを切る（ソロ）と両方にチェックが入る。ラインが完成したら、そのラインのアクションを必ず実行する: 起爆装置ダイヤルを+1ステップ進めるか、−1ステップ戻すか（印刷された対応表による: ラインのペア数字は 1/J, 2/12, 3/11, 4/10, 5/9, 6/8, 7/7, 8/1, 9/2, 10/3, 11/4, 12/5, J/6 で、+1/−1が交互。J＝黄ワイヤーのペア）。ダイヤルがドクロに到達するか、開始エリアより後ろに戻ると（人数による）爆発する。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} },
+      { id: "B2", name: "ボーナス2/3 Parallel wires", equip: true, rules: "書き込み式カード。チェックできるのは、その数字がラインの中で「アクセス可能」なワイヤーだけ——ライン内で最も左にある未チェックの数字。ペアを切る: その数字が最も左の未チェックであるラインのいずれかでチェックする。ソロ例外: 値の4本全てを切ると、対応する2つの数字の両方にチェックできる（片方がアクセス不可でもよいが、少なくとも1つはアクセス可能でなければならない）。ラインはどの順序で始めてもよい。ラインを完成させるとコーヒーを1つ得る。切れるワイヤーがない（アクセス可能なワイヤーがない）プレイヤーは、起爆装置を1ステップ進めるか、コーヒーを使わなければならない。コーヒー: 手番開始時にアクセス可能なコーヒーにチェックを入れることで手番をスキップし、次のプレイヤーを指名できる。開始時にコーヒー1つが無料で使える。印刷されたライン: (1,12,8,2,J), (6,2,11,7,3), (10,7,3,10,6), (5,11,8,4,9), (12,4,1,9,5)。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[2,2],tpRed:null,tpYellow:null} },
+      { id: "B3", name: "ボーナス3/3 Dangerous liaisons", equip: true, rules: "書き込み式カード。セットアップ: Infoトークンを置いた後、最初のプレイヤーがSTARTマスと「カートリッジ」（2マスの組）の間に線を1本引く。時計回りの次の2人も同様にし、常に3本の線が引かれる。カートリッジはSTARTと線でつながっていればアクセス可能。切断できるのはSTARTからアクセス可能なカートリッジ内の数字のワイヤーのみ。ペアを切る: アクセス可能なカートリッジ内にある場合に限り、任意のマスでその数字にチェックする。カートリッジの最後の数字にチェックすると、（他の者と相談せずに）STARTからカートリッジへの新しい線を引く権利を得る。カートリッジ内の2つの数字の間に順序はない。ソロ注意: 対応する両方の数字がアクセス可能でなければならない。コーヒーまたはBonusがチェック済みカートリッジに接続されると、それもアクセス可能になる。切れないプレイヤーは起爆装置を1ステップ進めるか、コーヒーを使う（コーヒー＝手番開始時にアクセス可能なコーヒーにチェックして手番をスキップし、次のプレイヤーを指名）。印刷されたカートリッジ例: (5,6)+コーヒー, (1,11), (5,12), (2,10)+Bonus, (3,9), (6,7), (4,8)+Bonus, (2,8)+コーヒー, (1,12), (4,11), (3,10)+コーヒー, (J,J), (7,9)+Bonus。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} }
+    ];
+    var INFO18 = {"M1": {"rules": "チュートリアル1日目（レッスン1: ワイヤーの切り方）。裏面で基本アクションを説明: デュオカット（仲間のワイヤー1本を値で指名し、自分の同値ワイヤーと対で切る。失敗で起爆装置+1ノッチ＋対象ワイヤーに正しい値のInfoトークン配置）とソロカット（自分の残りワイヤーのうち1つの値の全て＝4本、または既に2本切れた値の残り2本をまとめて切る）。装備カードは使わない。起爆装置はプレイヤー数の位置に置く。キャプテンから時計回りに、各員が自分の青ワイヤー1本の前にInfoトークンを置く。", "tp": "カードに2人用変更の記載なし"}, "M2": {"rules": "チュートリアル2日目。黄ワイヤー導入: 黄同士は全て同じ値として扱い、青と同様にデュオ/ソロで切る。切る時は「黄色」と宣言して仲間のワイヤーを指名する。黄を誤って指名した場合は黄ワイヤー用Infoトークンを使う。", "tp": "カードに2人用変更の記載なし"}, "M3": {"rules": "チュートリアル3日目。赤ワイヤー導入: 切ると即爆発してミッション失敗。新アクション「赤ワイヤーの公開」: 手番開始時に赤ワイヤーだけが残っているプレイヤーは、それらを公開しなければならない（そのプレイヤーの解体は終了し、仲間が続行）。装備カード導入: ゲーム開始時は使用不可。同値ワイヤー2本を切ると使用可能になり、使用は1回のみ。", "tp": "カードに2人用変更の記載なし"}, "M4": {"rules": "学習要素の総復習ミッション（装備、黄2本、赤1本）。裏面は要素の再確認のみ。準備ができたら試験ミッション#8へ進むよう案内。", "tp": "青×48・赤×1・黄×4"}, "M5": {"rules": "「N out of M」表記の導入: 黄ワイヤーは2本を切るが、その値は3つの候補のうちの2つであることだけが分かる。", "tp": "赤×2・黄 2 out of 3（3本引いて2本使用）"}, "M6": {"rules": "黄ワイヤー4本は全て同じ値として交差する。デュオカットで2本ずつ、または残りの黄全て（4本、既に2本切れていれば2本）を持つプレイヤーがソロカットで切る。", "tp": "赤×2・黄×4"}, "M7": {"rules": "「1 out of N」導入: 赤ワイヤーは1本だけが使用され、その値は2つの候補のどちらかであることだけが分かる（2人プレイ時は3候補）。", "tp": "赤 1 of 3（3本引いて1本使用）"}, "M8": {"rules": "特殊ルールなし: 学んだことだけで解く卒業試験。成功すると公式メンバーの認定となり、封印ボックス「Missions 9 to 19」を開封する。", "tp": "赤 1 of 3（3本引いて1本使用）・黄×4"}};
+    MISSIONS.forEach(function (m) { if (INFO18[m.id]) { m.rules = INFO18[m.id].rules; m.tpText = INFO18[m.id].tp; } });
+    var CUSTOM_ENTRY = MISSIONS.pop();
+    MISSIONS = MISSIONS.concat(EXTRA_MISSIONS);
+    MISSIONS.push(CUSTOM_ENTRY);
     function missionById(id) { for (var i = 0; i < MISSIONS.length; i++) if (MISSIONS[i].id === id) return MISSIONS[i]; return MISSIONS[0]; }
 
     /* ---------- setup state ---------- */
     var setup = {
-      code: "", players: 4, captain: 0, captainMode: "manual", me: 0, mission: "M1", missMax: 5,
-      names: ["", "", "", "", ""],
+      code: "", players: 4, captain: 0, me: 0, mission: "M1", missMax: 5,
+      myName: "",
       custom: { blueMax: 12, redDraw: 1, redUse: 1, yellowDraw: 2, yellowUse: 2 }
     };
     var $ = function (id) { return document.getElementById(id); };
+
+    /* M9 and later missions stay tucked away until the toggle opens them. */
+    var lateOpen = false;
+    function isLateMission(m) {
+      var mm = /^M(\d+)$/.exec(m.id);
+      if (mm) return parseInt(mm[1], 10) >= 9;
+      return true; /* bonus missions & custom sit after M8 in the list */
+    }
+    function syncLateBtn() {
+      var btn = $("lateMissionBtn");
+      if (!btn) return;
+      btn.setAttribute("aria-expanded", lateOpen ? "true" : "false");
+      btn.textContent = lateOpen ? "M9以降を隠す ▲" : "M9以降を表示 ▼";
+    }
 
     // Deterministic random captain: derived only from the game code + player
     // count, so every terminal with the same code & settings picks the same captain.
@@ -794,9 +933,20 @@
       var rng = makeRng("BB1-CAPTAIN|" + (code || "").trim().toUpperCase() + "|" + players);
       return Math.floor(rng() * players);
     }
+    // Names announced by other players' own terminals via sync (playerIndex -> name).
+    // Only your own name is ever typed in; everyone else defaults to P-numbers.
+    var remoteNames = {};
     function playerLabel(i) {
-      var n = setup.names[i] && setup.names[i].trim();
+      var n = i === setup.me ? setup.myName : remoteNames[i];
+      n = n && n.trim();
       return n ? n : "プレイヤー" + (i + 1);
+    }
+    // Names can arrive from other terminals over the sync channel, so they
+    // are untrusted text: escape before any innerHTML interpolation.
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
     }
     function standsPerPlayer(players, captain) {
       var arr = [];
@@ -822,38 +972,18 @@
         });
         seg.appendChild(b);
       });
-      // In random mode the captain is derived deterministically from the
-      // current game code + player count, so keep setup.captain in sync.
-      if (setup.captainMode === "random") {
-        setup.captain = randomCaptain($("codeInput").value, setup.players);
-      }
+      // The captain is always derived deterministically from the current
+      // game code + player count, so every terminal picks the same captain.
+      setup.captain = randomCaptain($("codeInput").value, setup.players);
       var sp = standsPerPlayer(setup.players, setup.captain);
       var totalStands = sp.reduce(function (a, b) { return a + b; }, 0);
       $("standHint").textContent = "スタンド配分：" + sp.map(function (s, i) { return "P" + (i + 1) + "＝" + s + "台"; }).join("・") + "（合計" + totalStands + "台に均等配布）";
-      // captain mode seg (manual / random)
-      var cms = $("captainModeSeg"); cms.innerHTML = "";
-      [["manual", "手動で選ぶ"], ["random", "ランダム"]].forEach(function (opt) {
-        var b = document.createElement("button");
-        b.type = "button"; b.textContent = opt[1];
-        b.setAttribute("aria-pressed", setup.captainMode === opt[0] ? "true" : "false");
-        b.addEventListener("click", function () { setup.captainMode = opt[0]; renderSetup(); });
-        cms.appendChild(b);
-      });
-      $("captainRandomInfo").textContent = setup.captainMode === "random"
-        ? "ランダム：ゲームコードと人数から決まるので、同じコード・同じ人数なら全員の端末で同じ人が隊長になります。このコードでは隊長は P" + (setup.captain + 1) + "（" + playerLabel(setup.captain) + "）です。"
-        : "";
-      // captain seg
-      var cs = $("captainSeg"); cs.innerHTML = "";
+      // captain (always random, derived from code + player count)
+      $("captainInfo").textContent = "このコードでの隊長は P" + (setup.captain + 1) + "（" + playerLabel(setup.captain) + "）です。";
+      // me seg
       var ms = $("meSeg"); ms.innerHTML = "";
       for (var i = 0; i < setup.players; i++) {
         (function (idx) {
-          var b = document.createElement("button");
-          b.type = "button"; b.textContent = "P" + (idx + 1);
-          b.className = setup.captain === idx ? "captain-on" : "";
-          b.setAttribute("aria-pressed", setup.captain === idx ? "true" : "false");
-          if (setup.captainMode === "random") { b.disabled = true; b.style.opacity = ".55"; b.style.cursor = "default"; }
-          b.addEventListener("click", function () { setup.captain = idx; renderSetup(); });
-          cs.appendChild(b);
           var m = document.createElement("button");
           m.type = "button"; m.textContent = "P" + (idx + 1);
           m.setAttribute("aria-pressed", setup.me === idx ? "true" : "false");
@@ -861,29 +991,56 @@
           ms.appendChild(m);
         })(i);
       }
-      // names
-      var ng = $("namesGrid"); ng.innerHTML = "";
-      for (var j = 0; j < setup.players; j++) {
-        (function (idx) {
-          var inp = document.createElement("input");
-          inp.type = "text"; inp.placeholder = "P" + (idx + 1) + " の名前（空欄ならP" + (idx + 1) + "）";
-          inp.value = setup.names[idx] || ""; inp.maxLength = 12;
-          inp.addEventListener("input", function () { setup.names[idx] = inp.value; });
-          ng.appendChild(inp);
-        })(j);
-      }
-      // missions
+      // my name: a single field for your own name only. Other players show
+      // as P-numbers unless their terminal announces a name via sync.
+      var mn = $("myNameInput");
+      if (mn.value !== setup.myName) mn.value = setup.myName;
+      // missions: M1-M8 are always shown; M9 and later live in a
+      // collapsible tray that slides open from the toggle button.
+      if (isLateMission(missionById(setup.mission))) lateOpen = true;
       var mg = $("missionGrid"); mg.innerHTML = "";
+      var lateWrap = null, lateGrid = null;
       MISSIONS.forEach(function (m) {
         var b = document.createElement("button");
         b.type = "button"; b.className = "mission-card";
         b.setAttribute("aria-pressed", setup.mission === m.id ? "true" : "false");
         var nm = document.createElement("div"); nm.className = "m-name"; nm.textContent = m.name;
-        var ds = document.createElement("div"); ds.className = "m-desc"; ds.textContent = m.desc;
+        var ds = document.createElement("div"); ds.className = "m-desc"; ds.textContent = m.data ? dataDesc(m, setup.players) : m.desc;
         b.appendChild(nm); b.appendChild(ds);
         b.addEventListener("click", function () { setup.mission = m.id; renderSetup(); });
-        mg.appendChild(b);
+        if (isLateMission(m)) {
+          if (!lateWrap) {
+            lateWrap = document.createElement("div");
+            lateWrap.className = "mission-late" + (lateOpen ? " open" : "");
+            lateWrap.id = "lateMissions";
+            var inner = document.createElement("div");
+            inner.className = "mission-late-inner";
+            lateGrid = document.createElement("div");
+            lateGrid.className = "mission-grid";
+            inner.appendChild(lateGrid);
+            lateWrap.appendChild(inner);
+            mg.appendChild(lateWrap);
+          }
+          lateGrid.appendChild(b);
+        } else {
+          mg.appendChild(b);
+        }
       });
+      if (lateWrap) lateWrap.inert = !lateOpen;
+      syncLateBtn();
+      // selected mission detail (composition + special rules summary)
+      var md = $("missionDetail");
+      var sel = missionById(setup.mission);
+      if (sel.id === "CUSTOM") { md.classList.add("hidden"); md.innerHTML = ""; }
+      else {
+        md.classList.remove("hidden");
+        var mdHtml = "<div class='md-name'>" + sel.name + "</div>" +
+          "<div class='md-comp'>構成（" + setup.players + "人時）：" + missionCompText(sel, setup.players) + "</div>";
+        if (sel.rules) mdHtml += "<p class='rules-text'><strong>特殊ルール：</strong>" + sel.rules + "</p>";
+        if (sel.tpText) mdHtml += "<p><strong>2人用変更：</strong>" + sel.tpText + "</p>";
+        if (sel.conf === "中") mdHtml += "<p class='md-conf'>※このミッションの情報は確からしさ「中」です（カード読み取りに不確かな部分があります）。</p>";
+        md.innerHTML = mdHtml;
+      }
       $("customPanel").classList.toggle("hidden", setup.mission !== "CUSTOM");
       // custom blue seg
       var cb = $("customBlueSeg"); cb.innerHTML = "";
@@ -900,6 +1057,16 @@
       $("customYellowUseVal").textContent = setup.custom.yellowUse;
       $("missMaxVal").textContent = setup.missMax;
     }
+
+    $("lateMissionBtn").addEventListener("click", function () {
+      lateOpen = !lateOpen;
+      var w = $("lateMissions");
+      if (w) {
+        w.classList.toggle("open", lateOpen);
+        w.inert = !lateOpen;
+      }
+      syncLateBtn();
+    });
 
     document.querySelectorAll("[data-step]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -919,15 +1086,67 @@
       var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
       for (var i = 0; i < 4; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
       $("codeInput").value = s;
-      if (setup.captainMode === "random") renderSetup();
+      renderSetup();
     });
     $("codeInput").addEventListener("input", function () {
-      if (setup.captainMode === "random") renderSetup();
+      renderSetup();
     });
+    $("myNameInput").addEventListener("input", function () {
+      setup.myName = this.value;
+    });
+
+    /* ---------- data-driven missions (9-66 + bonus) ---------- */
+    function dataSpec(d, n, kind) {
+      var base = kind === "red" ? d.red : d.yellow;
+      var tp = kind === "red" ? d.tpRed : d.tpYellow;
+      var s = (n === 2 && tp) ? tp : base;
+      if (!s) return null;
+      var pool = kind === "red" ? poolRed(11) : (d.yFixed ? d.yFixed.slice() : poolYellow(11));
+      return { draw: s[0], use: s[1], pool: pool };
+    }
+    function dataConfig(m, n) {
+      var d = m.data;
+      var yellow;
+      if (d.yPer) { var c = n === 2 ? 2 : Math.min(n, 4); yellow = { draw: c, use: c, pool: poolYellow(11) }; }
+      else yellow = dataSpec(d, n, "yellow");
+      return {
+        blueMax: d.blueMax,
+        red: dataSpec(d, n, "red"),
+        yellow: yellow,
+        note: (n === 2 && d.no2p) ? "2人プレイ不可（カード明記）" : "",
+        equip: m.equip
+      };
+    }
+    function specText(s, label) {
+      if (!s) return "";
+      return s.draw === s.use ? label + s.use + "本" : label + "「" + s.use + " out of " + s.draw + "」";
+    }
+    function dataDesc(m, n) {
+      var d = m.data;
+      var c = dataConfig(m, n);
+      var parts = ["青" + (d.blueMax * 4) + "本"];
+      var rt = specText(c.red, "赤"); if (rt) parts.push(rt);
+      var yt = specText(c.yellow, "黄"); if (yt) parts.push(yt);
+      var s = parts.join("＋") + "。";
+      if (n === 2 && d.no2p) s += "2人プレイ不可。";
+      else if (n !== 2 && (d.tpRed || d.tpYellow)) s += "（2人時は構成変更あり）";
+      if (m.conf === "中") s += " ※確からしさ：中";
+      return s;
+    }
+    function missionCompText(m, n) {
+      if (m.data) return dataDesc(m, n);
+      if (m.id === "CUSTOM") return "カスタム設定（下で指定）";
+      var c = m.cfg(n);
+      var parts = ["青" + (c.blueMax * 4) + "本"];
+      var rt = specText(c.red, "赤"); if (rt) parts.push(rt);
+      var yt = specText(c.yellow, "黄"); if (yt) parts.push(yt);
+      return parts.join("＋") + "。" + (c.note ? " " + c.note : "");
+    }
 
     /* ---------- game generation ---------- */
     function effectiveConfig() {
       var m = missionById(setup.mission);
+      if (m.data) return dataConfig(m, setup.players);
       if (m.id === "CUSTOM") {
         return {
           blueMax: setup.custom.blueMax,
@@ -992,7 +1211,7 @@
       return {
         turn: setup.captain, miss: 0, outcome: null, handHidden: false,
         own: {},        // SHARED public state for ALL tiles: key -> {cut, info, safe} (synced via MQTT)
-        detectorUsed: setup.names.map(function () { return false; })
+        detectorUsed: (function () { var a = []; for (var i = 0; i < setup.players; i++) a.push(false); return a; })()
       };
     }
     function tileKey(si, ti) { return si + ":" + ti; }
@@ -1042,7 +1261,7 @@
       var key = tileKey(si, ti);
       var b = document.createElement("button");
       b.type = "button";
-      var pos = document.createElement("span"); pos.className = "t-pos"; pos.textContent = (ti + 1);
+      var pos = document.createElement("span"); pos.className = "t-pos"; pos.textContent = String.fromCharCode(65 + ti);
       b.appendChild(pos);
       if (mine) {
         var o = play.own[key] || { cut: false, info: false, safe: false };
@@ -1053,7 +1272,7 @@
         else { numText = fmtSort(tile.sort); midHtml = '<span class="t-button" aria-hidden="true"></span>'; labelText = "赤コード（並び値 " + numText + "）"; }
         tileFace(b, numText, midHtml, tile.type === "blue" && (tile.value === 6 || tile.value === 9));
         if (o.info) { var f = document.createElement("span"); f.className = "info-flag"; f.textContent = "公開中"; b.appendChild(f); }
-        b.setAttribute("aria-label", "自分のタイル " + (ti + 1) + "番 " + labelText);
+        b.setAttribute("aria-label", "自分のタイル " + String.fromCharCode(65 + ti) + " " + labelText);
         b.addEventListener("click", function () { openOwnSheet(si, ti); });
       } else {
         var sh = play.own[key] || { cut: false, info: false, safe: false };
@@ -1074,7 +1293,7 @@
           tileFace(b, nText2, mHtml2, tile.type === "blue" && (tile.value === 6 || tile.value === 9));
           var f2 = document.createElement("span"); f2.className = "info-flag"; f2.textContent = "公開中"; b.appendChild(f2);
         }
-        b.setAttribute("aria-label", "他人のタイル " + (ti + 1) + "番" + (sh.info ? "（公開中）" : "") + (sh.cut ? "（切断済み）" : ""));
+        b.setAttribute("aria-label", "他人のタイル " + String.fromCharCode(65 + ti) + (sh.info ? "（公開中）" : "") + (sh.cut ? "（切断済み）" : ""));
       }
       return b;
     }
@@ -1082,7 +1301,7 @@
       var wrap = document.createElement("div"); wrap.className = "stand-block";
       var lab = document.createElement("div"); lab.className = "stand-label";
       var sp = standsPerPlayer(setup.players, setup.captain);
-      lab.textContent = (sp[x.st.player] > 1 ? "スタンド" + (x.st.standIdx === 0 ? "A" : "B") + "（" : "スタンド（") + x.st.tiles.length + "本）";
+      lab.textContent = (sp[x.st.player] > 1 ? (x.st.standIdx === 0 ? "左の爆弾（" : "右の爆弾（") : "スタンド（") + x.st.tiles.length + "本）";
       wrap.appendChild(lab);
       var tiles = document.createElement("div"); tiles.className = "tiles";
       x.st.tiles.forEach(function (t, ti) { tiles.appendChild(tileEl(t, x.si, ti, mine)); });
@@ -1108,20 +1327,22 @@
       $("stCode").textContent = setup.code;
       var m = missionById(setup.mission);
       $("stMission").textContent = m.name + (game.cfg.note ? "（" + game.cfg.note + "）" : "");
-      $("stTotal").textContent = "全" + game.totalTiles + "本";
+      $("stTotal").textContent = game.totalTiles + "本";
       // turn
       var turnP = play.turn;
-      var turnHtml = "手番： " + playerLabel(turnP) + "（P" + (turnP + 1) + "）";
-      if (turnP === setup.captain) turnHtml += " <span class='badge'>隊長</span>";
-      if (turnP === setup.me) turnHtml += " <span class='badge blue'>あなた</span>";
+      var isMyTurn = turnP === setup.me;
+      var turnHtml = isMyTurn
+        ? "あなたの番です！"
+        : "<span class='t-name'>" + escHtml(playerLabel(turnP)) + "（P" + (turnP + 1) + "）</span> の番です";
       if (playerRemaining(turnP) === 0) turnHtml += " <span class='badge gray'>手札なし→スキップ</span>";
       $("stTurn").innerHTML = turnHtml;
-      $("stCaptain").innerHTML = "隊長： " + playerLabel(setup.captain) + "（P" + (setup.captain + 1) + "）" +
-        (setup.captainMode === "random" ? " <span class='badge gray'>ランダムで決定</span>" : "") +
+      $("stTurn").className = "turn-line" + (isMyTurn ? " mine" : "");
+      // captain badge sits OUTSIDE the red turn banner, stuck to its right
+      $("stCaptainBadge").classList.toggle("hidden", turnP !== setup.captain);
+      $("stCaptain").innerHTML = "隊長： " + escHtml(playerLabel(setup.captain)) + "（P" + (setup.captain + 1) + "）" +
+        " <span class='badge gray'>ランダムで決定</span>" +
         (setup.captain === setup.me ? " <span class='badge blue'>あなた</span>" : "");
-      $("retryBtn").textContent = setup.captainMode === "random"
-        ? "新しいコードで再挑戦（隊長は新しいコードでランダム）"
-        : "新しいコードで再挑戦（隊長を次へ）";
+      $("retryBtn").textContent = "新しいコードで再挑戦（隊長は新しいコードでランダム）";
       // detonator
       var pips = "<span class='gauge' role='img' aria-label='起爆ダイヤル " + play.miss + " / " + setup.missMax + "'>";
       for (var i = 1; i <= setup.missMax; i++) {
@@ -1131,39 +1352,41 @@
       pips += "<span class='g-skull" + (play.miss >= setup.missMax ? " boom" : "") + "'>☠</span></span>";
       $("stPips").innerHTML = pips;
       $("stMissText").textContent = "ミス " + play.miss + " / " + setup.missMax;
+      // miss label colour: white while no misses yet; once misses start it
+      // follows the gauge colour (same yellow -> red ramp as the lit
+      // segments beside it, colour of the last lit segment)
+      if (play.miss <= 0) {
+        $("stMissText").style.color = "#fff";
+        $("stMissText").style.textShadow = "none";
+      } else {
+        var missGf = setup.missMax <= 1 ? 1 : (play.miss - 1) / (setup.missMax - 1);
+        var missHue = 52 - missGf * 52;
+        $("stMissText").style.color = "hsl(" + missHue.toFixed(1) + " 100% 52%)";
+        $("stMissText").style.textShadow = "0 0 9px hsla(" + missHue.toFixed(1) + ", 100%, 52%, .55)";
+      }
       $("stColors").innerHTML = colorChips();
       // outcome
       var oa = $("outcomeArea"); oa.innerHTML = "";
       if (play.outcome === "win") oa.innerHTML = "<div class='banner win'>ミッション成功！ 全コード切断おつかれさま。次のミッションへ進めます。</div>";
-      else if (play.outcome === "boom") oa.innerHTML = "<div class='banner boom'>爆発…ミッション失敗。隊長を次の人に移して、同じミッションを最初からやり直そう。</div>";
+      else if (play.outcome === "boom") oa.innerHTML = "<div class='banner boom'>爆発…ミッション失敗。新しいコードで再挑戦して（隊長は引き直し）、同じミッションを最初からやり直そう。</div>";
       else if (play.miss >= setup.missMax) oa.innerHTML = "<div class='banner boom'>起爆ダイヤルが最後のスペースに到達…爆発・ミッション失敗。</div>";
-      // solo hint
-      var sh = $("soloHintArea"); sh.innerHTML = "";
-      var prog = progress();
-      var hints = [];
-      var myBlueCount = {};
-      myStands().forEach(function (x) {
-        x.st.tiles.forEach(function (t, ti) {
-          var o = play.own[tileKey(x.si, ti)];
-          if (t.type === "blue" && (!o || !o.cut)) myBlueCount[t.value] = (myBlueCount[t.value] || 0) + 1;
-        });
-      });
-      Object.keys(myBlueCount).forEach(function (v) {
-        var k = myBlueCount[v];
-        if (k === 4) hints.push("「" + v + "」を4本持っています → ソロカットできます");
-        else if (k === 2 && prog.blue[v] >= 2) hints.push("「" + v + "」は2本切断済み＋あなたが2本所持 → ソロカットできます");
-      });
-      var myTilesLeft = [];
-      myStands().forEach(function (x) { x.st.tiles.forEach(function (t, ti) { var o = play.own[tileKey(x.si, ti)]; if (!o || (!o.cut && !o.safe)) myTilesLeft.push(t); }); });
-      if (game.cfg.equip && myTilesLeft.length > 0 && myTilesLeft.every(function (t) { return t.type === "red"; })) {
-        hints.push("残りは赤コードだけです → 「赤コードの安全化」ができます（自分のタイルをタップ）");
+      // mission special rules panel
+      var mrp = $("missionRulesPanel"), mrb = $("missionRulesBody");
+      if (!m.rules && !m.tpText && m.conf !== "中") { mrp.classList.add("hidden"); }
+      else {
+        mrp.classList.remove("hidden");
+        var mrHtml = "";
+        if (m.rules) mrHtml += "<p class='rules-text' style='margin-top:0;'>" + m.rules + "</p>";
+        if (setup.players === 2 && m.tpText) mrHtml += "<p><strong>2人用変更：</strong>" + m.tpText + "</p>";
+        if (m.conf === "中") mrHtml += "<p style='color:var(--yellow); font-weight:700; font-size:.85rem;'>※このミッションの情報は確からしさ「中」です（カード読み取りに不確かな部分があります）。</p>";
+        mrb.innerHTML = mrHtml;
       }
-      if (hints.length) sh.innerHTML = "<div class='banner note'>あなたへのヒント（自分の手札から自動判定）：<br>" + hints.join("<br>") + "</div>";
+      var prog = progress();
       // my hand
       $("myBadge").textContent = "P" + (setup.me + 1) + " " + playerLabel(setup.me) + (setup.me === setup.captain ? "・隊長" : "");
       $("hideHandBtn").textContent = play.handHidden ? "手札を表示する" : "手札を隠す";
       var mh = $("myStands"); mh.innerHTML = "";
-      mh.className = play.handHidden ? "hand-hidden" : "";
+      mh.className = "stands-row" + (play.handHidden ? " hand-hidden" : "");
       myStands().forEach(function (x) { mh.appendChild(standBlock(x, true)); });
       // others
       var op = $("otherPlayers"); op.innerHTML = "";
@@ -1177,7 +1400,9 @@
         var rem = document.createElement("span"); rem.className = "hint"; rem.style.margin = "0"; rem.textContent = "残り" + playerRemaining(p) + "本";
         head.appendChild(rem);
         op.appendChild(head);
-        playerStands(p).forEach(function (x) { op.appendChild(standBlock(x, false)); });
+        var srow = document.createElement("div"); srow.className = "stands-row";
+        playerStands(p).forEach(function (x) { srow.appendChild(standBlock(x, false)); });
+        op.appendChild(srow);
       }
       // track
       var tg = $("trackGrid"); tg.innerHTML = "";
@@ -1227,7 +1452,7 @@
           (function (p) {
             var row = document.createElement("div"); row.className = "equip-card" + (play.detectorUsed[p] ? " used" : "");
             var t = document.createElement("span");
-            t.innerHTML = "<strong>" + playerLabel(p) + "（P" + (p + 1) + "）</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='hint' style='margin:0;'>" + (play.detectorUsed[p] ? "使用済み" : "未使用（デュオカットで2本同時指し可・黄は対象外）") + "</span>";
+            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "（P" + (p + 1) + "）</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='hint' style='margin:0;'>" + (play.detectorUsed[p] ? "使用済み" : "未使用（デュオカットで2本同時指し可・黄は対象外）") + "</span>";
             var b = document.createElement("button");
             b.type = "button"; b.className = "btn" + (play.detectorUsed[p] ? "" : " primary");
             b.textContent = play.detectorUsed[p] ? "未使用に戻す" : "使ったことにする";
@@ -1257,32 +1482,24 @@
       var key = tileKey(si, ti);
       var o = ownState(key);
       var label = tile.type === "blue" ? "青コード " + tile.value : tile.type === "yellow" ? "黄コード（並び値 " + fmtSort(tile.sort) + "）" : "赤コード（並び値 " + fmtSort(tile.sort) + "）";
-      openSheet("自分のタイル " + (ti + 1) + "番：" + label, function (body) {
-        function mkBtn(text, active, fn) {
+      openSheet("自分のタイル " + String.fromCharCode(65 + ti) + "：" + label, function (body) {
+        function mkBtn(text, active, fn, large, parent) {
           var b = document.createElement("button");
-          b.type = "button"; b.className = "btn" + (active ? " active" : "");
+          b.type = "button"; b.className = "btn" + (active ? " active" : "") + (large ? " action-xl" : "");
           b.textContent = text;
           b.addEventListener("click", function () { fn(); closeSheet(); publishAndRender(); });
-          body.appendChild(b);
+          (parent || body).appendChild(b);
         }
+        var actionRow = document.createElement("div"); actionRow.className = "action-row";
         if (tile.type === "blue") {
-          mkBtn(o.info ? "情報公開を取り消す" : "情報トークンで公開する（値 " + tile.value + " を全員に伝える）", o.info, function () { o.info = !o.info; });
+          mkBtn(o.info ? "情報公開を取り消す" : "公開", o.info, function () { o.info = !o.info; }, true, actionRow);
         } else {
           var p = document.createElement("p"); p.className = "hint";
           p.textContent = tile.type === "yellow" ? "黄コードはセットアップ時の情報トークンでは公開できません（失敗時の公開などは通話で伝えてください）。" : "赤コードは情報トークンで公開しません。";
           body.appendChild(p);
         }
-        mkBtn(o.cut ? "切断済みを取り消す" : "切断済みにする（デュオ／ソロカットで切った）", o.cut, function () { o.cut = !o.cut; if (o.cut) o.safe = false; });
-        if (tile.type === "blue") {
-          var prog = progress();
-          var mineCount = 0;
-          myStands().forEach(function (x) { x.st.tiles.forEach(function (t2, ti2) { var oo = play.own[tileKey(x.si, ti2)]; if (t2.type === "blue" && t2.value === tile.value && (!oo || !oo.cut)) mineCount++; }); });
-          if ((mineCount === 4) || (mineCount === 2 && prog.blue[tile.value] >= 2)) {
-            mkBtn("ソロカット：値 " + tile.value + " の自分のタイルを全部まとめて切断", false, function () {
-              myStands().forEach(function (x) { x.st.tiles.forEach(function (t2, ti2) { if (t2.type === "blue" && t2.value === tile.value) { var oo = ownState(tileKey(x.si, ti2)); oo.cut = true; } }); });
-            });
-          }
-        }
+        body.appendChild(actionRow);
+        mkBtn(o.cut ? "切断済みを取り消す" : "切る", o.cut, function () { o.cut = !o.cut; if (o.cut) o.safe = false; }, true, actionRow);
         if (tile.type === "red" && game.cfg.equip) {
           mkBtn(o.safe ? "安全化を取り消す" : "赤コードを安全化する（残りが全部赤の時だけ）", o.safe, function () { o.safe = !o.safe; if (o.safe) o.cut = false; });
         }
@@ -1302,13 +1519,14 @@
     var syncSeq = 0, syncLastSeq = {}, syncConnected = false, syncConnectCount = 0, syncGotRemote = false, syncWarnedConfig = "";
     function setSyncStatus(txt) { var el = $("syncStatus"); if (el) el.textContent = "同期：" + txt; }
     function syncConfigStr() {
-      return [setup.code, setup.mission, setup.players, setup.captain, setup.captainMode, setup.missMax, setup.mission === "CUSTOM" ? JSON.stringify(setup.custom) : ""].join("|");
+      return [setup.code, setup.mission, setup.players, setup.captain, setup.missMax, setup.mission === "CUSTOM" ? JSON.stringify(setup.custom) : ""].join("|");
     }
     function publishState() {
       if (!game || !play) return;
       syncSeq++;
       var msg = {
         v: 1, sender: syncSenderId, seq: syncSeq, config: syncConfig,
+        nameFrom: setup.me, name: setup.myName,
         turn: play.turn, miss: play.miss, outcome: play.outcome,
         tiles: play.own,
         equipUsed: game.equip.map(function (e) { return !!e.used; }),
@@ -1344,6 +1562,13 @@
         return;
       }
       if (syncWarnedConfig) { syncWarnedConfig = ""; showSyncWarn(""); }
+      // Name announcement: each terminal only ever sends its OWN name, tagged
+      // with its own player number. Merge it so that player shows by name
+      // instead of just P-number; an empty name clears back to the number.
+      if (typeof msg.nameFrom === "number" && msg.nameFrom !== setup.me && msg.nameFrom >= 0 && msg.nameFrom < setup.players) {
+        var nm = (typeof msg.name === "string" ? msg.name : "").trim().slice(0, 12);
+        if (nm) remoteNames[msg.nameFrom] = nm; else delete remoteNames[msg.nameFrom];
+      }
       applyRemoteState(msg);
     }
     function syncConnect() {
@@ -1412,8 +1637,7 @@
       for (var i = 0; i < 4; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
       setup.code = s;
       $("codeInput").value = s;
-      if (setup.captainMode === "random") setup.captain = randomCaptain(s, setup.players);
-      else setup.captain = (setup.captain + 1) % setup.players;
+      setup.captain = randomCaptain(s, setup.players);
       if (setup.me >= setup.players) setup.me = 0;
       startGame();
     });
@@ -1426,7 +1650,8 @@
         setup.code = s;
         $("codeInput").value = s;
       }
-      if (setup.captainMode === "random") setup.captain = randomCaptain(setup.code, setup.players);
+      setup.captain = randomCaptain(setup.code, setup.players);
+      remoteNames = {};
       game = generateGame();
       play = freshPlay();
       $("setupView").classList.add("hidden");
