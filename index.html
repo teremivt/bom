@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-    <title>ボムバスターズ進行サポート（共有用）</title>
+    <title>ボムバスターズオンライン</title>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
@@ -317,6 +317,10 @@
         box-shadow: inset 0 0 18px rgba(0, 0, 0, .9), inset 0 0 4px rgba(255, 62, 32, .25);
       }
       input.code-input::placeholder { color: #6e2a20; text-shadow: none; }
+      /* code input shrinks so ランダム生成 sits beside it on the same row */
+      .code-row { flex-wrap: nowrap; }
+      .code-row > input.code-input { flex: 1 1 auto; min-width: 0; width: auto; }
+      .code-row > button.btn { flex: 0 0 auto; white-space: nowrap; }
       /* ---- chunky 3D buttons ---- */
       button.btn {
         background: linear-gradient(180deg, #2b3c58, #1a2942);
@@ -581,31 +585,23 @@
     <main>
       <!-- ================= SETUP ================= -->
       <section id="setupView">
-        <h1>ボムバスターズ進行サポート</h1>
-        <p class="lead">参加者全員がこのページを開き、<strong>同じゲームコード・同じ設定</strong>を入力して自分のプレイヤー番号を選ぶと、全員の端末で同じ配布が再現され、切断・公開・ミス・手番などの公開状態がリアルタイムで同期されます。見えるのは自分のタイルだけ。他人のタイルは裏向きです（公開されたものは全員に見えます）。</p>
+        <h1>ボムバスターズオンライン</h1>
         <div class="wire-strip" aria-hidden="true"></div>
 
         <div class="panel">
           <label class="field" for="codeInput">ゲームコード（全員で同じものを入力）</label>
-          <div class="row">
+          <div class="row code-row">
             <input type="text" id="codeInput" class="code-input" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例: BOMB" />
-            <button type="button" class="btn" id="randomCodeBtn" style="flex:0 0 auto;">ランダム生成</button>
+            <button type="button" class="btn" id="randomCodeBtn">ランダム生成</button>
           </div>
-          <p class="hint">コードが1文字でも違うと別の配布になります。通話で読み合わせてから開始してください。</p>
 
           <label class="field">プレイヤー人数</label>
           <div class="seg" id="playerCountSeg" role="group" aria-label="プレイヤー人数"></div>
-          <p class="hint" id="standHint"></p>
-
-          <label class="field">隊長（キャプテン）</label>
-          <p class="hint" id="captainInfo" style="margin-top:0; font-size:.95rem; font-weight:700; color:var(--ink);"></p>
-          <p class="hint">隊長はゲームコードと人数から自動で決まります（同じコード・同じ人数なら全員の端末で同じ人になります）。隊長から時計回りが手番順です。3人プレイでは隊長だけスタンド2台持ちになります。</p>
 
           <label class="field" for="myNameInput">自分の名前（任意）</label>
-          <input type="text" id="myNameInput" maxlength="12" placeholder="例：てれみ（空欄なら番号で表示）" />
-          <p class="hint">名前欄はこれ1つだけです。他のプレイヤーは P1〜P5 の番号で表示され、同期がつながると各端末で入力した名前が自動で表示されます。</p>
+          <input type="text" id="myNameInput" maxlength="12" placeholder="例：てれみ" />
 
-          <label class="field">ミッション（全66＋ボーナス3種・TTS MOD抽出データ）</label>
+          <label class="field">ミッション（全66種＋ボーナス3種）</label>
           <div class="mission-grid" id="missionGrid"></div>
           <button type="button" class="btn" id="lateMissionBtn" aria-expanded="false" aria-controls="lateMissions">M9以降を表示 ▼</button>
           <div class="mission-detail hidden" id="missionDetail"></div>
@@ -675,11 +671,9 @@
       <section id="playView" class="hidden">
         <div class="statusbar">
           <div class="status-top">
-            <span>コード <span class="status-code" id="stCode"></span></span>
-            <span id="stMission" class="badge gray"></span>
-            <span id="stTotal"></span>
+            <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">コード <span class="status-code" id="stCode"></span><span id="syncStatus" style="font-size:.78rem; font-weight:700; color:var(--muted);">同期：未接続</span></span>
+            <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;"><span id="stMission" class="badge gray"></span><span id="stTotal"></span></span>
           </div>
-          <div id="syncStatus" style="font-size:.78rem; font-weight:700; color:var(--muted); margin-top:4px;">同期：未接続</div>
           <div id="syncWarn"></div>
           <div class="turn-row"><div class="turn-line" id="stTurn"></div><span class="badge hidden" id="stCaptainBadge">隊長</span></div>
           <div id="stCaptain" style="font-weight:700; margin-top:2px;"></div>
@@ -688,7 +682,7 @@
             <span class="pips" id="stPips"></span>
             <button type="button" class="mini-btn" id="missMinus" aria-label="ミスを減らす">−</button>
             <button type="button" class="mini-btn" id="missPlus" aria-label="ミスを増やす（ダイヤルを進める）">＋ミス</button>
-            <button type="button" class="btn" id="nextTurnBtn" style="margin-left:auto;">手番を次へ →</button>
+            <button type="button" class="btn" id="nextTurnBtn" style="margin-left:auto; font-size:1.43rem;">次の人へ</button>
           </div>
           <div id="stColors"></div>
         </div>
@@ -698,7 +692,6 @@
         <div class="panel hidden" id="missionRulesPanel">
           <h2>このミッションの特殊ルール</h2>
           <div id="missionRulesBody"></div>
-          <p class="hint">音声ファイル・書き込み式カード・制約カードなど、このツールで自動化できないギミックは上記の要約どおり実物で進めてください。切断・公開・ミス・手番の基本進行はこのまま使えます。</p>
         </div>
 
         <div class="panel" id="myHandPanel">
@@ -977,9 +970,6 @@
       setup.captain = randomCaptain($("codeInput").value, setup.players);
       var sp = standsPerPlayer(setup.players, setup.captain);
       var totalStands = sp.reduce(function (a, b) { return a + b; }, 0);
-      $("standHint").textContent = "スタンド配分：" + sp.map(function (s, i) { return "P" + (i + 1) + "＝" + s + "台"; }).join("・") + "（合計" + totalStands + "台に均等配布）";
-      // captain (always random, derived from code + player count)
-      $("captainInfo").textContent = "このコードでの隊長は P" + (setup.captain + 1) + "（" + playerLabel(setup.captain) + "）です。";
       // me seg
       var ms = $("meSeg"); ms.innerHTML = "";
       for (var i = 0; i < setup.players; i++) {
@@ -1313,10 +1303,14 @@
       function chipsFor(info, label, cls) {
         if (!info || info.candidates.length === 0) return "";
         var s = "<div class='chips'><strong style='font-size:.85rem;'>" + label + "</strong>";
-        info.candidates.forEach(function (v) {
-          s += "<span class='chip " + cls + (info.uncertain ? " cand" : "") + "'>" + fmtSort(v) + (info.uncertain ? " ?" : "") + "</span>";
-        });
-        s += info.uncertain ? "<span class='hint' style='margin:0;'>候補" + info.candidates.length + "本中" + "一部が投入（どれかは不明）</span>" : "<span class='hint' style='margin:0;'>使用中 " + info.used.length + "本</span>";
+        if (info.uncertain) {
+          info.candidates.forEach(function (v) {
+            s += "<span class='chip " + cls + " cand'>" + fmtSort(v) + " ?</span>";
+          });
+          s += "<span class='hint' style='margin:0;'>候補" + info.candidates.length + "本中" + "一部が投入（どれかは不明）</span>";
+        } else {
+          s += "<span class='hint' style='margin:0;'>使用中 " + info.used.length + "本</span>";
+        }
         return s + "</div>";
       }
       html += chipsFor(game.redInfo, "赤コード：", "red");
@@ -1340,7 +1334,6 @@
       // captain badge sits OUTSIDE the red turn banner, stuck to its right
       $("stCaptainBadge").classList.toggle("hidden", turnP !== setup.captain);
       $("stCaptain").innerHTML = "隊長： " + escHtml(playerLabel(setup.captain)) + "（P" + (setup.captain + 1) + "）" +
-        " <span class='badge gray'>ランダムで決定</span>" +
         (setup.captain === setup.me ? " <span class='badge blue'>あなた</span>" : "");
       $("retryBtn").textContent = "新しいコードで再挑戦（隊長は新しいコードでランダム）";
       // detonator
@@ -1503,9 +1496,6 @@
         if (tile.type === "red" && game.cfg.equip) {
           mkBtn(o.safe ? "安全化を取り消す" : "赤コードを安全化する（残りが全部赤の時だけ）", o.safe, function () { o.safe = !o.safe; if (o.safe) o.cut = false; });
         }
-        var note = document.createElement("p"); note.className = "hint";
-        note.textContent = "公開・切断は同期で全員の端末に自動で反映されます。宣言などの声かけは通話でどうぞ。";
-        body.appendChild(note);
       });
     }
 
