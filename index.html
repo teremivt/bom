@@ -176,7 +176,6 @@
       .tile.red { background: linear-gradient(180deg, #e8604f, var(--red-dark)); color: #fff; }
       .tile.back { background: repeating-linear-gradient(45deg, var(--panel-2) 0 8px, var(--line) 8px 16px); color: var(--muted); border: 1.5px solid var(--line); box-shadow: var(--shadow); }
       .tile.back .t-main { font-size: 1.15rem; }
-      .tile.back.known { color: #fff; }
       .tile.is-cut { opacity: .38; filter: grayscale(.5); }
       .tile.is-cut::after { content: "✂"; position: absolute; bottom: 2px; right: 5px; font-size: .8rem; }
       .tile.is-safe { outline: 3px solid var(--green); outline-offset: -1px; }
@@ -697,7 +696,7 @@
          sinks into the stand's groove, hidden behind the stand's
          front face. */
       .tile,
-      .tile.blue, .tile.yellow, .tile.red, .tile.back, .tile.back.known {
+      .tile.blue, .tile.yellow, .tile.red, .tile.back {
         flex: 1 1 0; min-width: 0; max-width: 76px;
         width: 58px; min-height: 126px; padding: 19px 3px 24px;
         flex-direction: column; align-items: center; justify-content: flex-start; gap: 0;
@@ -1027,7 +1026,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日00:05</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日00:36</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -1169,7 +1168,7 @@
               <div class="rule-row solo"><span class="rule-chip">ソロカット</span><span class="rule-body">同じ数字の青コードを4本全部あれば1ターンで全部切れる。数字が2本切断済みで、残り2本を持っていれば全部切れる。</span></div>
               <div class="rule-row redsafe"><span class="rule-chip">赤の安全化</span><span class="rule-body">一番最後に赤だけを残せれば、赤を公開して終わり。</span></div>
               <div class="rule-row talk"><span class="rule-chip">会話の禁止</span><span class="rule-body">自分の数字や推理を喋るのは禁止。</span></div>
-              <div class="rule-row result"><span class="rule-chip">成功・失敗</span><span class="rule-body">全員切れたら成功。ミス上限（初期値：人数＋1回）で失敗。</span></div>
+              <div class="rule-row result"><span class="rule-chip">成功・失敗</span><span class="rule-body">全員切れたら成功。人数＋1回のミスで失敗。</span></div>
             </div>
           </div>
         </div>
@@ -1332,7 +1331,7 @@
 
     /* ---------- setup state ---------- */
     var setup = {
-      code: "", players: 4, captain: 0, me: 0, mission: "M1", missMax: 5,
+      code: "", players: 4, captain: 0, me: 0, mission: "M1", missMax: 5, missMaxManual: false,
       myName: "",
       custom: { blueMax: 12, redDraw: 1, redUse: 1, yellowDraw: 2, yellowUse: 2 }
     };
@@ -1464,6 +1463,7 @@
           if (!isNaN(n) && n >= 2 && n <= 8) {
             setup.players = n;
             setup.missMax = n + 1;
+            setup.missMaxManual = false;
             if (setup.me >= n) setup.me = 0;
             applied = true;
           }
@@ -1506,7 +1506,7 @@
     function playerLabel(i) {
       var n = i === setup.me ? setup.myName : remoteNames[i];
       n = n && n.trim();
-      return n ? n : "プレイヤー" + (i + 1);
+      return n ? n : (i + 1) + "P";
     }
     // Names can arrive from other terminals over the sync channel, so they
     // are untrusted text: escape before any innerHTML interpolation.
@@ -1524,6 +1524,11 @@
     }
 
     function renderSetup() {
+      // Miss-limit default is ALWAYS the player count + 1 (2人=3 … 8人=9),
+      // on every path that reaches this screen. Only an explicit tap on
+      // the miss stepper (missMaxManual) may move it away from the
+      // default, and changing the player count clears that override.
+      if (!setup.missMaxManual) setup.missMax = setup.players + 1;
       // player count seg
       var seg = $("playerCountSeg"); seg.innerHTML = "";
       [2, 3, 4, 5, 6, 7, 8].forEach(function (n) {
@@ -1540,6 +1545,7 @@
         b.addEventListener("click", function () {
           setup.players = n;
           setup.missMax = n + 1;
+          setup.missMaxManual = false;
           if (setup.captain >= n) setup.captain = 0;
           if (setup.me >= n) setup.me = 0;
           renderSetup();
@@ -1556,7 +1562,7 @@
       for (var i = 0; i < setup.players; i++) {
         (function (idx) {
           var m = document.createElement("button");
-          m.type = "button"; m.textContent = "P" + (idx + 1);
+          m.type = "button"; m.textContent = (idx + 1) + "P";
           m.setAttribute("aria-pressed", setup.me === idx ? "true" : "false");
           m.addEventListener("click", function () { setup.me = idx; renderSetup(); });
           ms.appendChild(m);
@@ -1647,6 +1653,7 @@
         var key = parts[0], d = parseInt(parts[1], 10);
         if (key === "missMax") {
           setup.missMax = Math.min(15, Math.max(1, setup.missMax + d));
+          setup.missMaxManual = true;
         } else {
           setup.custom[key] = Math.min(11, Math.max(0, setup.custom[key] + d));
           if (setup.custom.redUse > setup.custom.redDraw) setup.custom.redUse = setup.custom.redDraw;
@@ -2066,7 +2073,10 @@
            tile face itself on every player's screen. */
         var faceUp = !!sh.cut;
         var cls2 = faceUp ? "tile " + tile.type : "tile back";
-        if (sh.info) cls2 += " known";
+        // 公開 (info) must NOT change the tile itself in any way — no
+        // extra class, no colour change: the tile keeps its exact
+        // face-down back appearance and only the info chip is placed
+        // on top of it (appended below).
         if (sh.cut) cls2 += " is-cut";
         if (sh.safe) cls2 += " is-safe";
         cls2 += modeCls;
@@ -2433,17 +2443,37 @@
     /* ---------- realtime sync (MQTT over WSS, public broker) ----------
        Only PUBLIC state is synced: tile cut/info/safe flags, miss count,
        current turn, equipment & detector use, outcome. The deal itself is
-       reproduced locally from the seed on every terminal, never sent. */
+       reproduced locally from the seed on every terminal, never sent.
+       MERGE, NEVER OVERWRITE: with several players acting at the same
+       moment, a whole-state snapshot from one terminal used to erase
+       another terminal's just-made move. Received state is now merged
+       into the local state instead of replacing it — set-like data
+       (tile cut/info/safe flags, swaps, ≠/= pairs, equipment &
+       detector use) is unioned, the miss count resolves to the larger
+       value when both sides moved it, and turn/outcome use a
+       three-way merge against the last shared baseline (syncBase) so
+       a remote snapshot built on an old turn cannot roll back a turn
+       this terminal already advanced. publishState() first folds in
+       the newest received state (lastRemoteMsg) before sending, so
+       this terminal never publishes a stale snapshot over a move it
+       has already seen. */
     var SYNC_BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081"];
     var syncClient = null, syncBrokerIdx = 0, syncTopic = null, syncConfig = "";
     var syncSenderId = "u" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
     var syncSeq = 0, syncLastSeq = {}, syncConnected = false, syncConnectCount = 0, syncGotRemote = false, syncWarnedConfig = "";
+    var lastRemoteMsg = null; // newest config-matched remote state; re-merged before every publish
+    var syncBase = null;      // last shared scalar baseline {turn, miss, outcome} for the three-way merge
+    var syncRemoteTurnSeen = {}; // sender -> turn value in their last message (detects a real turn advance)
     function setSyncStatus(txt) { var el = $("syncStatus"); if (el) el.textContent = "同期：" + txt; }
     function syncConfigStr() {
       return [setup.code, setup.mission, setup.players, setup.captain, setup.missMax, setup.mission === "CUSTOM" ? JSON.stringify(setup.custom) : ""].join("|");
     }
     function publishState() {
       if (!game || !play) return;
+      // Fold in the newest received state BEFORE sending, so a move
+      // another player just made is never wiped by this terminal
+      // publishing its older snapshot on top of it.
+      if (lastRemoteMsg) mergeRemoteState(lastRemoteMsg);
       syncSeq++;
       var msg = {
         v: 1, sender: syncSenderId, seq: syncSeq, config: syncConfig,
@@ -2456,6 +2486,7 @@
         equipUsed: game.equip.map(function (e) { return !!e.used; }),
         detectorUsed: play.detectorUsed.slice()
       };
+      syncBase = { turn: play.turn, miss: play.miss, outcome: play.outcome };
       if (syncClient && syncConnected && syncTopic) {
         try { syncClient.publish(syncTopic, JSON.stringify(msg), { retain: true, qos: 1 }); } catch (e) {}
       }
@@ -2465,15 +2496,87 @@
       var w = $("syncWarn"); if (!w) return;
       w.innerHTML = msg ? "<div class='banner boom' style='font-size:.9rem; padding:10px 12px;'>" + msg + "</div>" : "";
     }
-    function applyRemoteState(msg) {
-      play.turn = msg.turn; play.miss = msg.miss; play.outcome = msg.outcome || null;
-      play.own = (msg.tiles && typeof msg.tiles === "object") ? msg.tiles : {};
-      play.swaps = Array.isArray(msg.swaps) ? msg.swaps.filter(function (p) { return Array.isArray(p) && p.length === 2; }) : [];
-      play.neqPairs = Array.isArray(msg.neqPairs) ? msg.neqPairs.filter(function (p) { return p && typeof p.a === "string" && typeof p.b === "string"; }) : [];
-      play.eqPairs = Array.isArray(msg.eqPairs) ? msg.eqPairs.filter(function (p) { return p && typeof p.a === "string" && typeof p.b === "string"; }) : [];
+    function pairKey(a, b) { return a < b ? a + "|" + b : b + "|" + a; }
+    // Union-merge a received state into the local state (no rendering).
+    // Nothing the local terminal already has is ever removed by a
+    // remote snapshot: flags and pair lists only ever gain entries.
+    function mergeRemoteState(msg) {
+      if (!game || !play || !msg) return;
+      var firstSync = !syncBase;
+      var base = syncBase || { turn: play.turn, miss: play.miss, outcome: play.outcome };
+      // tiles: OR each public flag in; cut and safe stay exclusive (cut wins)
+      if (msg.tiles && typeof msg.tiles === "object") {
+        Object.keys(msg.tiles).forEach(function (id) {
+          var r = msg.tiles[id]; if (!r) return;
+          var o = ownState(id);
+          if (r.info) o.info = true;
+          if (r.cut) o.cut = true;
+          if (r.safe) o.safe = true;
+          if (o.cut && o.safe) o.safe = false;
+        });
+      }
+      // swaps: union by unordered tile-ID pair
+      if (Array.isArray(msg.swaps)) {
+        var seenSwap = {};
+        play.swaps.forEach(function (p) { seenSwap[pairKey(p[0], p[1])] = true; });
+        msg.swaps.forEach(function (p) {
+          if (!Array.isArray(p) || p.length !== 2) return;
+          var k = pairKey(p[0], p[1]);
+          if (!seenSwap[k]) { seenSwap[k] = true; play.swaps.push([p[0], p[1]]); }
+        });
+      }
+      // ≠ / = pairs: union by unordered tile-ID pair
+      [["neqPairs"], ["eqPairs"]].forEach(function (slot) {
+        var key = slot[0];
+        if (!Array.isArray(msg[key])) return;
+        var seen = {};
+        play[key].forEach(function (p) { seen[pairKey(p.a, p.b)] = true; });
+        msg[key].forEach(function (p) {
+          if (!p || typeof p.a !== "string" || typeof p.b !== "string") return;
+          var k = pairKey(p.a, p.b);
+          if (!seen[k]) { seen[k] = true; play[key].push({ a: p.a, b: p.b }); }
+        });
+      });
       rebuildStands();
-      if (Array.isArray(msg.equipUsed)) game.equip.forEach(function (e, i) { if (i < msg.equipUsed.length) e.used = !!msg.equipUsed[i]; });
-      if (Array.isArray(msg.detectorUsed)) play.detectorUsed = msg.detectorUsed.slice();
+      // equipment & detector use: OR per slot (once used anywhere, used)
+      if (Array.isArray(msg.equipUsed)) game.equip.forEach(function (e, i) { if (i < msg.equipUsed.length && msg.equipUsed[i]) e.used = true; });
+      if (Array.isArray(msg.detectorUsed)) {
+        for (var di = 0; di < msg.detectorUsed.length; di++) {
+          if (msg.detectorUsed[di]) play.detectorUsed[di] = true;
+        }
+      }
+      // scalars
+      if (firstSync) {
+        // First state seen from the group: this terminal has nothing
+        // shared yet, so adopt the group's scalars as they are.
+        if (typeof msg.turn === "number") play.turn = msg.turn;
+        if (typeof msg.miss === "number") play.miss = msg.miss;
+        play.outcome = msg.outcome || null;
+      } else {
+        // miss: if only the remote side moved it, take theirs; if both
+        // sides moved it at once, take the larger value so no miss is lost
+        if (typeof msg.miss === "number") {
+          if (play.miss === base.miss) play.miss = msg.miss;
+          else if (msg.miss !== base.miss) play.miss = Math.max(play.miss, msg.miss);
+        }
+        // turn: adopt it only when THIS sender's turn value actually
+        // changed since their previous message — that is a real turn
+        // advance on their side. A snapshot merely carrying their
+        // (possibly stale) current turn, sent for an unrelated move,
+        // must not roll back a turn this terminal already advanced.
+        if (typeof msg.turn === "number") {
+          var seenTurn = msg.sender ? syncRemoteTurnSeen[msg.sender] : undefined;
+          if (seenTurn === undefined) { if (play.turn === base.turn) play.turn = msg.turn; }
+          else if (msg.turn !== seenTurn) play.turn = msg.turn;
+        }
+        // outcome: once decided anywhere it stands; explosion wins
+        if (msg.outcome && (!play.outcome || msg.outcome === "boom")) play.outcome = msg.outcome;
+      }
+      if (msg.sender && typeof msg.turn === "number") syncRemoteTurnSeen[msg.sender] = msg.turn;
+      syncBase = { turn: play.turn, miss: play.miss, outcome: play.outcome };
+    }
+    function applyRemoteState(msg) {
+      mergeRemoteState(msg);
       renderPlay();
     }
     function onSyncMessage(topic, payload) {
@@ -2497,13 +2600,14 @@
         var nm = (typeof msg.name === "string" ? msg.name : "").trim().slice(0, 12);
         if (nm) remoteNames[msg.nameFrom] = nm; else delete remoteNames[msg.nameFrom];
       }
+      lastRemoteMsg = msg; // kept so publishState() can fold it in before sending
       applyRemoteState(msg);
     }
     function syncConnect() {
       syncDisconnect();
       syncConfig = syncConfigStr();
       syncTopic = "teremi-bombbusters/v1/" + encodeURIComponent(setup.code) + "/state";
-      syncSeq = 0; syncLastSeq = {}; syncGotRemote = false; syncWarnedConfig = ""; showSyncWarn("");
+      syncSeq = 0; syncLastSeq = {}; syncGotRemote = false; syncWarnedConfig = ""; lastRemoteMsg = null; syncBase = null; syncRemoteTurnSeen = {}; showSyncWarn("");
       if (typeof mqtt === "undefined") { setSyncStatus("ライブラリ読み込み失敗（この端末のみで動作）"); return; }
       syncBrokerIdx = 0;
       syncTryBroker();
@@ -2570,6 +2674,9 @@
     });
 
     function startGame() {
+      // Same guarantee at game start: unless the miss stepper was used
+      // by hand, the miss limit entering the game is the player count + 1.
+      if (!setup.missMaxManual) setup.missMax = setup.players + 1;
       setup.code = ($("codeInput").value || "").trim().toUpperCase();
       if (!setup.code) {
         var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
