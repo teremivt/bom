@@ -127,7 +127,6 @@
       .stepper .val { font-size: 1.3rem; font-weight: 800; min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
       /* ===== play view ===== */
       .statusbar {
-        position: sticky; top: 0; z-index: 30;
         background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
         box-shadow: var(--shadow); padding: 12px 14px; margin-top: 14px;
       }
@@ -405,6 +404,31 @@
       }
       .invite-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
       @media (prefers-reduced-motion: reduce) { .invite-toast { transition: none; } }
+      /* ---- equipment unlock popup: centred card shown the moment an
+         equipment card unlocks. Tap anywhere on it to close; it also
+         closes by itself after a few seconds. Opacity/transform
+         transition only — no filters, no looping animation
+         (performance rule). ---- */
+      .equip-unlock-popup {
+        position: fixed; left: 50%; top: 50%; z-index: 95;
+        transform: translate(-50%, -50%) scale(.96);
+        width: min(92vw, 430px);
+        background: linear-gradient(180deg, #ffa63d 0%, #f68b1f 55%, #e56f00 100%);
+        border: 2px solid #7a3c00; border-radius: 16px; color: #331b00;
+        box-shadow: 0 6px 0 #7a3c00, 0 14px 30px rgba(0, 0, 0, .55);
+        padding: 20px 20px 16px; text-align: center; cursor: pointer;
+        opacity: 0; visibility: hidden; pointer-events: none;
+        transition: opacity .18s ease, transform .18s ease, visibility .18s;
+      }
+      .equip-unlock-popup.show { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+      .equip-unlock-popup .eup-head {
+        display: inline-block; font-family: var(--head-font); font-weight: 800; font-size: 1rem; letter-spacing: .06em;
+        background: #331b00; color: #ffd9a0; padding: 3px 16px; border-radius: 999px;
+      }
+      .equip-unlock-popup .eup-name { font-family: var(--head-font); font-weight: 800; font-size: 1.6rem; line-height: 1.3; margin-top: 12px; }
+      .equip-unlock-popup .eup-sub { font-size: .92rem; font-weight: 700; color: #6e3c00; margin-top: 6px; line-height: 1.55; }
+      .equip-unlock-popup .eup-close { margin-top: 14px; min-width: 130px; }
+      @media (prefers-reduced-motion: reduce) { .equip-unlock-popup { transition: none; } }
       /* top row: 自分の名前 / ゲームコード / 招待リンクをコピー — 3 across, one row */
       .top-fields { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr) minmax(0, .95fr); gap: 6px 16px; align-items: stretch; }
       .top-fields .top-field { min-width: 0; display: flex; flex-direction: column; }
@@ -533,7 +557,6 @@
       @media (prefers-reduced-motion: reduce) { .mission-late { transition: none; } }
       /* ---- status bar ---- */
       .statusbar {
-        position: sticky; top: 0; z-index: 30;
         background: linear-gradient(180deg, #16263f, #0c1626);
         border: 1px solid var(--line);
         box-shadow: var(--shadow);
@@ -1026,7 +1049,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日01:28</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日01:50</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -1176,6 +1199,14 @@
     </main>
 
     <div class="invite-toast" id="inviteToast" role="status" aria-live="polite"></div>
+
+    <!-- equipment unlock popup: filled in and shown by checkEquipUnlocks() -->
+    <div class="equip-unlock-popup" id="equipUnlockPopup" role="alertdialog" aria-label="装備が解放されました" aria-hidden="true">
+      <span class="eup-head">装備が解放された！</span>
+      <div class="eup-name" id="equipUnlockName"></div>
+      <div class="eup-sub" id="equipUnlockSub"></div>
+      <button type="button" class="btn eup-close" id="equipUnlockClose">閉じる</button>
+    </div>
 
     <!-- ================= SHEET ================= -->
     <div class="sheet-backdrop" id="sheetBackdrop">
@@ -1870,6 +1901,7 @@
     function freshPlay() {
       return {
         turn: setup.captain, miss: 0, outcome: null,
+        turnCooldownUntil: 0, // auto-advance cooldown deadline (ms epoch, synced): no auto-advance before this time
         own: {},        // SHARED public state for ALL tiles: tileId -> {cut, info, safe} (synced via MQTT)
         swaps: [],      // イレカエレシーバー: exchanged tile-ID pairs, applied over the seeded deal (synced)
         neqPairs: [],   // コトナルラベル: [{a, b}] tile-ID pairs carrying a ≠ token (synced)
@@ -1946,6 +1978,84 @@
     /* Local-only equipment interaction mode (never synced until completed):
        { type: "swap" | "neq" | "eq", equipIdx, firstId, msg } */
     var equipMode = null;
+
+    /* ---------- equipment unlock popup ----------
+       An equipment card unlocks when 2 blue wires of its value have
+       been cut (the same condition the equip cards themselves use).
+       renderPlay() compares the unlocked flags against the previous
+       render (prevEquipUnlocked) and pops up a notice for every card
+       that has JUST flipped locked -> unlocked, naming the card.
+       Unlocks are part of the synced cut state, so the popup appears
+       on every terminal, not just the cutter's.
+       The FIRST render after startGame() only sets the baseline, and
+       a state arriving via this terminal's first sync (a mid-game
+       join picking up the retained state) or within the opening
+       grace window also only updates the baseline — equipment that
+       was already unlocked when this terminal started or joined
+       never pops up. Tapping the popup closes it; it also closes by
+       itself after EQUIP_UNLOCK_SHOW_MS. If several cards unlock at
+       once they are shown one after another (duplicate copies of the
+       same value announce only once). */
+    var prevEquipUnlocked = null; // per-slot unlocked flags at the last render; null = no baseline yet
+    var equipUnlockQueue = [];
+    var equipUnlockShowing = false;
+    var equipUnlockTimer = null;
+    var mergeWasFirstSync = false; // set by mergeRemoteState(): the merge behind the current state was this terminal's first sync
+    var gameStartedAt = 0;         // startGame() time (ms epoch) for the opening grace window
+    var EQUIP_UNLOCK_GRACE_MS = 3000;
+    var EQUIP_UNLOCK_SHOW_MS = 3000;
+    function showEquipUnlockPopup(item) {
+      var pop = $("equipUnlockPopup"); if (!pop) return;
+      $("equipUnlockName").textContent = "『" + item.name + "』";
+      $("equipUnlockSub").textContent = "値" + item.value + "のコードを2本切断したので、この装備が使えるようになりました。";
+      pop.classList.add("show");
+      pop.setAttribute("aria-hidden", "false");
+      equipUnlockShowing = true;
+      if (equipUnlockTimer) clearTimeout(equipUnlockTimer);
+      equipUnlockTimer = setTimeout(hideEquipUnlockPopup, EQUIP_UNLOCK_SHOW_MS);
+    }
+    function hideEquipUnlockPopup() {
+      var pop = $("equipUnlockPopup"); if (!pop) return;
+      pop.classList.remove("show");
+      pop.setAttribute("aria-hidden", "true");
+      equipUnlockShowing = false;
+      if (equipUnlockTimer) { clearTimeout(equipUnlockTimer); equipUnlockTimer = null; }
+      if (equipUnlockQueue.length) {
+        var next = equipUnlockQueue.shift();
+        setTimeout(function () { if (!equipUnlockShowing) showEquipUnlockPopup(next); }, 300);
+      }
+    }
+    function resetEquipUnlockPopup() {
+      equipUnlockQueue = [];
+      if (equipUnlockTimer) { clearTimeout(equipUnlockTimer); equipUnlockTimer = null; }
+      equipUnlockShowing = false;
+      var pop = $("equipUnlockPopup");
+      if (pop) { pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); }
+    }
+    var equipUnlockPopEl = $("equipUnlockPopup");
+    if (equipUnlockPopEl) equipUnlockPopEl.addEventListener("click", hideEquipUnlockPopup);
+    function checkEquipUnlocks(prog) {
+      if (!game || !game.equip || !game.cfg.equip || game.equip.length === 0) { prevEquipUnlocked = null; return; }
+      var cur = game.equip.map(function (eq) { return (prog.blue[eq.value] || 0) >= 2; });
+      if (prevEquipUnlocked === null) { prevEquipUnlocked = cur; mergeWasFirstSync = false; return; }
+      var suppress = mergeWasFirstSync || (gameStartedAt > 0 && (Date.now() - gameStartedAt) < EQUIP_UNLOCK_GRACE_MS);
+      mergeWasFirstSync = false;
+      var seenVal = {}, newly = [];
+      cur.forEach(function (u, idx) {
+        if (!u || prevEquipUnlocked[idx]) return;
+        var eq = game.equip[idx];
+        if (seenVal[eq.value]) return;
+        seenVal[eq.value] = true;
+        var info = EQUIP_INFO[eq.value];
+        newly.push({ name: info ? info.name : "装備カード " + eq.value, value: eq.value });
+      });
+      prevEquipUnlocked = cur;
+      if (suppress || newly.length === 0) return;
+      newly.forEach(function (item) {
+        if (equipUnlockShowing) equipUnlockQueue.push(item);
+        else showEquipUnlockPopup(item);
+      });
+    }
     function isMine(stand) { return stand.player === setup.me; }
     function myStands() { return game.stands.map(function (st, si) { return { st: st, si: si }; }).filter(function (x) { return isMine(x.st); }); }
     function playerStands(p) { return game.stands.map(function (st, si) { return { st: st, si: si }; }).filter(function (x) { return x.st.player === p; }); }
@@ -2325,6 +2435,7 @@
         mrb.innerHTML = mrHtml;
       }
       var prog = progress();
+      checkEquipUnlocks(prog);
       // my hand
       $("myBadge").textContent = "自分の手札";
       $("myNameDisplay").textContent = playerLabel(setup.me);
@@ -2525,6 +2636,7 @@
         v: 1, sender: syncSenderId, seq: syncSeq, config: syncConfig,
         nameFrom: setup.me, name: setup.myName,
         turn: play.turn, miss: play.miss, outcome: play.outcome,
+        turnCooldownUntil: play.turnCooldownUntil || 0,
         tiles: play.own,
         swaps: play.swaps.map(function (p) { return p.slice(); }),
         neqPairs: play.neqPairs.map(function (p) { return { a: p.a, b: p.b }; }),
@@ -2552,6 +2664,7 @@
     function mergeRemoteState(msg) {
       if (!game || !play || !msg) return;
       var firstSync = !syncBase;
+      mergeWasFirstSync = firstSync;
       var base = syncBase || { turn: play.turn, miss: play.miss, outcome: play.outcome };
       // tiles: OR each public flag in; cut and safe stay exclusive (cut wins).
       // Exception — safe is stamp-aware: 安全化 and its cancellation both
@@ -2624,6 +2737,14 @@
           if (drs > dls) { play.detectorUsed[di] = !!msg.detectorUsed[di]; play.detectorStamp[di] = drs; }
           else if (drs === dls && msg.detectorUsed[di]) play.detectorUsed[di] = true;
         }
+      }
+      // auto-advance cooldown: shared deadline, merged by max so the
+      // newest (latest) deadline wins on every terminal. A partner's
+      // terminal therefore honours the cooldown started by the
+      // auto-advance on another terminal, and an older retained
+      // message can never shorten a cooldown already in effect.
+      if (typeof msg.turnCooldownUntil === "number" && msg.turnCooldownUntil > (play.turnCooldownUntil || 0)) {
+        play.turnCooldownUntil = msg.turnCooldownUntil;
       }
       // scalars
       if (firstSync) {
@@ -2737,17 +2858,45 @@
     }
     /* Auto-advance: when the CURRENT turn player performs a 公開 or a
        切断, the turn moves on to the next player by itself (same skip
-       rule as the manual 次の人へ button). The check is "the player
-       who acted is the turn player right now", so an action by anyone
-       else never advances the turn — and in a 2人での切断 / 単独での
-       切断 where several tiles are cut in a row, only the first cut
-       advances: after it, the actor is no longer the turn player, so
-       the remaining cuts do not advance a second time. 安全化 never
+       rule as the manual 次の人へ button). The NEXT player in turn
+       order (the player directly below the turn player — the one who
+       would become the turn player on a normal advance) also counts:
+       some actions, such as the 公開 after a missed cut, can only be
+       performed by that next player, so their 公開 / 切断 advances
+       the turn by one step as well, landing the turn on them. An
+       action by any other player never advances the turn — and in a
+       2人での切断 / 単独での切断 where several tiles are cut in a
+       row, only the first cut advances: after it, the actor is no
+       longer the turn player (nor the next player), so the
+       remaining cuts do not advance a second time. 安全化 never
        auto-advances. The advance happens inside the action itself,
        before publishAndRender(), so the new turn goes out in the
-       same synced publish as the action. */
+       same synced publish as the action.
+       COOLDOWN (10s): that alone was not enough for 2人での切断 —
+       the first player's cut advances the turn TO the partner, so
+       the partner (now the turn player) cutting their own tile for
+       the same duo cut advanced the turn a second time, skipping a
+       player. Now every auto-advance starts a 10-second cooldown:
+       while it runs, NO auto-advance fires on any terminal. The
+       deadline (turnCooldownUntil, ms epoch) is part of the synced
+       state and merges by max, so the cooldown the first player's
+       terminal started also blocks the partner's terminal. The
+       manual 次の人へ button (nextTurn above) ignores the cooldown
+       and works exactly as before. */
+    var AUTO_ADVANCE_COOLDOWN_MS = 10000;
+    function nextTurnPlayer() {
+      for (var step = 1; step <= setup.players; step++) {
+        var p = (play.turn + step) % setup.players;
+        if (playerRemaining(p) > 0 || step === setup.players) return p;
+      }
+      return play.turn;
+    }
     function autoAdvanceAfterAction() {
-      if (setup.me === play.turn) advanceTurn();
+      if (Date.now() < (play.turnCooldownUntil || 0)) return;
+      if (setup.me === play.turn || setup.me === nextTurnPlayer()) {
+        advanceTurn();
+        play.turnCooldownUntil = Date.now() + AUTO_ADVANCE_COOLDOWN_MS;
+      }
     }
     $("nextTurnBtn").addEventListener("click", nextTurn);
     $("missPlus").addEventListener("click", function () { if (play.miss < setup.missMax) play.miss++; publishAndRender(); });
@@ -2755,6 +2904,7 @@
     $("winBtn").addEventListener("click", function () { play.outcome = "win"; publishAndRender(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     $("boomBtn").addEventListener("click", function () { play.outcome = "boom"; publishAndRender(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     $("backBtn").addEventListener("click", function () {
+      resetEquipUnlockPopup();
       syncDisconnect(); setSyncStatus("未接続");
       $("playView").classList.add("hidden");
       $("setupView").classList.remove("hidden");
@@ -2784,6 +2934,9 @@
       setup.captain = randomCaptain(setup.code, setup.players);
       remoteNames = {};
       equipMode = null;
+      prevEquipUnlocked = null;
+      gameStartedAt = Date.now();
+      resetEquipUnlockPopup();
       game = generateGame();
       game.baseStands = JSON.parse(JSON.stringify(game.stands));
       play = freshPlay();
