@@ -1026,7 +1026,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日00:36</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日01:04</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -1336,6 +1336,27 @@
       custom: { blueMax: 12, redDraw: 1, redUse: 1, yellowDraw: 2, yellowUse: 2 }
     };
     var $ = function (id) { return document.getElementById(id); };
+
+    /* ---------- 自分の名前を覚える（localStorage） ----------
+       入力のたびに保存し、次に開いたとき（離れる・更新・再訪）
+       に自動で復元する。保存できない環境（プライベートモード等）
+       でもページが壊れないよう、失敗は無視する。招待リンクの
+       パラメータ読み込みや同期とは無関係に、この端末だけの
+       名前として扱う。 */
+    var MY_NAME_KEY = "bombusters-myName";
+    function loadMyName() {
+      try {
+        var v = window.localStorage.getItem(MY_NAME_KEY);
+        if (typeof v === "string" && v) setup.myName = v.slice(0, 12);
+      } catch (e) {}
+    }
+    function saveMyName() {
+      try {
+        if (setup.myName) window.localStorage.setItem(MY_NAME_KEY, setup.myName);
+        else window.localStorage.removeItem(MY_NAME_KEY);
+      } catch (e) {}
+    }
+    loadMyName();
 
     /* ---------- invite link (?code= / players / mission) ---------- */
     var inviteToastTimer = null;
@@ -1673,6 +1694,7 @@
     });
     $("myNameInput").addEventListener("input", function () {
       setup.myName = this.value;
+      saveMyName();
     });
 
     /* ---------- data-driven missions (9-66 + bonus) ---------- */
@@ -1776,7 +1798,12 @@
       var tileSeq = 0;
       stands.forEach(function (st) { st.tiles.forEach(function (t) { t.id = "t" + (tileSeq++); }); });
 
-      // equipment: one card per player, values drawn from 1..12.
+      // equipment: one card per player, values drawn from 1..blueMax.
+      // A card unlocks by cutting 2 blue wires of its value, so a
+      // value above blueMax could never unlock — per the official
+      // FAQ, M3 (blueMax 10) excludes equipment 11 and 12 from the
+      // draw. Building the pool from blueMax applies that rule to
+      // M3 and leaves blueMax-12 missions drawing from 1..12 as before.
       // 6+ players: the total is still exactly one card per player,
       // but the deck is built only from the information cards —
       // 3 ミッツケル探知機, 4 ヒント付箋, 5 スーパー探知機, 8 なんでもレーダー —
@@ -1787,9 +1814,11 @@
       // Unlock condition and once-per-card use stay exactly as before.
       var equip = [];
       if (cfg.equip) {
-        var vals = shuffled([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], rng);
+        var equipPool = [];
+        for (var ev = 1; ev <= cfg.blueMax; ev++) equipPool.push(ev);
+        var vals = shuffled(equipPool, rng);
         if (setup.players >= 6) {
-          var INFO_EQUIP = [3, 4, 5, 8];
+          var INFO_EQUIP = [3, 4, 5, 8].filter(function (v) { return v <= cfg.blueMax; });
           var deckVals = INFO_EQUIP.slice();
           var dupOrder = shuffled(INFO_EQUIP.slice(), rng);
           var extraCopies = Math.min(INFO_EQUIP.length, Math.max(0, setup.players - INFO_EQUIP.length));
@@ -1845,9 +1874,19 @@
         swaps: [],      // イレカエレシーバー: exchanged tile-ID pairs, applied over the seeded deal (synced)
         neqPairs: [],   // コトナルラベル: [{a, b}] tile-ID pairs carrying a ≠ token (synced)
         eqPairs: [],    // イコールラベル: [{a, b}] tile-ID pairs carrying a = token (synced)
-        detectorUsed: (function () { var a = []; for (var i = 0; i < setup.players; i++) a.push(false); return a; })()
+        detectorUsed: (function () { var a = []; for (var i = 0; i < setup.players; i++) a.push(false); return a; })(),
+        // Per-slot change stamps (ms time, strictly increasing per slot)
+        // for equipment & detector use. A slot's used flag is only ever
+        // overwritten by a state carrying a NEWER stamp, so a reset to
+        // unused (which bumps the stamp) beats every older "used" state
+        // still held by other terminals or the broker's retained message.
+        equipStamp: [],
+        detectorStamp: (function () { var a = []; for (var i = 0; i < setup.players; i++) a.push(0); return a; })()
       };
     }
+    function nextStamp(prev) { var n = Date.now(); return n > (prev || 0) ? n : (prev || 0) + 1; }
+    function stampEquip(i) { while (play.equipStamp.length <= i) play.equipStamp.push(0); play.equipStamp[i] = nextStamp(play.equipStamp[i]); }
+    function stampDetector(p) { play.detectorStamp[p] = nextStamp(play.detectorStamp[p]); }
     function ownState(tileId) {
       if (!play.own[tileId]) play.own[tileId] = { cut: false, info: false, safe: false };
       return play.own[tileId];
@@ -1994,7 +2033,7 @@
         }
         if (o.cut || o.safe) { equipMode.msg = "未切断のタイルだけ交換できます。"; renderPlay(); return; }
         play.swaps.push([equipMode.firstId, tile.id]);
-        game.equip[equipMode.equipIdx].used = true;
+        game.equip[equipMode.equipIdx].used = true; stampEquip(equipMode.equipIdx);
         equipMode = null;
         rebuildStands();
         publishAndRender();
@@ -2021,7 +2060,7 @@
         equipMode.msg = "値が同じ2本の組み合わせにだけ置けます。"; renderPlay(); return;
       }
       (equipMode.type === "eq" ? play.eqPairs : play.neqPairs).push({ a: equipMode.firstId, b: tile.id });
-      game.equip[equipMode.equipIdx].used = true;
+      game.equip[equipMode.equipIdx].used = true; stampEquip(equipMode.equipIdx);
       equipMode = null;
       publishAndRender();
     }
@@ -2363,7 +2402,7 @@
             }
             if (modeType && eq.used) {
               // Undoing the mark also undoes that card's recorded action.
-              eq.used = false;
+              eq.used = false; stampEquip(idx);
               if (equipMode && equipMode.equipIdx === idx) equipMode = null;
               if (eq.value === 2 && play.swaps.length) { play.swaps.pop(); rebuildStands(); }
               if (eq.value === 1 && play.neqPairs.length) { play.neqPairs.pop(); }
@@ -2371,7 +2410,7 @@
               publishAndRender();
               return;
             }
-            eq.used = !eq.used; publishAndRender();
+            eq.used = !eq.used; stampEquip(idx); publishAndRender();
           });
           card.appendChild(val); card.appendChild(txt); card.appendChild(btn);
           if (info) {
@@ -2392,7 +2431,7 @@
             b.type = "button"; b.className = "btn" + (play.detectorUsed[p] ? "" : " primary");
             b.textContent = play.detectorUsed[p] ? "未使用に戻す" : "このカードを使う";
             b.style.marginLeft = "auto";
-            b.addEventListener("click", function () { play.detectorUsed[p] = !play.detectorUsed[p]; publishAndRender(); });
+            b.addEventListener("click", function () { play.detectorUsed[p] = !play.detectorUsed[p]; stampDetector(p); publishAndRender(); });
             row.appendChild(t); row.appendChild(b);
             dl.appendChild(row);
           })(dp);
@@ -2448,8 +2487,9 @@
        moment, a whole-state snapshot from one terminal used to erase
        another terminal's just-made move. Received state is now merged
        into the local state instead of replacing it — set-like data
-       (tile cut/info/safe flags, swaps, ≠/= pairs, equipment &
-       detector use) is unioned, the miss count resolves to the larger
+       (tile cut/info/safe flags, swaps, ≠/= pairs) is unioned,
+       equipment & detector use merges per slot by change stamp (so
+       a reset to unused can win over older "used" states), the miss count resolves to the larger
        value when both sides moved it, and turn/outcome use a
        three-way merge against the last shared baseline (syncBase) so
        a remote snapshot built on an old turn cannot roll back a turn
@@ -2484,7 +2524,9 @@
         neqPairs: play.neqPairs.map(function (p) { return { a: p.a, b: p.b }; }),
         eqPairs: play.eqPairs.map(function (p) { return { a: p.a, b: p.b }; }),
         equipUsed: game.equip.map(function (e) { return !!e.used; }),
-        detectorUsed: play.detectorUsed.slice()
+        equipStamp: game.equip.map(function (e, i) { return play.equipStamp[i] || 0; }),
+        detectorUsed: play.detectorUsed.slice(),
+        detectorStamp: play.detectorStamp.slice()
       };
       syncBase = { turn: play.turn, miss: play.miss, outcome: play.outcome };
       if (syncClient && syncConnected && syncTopic) {
@@ -2538,11 +2580,31 @@
         });
       });
       rebuildStands();
-      // equipment & detector use: OR per slot (once used anywhere, used)
-      if (Array.isArray(msg.equipUsed)) game.equip.forEach(function (e, i) { if (i < msg.equipUsed.length && msg.equipUsed[i]) e.used = true; });
+      // equipment & detector use: per-slot stamp merge. A plain OR
+      // merge made "未使用に戻す" impossible — the reset was undone the
+      // moment any older "used" state (another terminal, or the
+      // broker's retained message folded in by publishState) merged
+      // back in. Now a slot only follows a state whose stamp is newer
+      // than the stamp it already carries; a reset bumps the stamp,
+      // so the reset wins everywhere. Equal stamps (e.g. a legacy
+      // stamp-less message meeting a fresh terminal, both 0) fall
+      // back to OR so first sync still picks up a game in progress.
+      if (Array.isArray(msg.equipUsed)) {
+        while (play.equipStamp.length < game.equip.length) play.equipStamp.push(0);
+        game.equip.forEach(function (e, i) {
+          if (i >= msg.equipUsed.length) return;
+          var rs = (Array.isArray(msg.equipStamp) && typeof msg.equipStamp[i] === "number") ? msg.equipStamp[i] : 0;
+          var ls = play.equipStamp[i] || 0;
+          if (rs > ls) { e.used = !!msg.equipUsed[i]; play.equipStamp[i] = rs; }
+          else if (rs === ls && msg.equipUsed[i]) e.used = true;
+        });
+      }
       if (Array.isArray(msg.detectorUsed)) {
-        for (var di = 0; di < msg.detectorUsed.length; di++) {
-          if (msg.detectorUsed[di]) play.detectorUsed[di] = true;
+        for (var di = 0; di < msg.detectorUsed.length && di < play.detectorUsed.length; di++) {
+          var drs = (Array.isArray(msg.detectorStamp) && typeof msg.detectorStamp[di] === "number") ? msg.detectorStamp[di] : 0;
+          var dls = play.detectorStamp[di] || 0;
+          if (drs > dls) { play.detectorUsed[di] = !!msg.detectorUsed[di]; play.detectorStamp[di] = drs; }
+          else if (drs === dls && msg.detectorUsed[di]) play.detectorUsed[di] = true;
         }
       }
       // scalars
