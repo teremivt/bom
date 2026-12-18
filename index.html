@@ -1051,7 +1051,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日02:52</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日02:59</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -1939,6 +1939,7 @@
       return {
         turn: setup.captain, miss: 0, missStamp: 0, outcome: null,
         turnCooldownUntil: 0, // auto-advance cooldown deadline (ms epoch, synced): no auto-advance before this time
+        hintExempt: false, hintExemptStamp: 0, // ヒント付箋: while true, the NEXT 公開 (info false->true) is exempt from the auto-miss and consumes the flag (synced, stamp-aware like safe)
         own: {},        // SHARED public state for ALL tiles: tileId -> {cut, info, safe} (synced via MQTT)
         swaps: [],      // イレカエレシーバー: exchanged tile-ID pairs, applied over the seeded deal (synced)
         neqPairs: [],   // コトナルラベル: [{a, b}] tile-ID pairs carrying a ≠ token (synced)
@@ -1966,6 +1967,37 @@
     // (e.g. from a terminal that has not seen the latest miss yet, or
     // the broker's retained message) can never roll the count back.
     function stampMiss() { play.missStamp = nextStamp(play.missStamp); }
+    function stampHintExempt() { play.hintExemptStamp = nextStamp(play.hintExemptStamp); }
+    // How many of player p's tiles currently carry an info token
+    // (公開済み). Derived purely from the shared tile state, so every
+    // terminal agrees on the count.
+    function revealedCountForPlayer(p) {
+      var n = 0;
+      if (!game) return 0;
+      game.stands.forEach(function (st) {
+        if (st.player !== p) return;
+        st.tiles.forEach(function (t) { var o = play.own[t.id]; if (o && o.info) n++; });
+      });
+      return n;
+    }
+    // Auto-miss on 公開 (option A): called ONLY on the acting terminal,
+    // right after a tile's info flag flipped false -> true (the tile is
+    // already marked, so revealedCountForPlayer includes it). A reveal
+    // normally means a failed guess, so the miss count goes up by 1 —
+    // EXCEPT each player's very first reveal (their count reaching 1),
+    // which is the setup's initial 公開 and never counts. A pending
+    // ヒント付箋 exemption is consumed by ANY reveal and suppresses
+    // the +1 for that reveal (the hint's own reveal IS a 公開, so it
+    // must not cost a miss). Taking a 公開 back never subtracts; the
+    // manual − button is the adjustment. The increment follows the
+    // manual ＋ button exactly (capped at missMax) and bumps
+    // missStamp, so it syncs like any other miss change and can never
+    // be applied twice by a merge or a re-render.
+    function autoMissOnReveal(owner) {
+      if (play.hintExempt) { play.hintExempt = false; stampHintExempt(); return; }
+      if (revealedCountForPlayer(owner) <= 1) return;
+      if (play.miss < setup.missMax) { play.miss++; stampMiss(); }
+    }
     function ownState(tileId) {
       if (!play.own[tileId]) play.own[tileId] = { cut: false, info: false, safe: false };
       return play.own[tileId];
@@ -2573,7 +2605,15 @@
               publishAndRender();
               return;
             }
-            eq.used = !eq.used; stampEquip(idx); publishAndRender();
+            eq.used = !eq.used; stampEquip(idx);
+            // ヒント付箋 (4): marking it used arms the one-shot
+            // auto-miss exemption for the reveal its effect causes;
+            // un-marking it before that reveal cancels the exemption.
+            if (eq.value === 4) {
+              if (eq.used && !play.hintExempt) { play.hintExempt = true; stampHintExempt(); }
+              else if (!eq.used && play.hintExempt) { play.hintExempt = false; stampHintExempt(); }
+            }
+            publishAndRender();
           });
           card.appendChild(val); card.appendChild(txt); card.appendChild(btn);
           if (info) {
@@ -2628,7 +2668,7 @@
         }
         var actionRow = document.createElement("div"); actionRow.className = "action-row";
         mkBtn(o.cut ? "切断済みを<br>取り消す" : "切る", o.cut, function () { var wasCut = o.cut; o.cut = !o.cut; if (o.cut) { if (o.safe) stampSafe(tile.id); o.safe = false; if (tile.type === "red" && play.miss !== setup.missMax) { play.miss = setup.missMax; stampMiss(); } } if (!wasCut && o.cut) autoAdvanceAfterAction(); }, true, actionRow, "danger", true);
-        mkBtn(o.info ? "情報公開を<br>取り消す" : "公開", o.info, function () { var wasInfo = o.info; o.info = !o.info; if (!wasInfo && o.info) autoAdvanceAfterAction(); }, true, actionRow, "success", true);
+        mkBtn(o.info ? "情報公開を<br>取り消す" : "公開", o.info, function () { var wasInfo = o.info; o.info = !o.info; if (!wasInfo && o.info) { autoMissOnReveal(game.stands[si].player); autoAdvanceAfterAction(); } }, true, actionRow, "success", true);
         if (tile.type === "yellow") {
           var yellowNote = document.createElement("p");
           yellowNote.className = "yellow-first-note";
@@ -2700,6 +2740,7 @@
         nameFrom: setup.me, name: setup.myName,
         turn: play.turn, miss: play.miss, missStamp: play.missStamp || 0, outcome: play.outcome,
         turnCooldownUntil: play.turnCooldownUntil || 0,
+        hintExempt: !!play.hintExempt, hintExemptStamp: play.hintExemptStamp || 0,
         tiles: play.own,
         swaps: play.swaps.map(function (p) { return p.slice(); }),
         neqPairs: play.neqPairs.map(function (p) { return { a: p.a, b: p.b }; }),
@@ -2808,6 +2849,17 @@
       // message can never shorten a cooldown already in effect.
       if (typeof msg.turnCooldownUntil === "number" && msg.turnCooldownUntil > (play.turnCooldownUntil || 0)) {
         play.turnCooldownUntil = msg.turnCooldownUntil;
+      }
+      // ヒント付箋 exemption flag: stamp merge, same scheme as safe —
+      // arming it and consuming it both bump hintExemptStamp, so the
+      // flag follows the NEWER state in either direction (a plain OR
+      // merge could never clear a consumed flag). Equal stamps fall
+      // back to OR so a first sync still picks up an armed flag.
+      if (typeof msg.hintExemptStamp === "number" || typeof msg.hintExempt === "boolean") {
+        var hrs = typeof msg.hintExemptStamp === "number" ? msg.hintExemptStamp : 0;
+        var hls = play.hintExemptStamp || 0;
+        if (hrs > hls) { play.hintExempt = !!msg.hintExempt; play.hintExemptStamp = hrs; }
+        else if (hrs === hls && msg.hintExempt) play.hintExempt = true;
       }
       // scalars
       if (firstSync) {
