@@ -1026,7 +1026,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日01:04</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日01:28</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -1164,8 +1164,8 @@
           <h2>ルール要約</h2>
           <div>
             <div class="rule-summary">
-              <div class="rule-row duo"><span class="rule-chip">デュオカット</span><span class="rule-body">自分が持ってる数字のみ宣言できる。「これは〇(数字)ですか？」と聞いて、当たれば自分と相手、両方とも切断できる。外れたらミス、それを公開する。赤を切ったら即爆発。黄は「これは黄色ですか？」と宣言して切る。</span></div>
-              <div class="rule-row solo"><span class="rule-chip">ソロカット</span><span class="rule-body">同じ数字の青コードを4本全部あれば1ターンで全部切れる。数字が2本切断済みで、残り2本を持っていれば全部切れる。</span></div>
+              <div class="rule-row duo"><span class="rule-chip">2人での切断</span><span class="rule-body">自分が持ってる数字のみ宣言できる。「これは〇(数字)ですか？」と聞いて、当たれば自分と相手、両方とも切断できる。外れたらミス、それを公開する。赤を切ったら即爆発。黄は「これは黄色ですか？」と宣言して切る。</span></div>
+              <div class="rule-row solo"><span class="rule-chip">単独での切断</span><span class="rule-body">同じ数字の青コードを4本全部あれば1ターンで全部切れる。数字が2本切断済みで、残り2本を持っていれば全部切れる。</span></div>
               <div class="rule-row redsafe"><span class="rule-chip">赤の安全化</span><span class="rule-body">一番最後に赤だけを残せれば、赤を公開して終わり。</span></div>
               <div class="rule-row talk"><span class="rule-chip">会話の禁止</span><span class="rule-body">自分の数字や推理を喋るのは禁止。</span></div>
               <div class="rule-row result"><span class="rule-chip">成功・失敗</span><span class="rule-body">全員切れたら成功。人数＋1回のミスで失敗。</span></div>
@@ -1263,10 +1263,10 @@
       { id: "M11", name: "M11 Blue on red, nothing moves", equip: true, rules: "セットアップでNumberカードを1枚ランダムに引いて表向きに置く。その値の青ワイヤー4本は赤ワイヤーと全く同じ扱いになる: 切ると爆発し、公開するには手番開始時にその値のワイヤーだけが残っている必要がある。", tpText: "黄×4。さらにキャプテンはセットアップ時にInfoトークンを置かない", data: {blueMax:12,red:null,yellow:[2,2],tpRed:null,tpYellow:[4, 4]} },
       { id: "M12", name: "M12 Equipment out of reach", equip: true, rules: "装備の使用条件が厳しくなる: 装備を使うには、その装備の値のワイヤー2本に加え、その上に置かれたNumberカードの値のワイヤー2本も切らなければならない（順序は不問）。装備「Double Bottom」を使うと新しい装備2枚にもNumberカードが載る（既に2本切れていれば即座に取り除ける）。", tpText: "赤×2・黄×4", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:[2, 2],tpYellow:[4, 4]} },
       { id: "M13", name: "M13 Red alert!", equip: true, rules: "特殊アクション「赤ワイヤー3本の同時切断」: まだ切られていないワイヤーの中から赤ワイヤー3本を指名する。1本でも赤でなければ爆発する。4〜5人時は赤を手札に持たない処理員でもこのアクションを実行できる。赤ワイヤーしか残っていない処理員は必ずこのアクションを行わなければならない。", tpText: "キャプテンはセットアップ時にInfoトークンを置かない（配線変更なし）", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null} },
-      { id: "M14", name: "M14 High risk mine clearance", equip: true, rules: "キャラクターカードを裏向きにシャッフルして各プレイヤーに1枚配り公開する。「キャプテン」のカードを引いたプレイヤーがこのミッションの研修生（Intern）になる。研修生がデュオカットに失敗すると即爆発する。研修生は装備9（Stabilizer）を使用できない。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[2,2],yellow:[3,2],tpRed:[3, 3],tpYellow:[4, 4]} },
+      { id: "M14", name: "M14 High risk mine clearance", equip: true, rules: "キャラクターカードを裏向きにシャッフルして各プレイヤーに1枚配り公開する。「キャプテン」のカードを引いたプレイヤーがこのミッションの研修生（Intern）になる。研修生が2人での切断に失敗すると即爆発する。研修生は装備9（Stabilizer）を使用できない。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[2,2],yellow:[3,2],tpRed:[3, 3],tpYellow:[4, 4]} },
       { id: "M15", name: "M15 Mission à NOVOSIBIRSK CK (we don't know how to pronounce it either)", equip: true, rules: "装備カードは中身を見ずに裏向きで場に置く。Numberカード12枚を山にして1枚目をめくる。そのNumberカードの値のワイヤー4本が全て切れたら、装備カード1枚を裏返して即使用可能にし（番号に関係なく上段へ移動）、次のNumberカードをめくる。めくったNumberカードの値が既に全て切れている場合は装備を得ずに次へ進む。フレーバー: 道具箱のラベルがロシア語で読めないという設定。", tpText: "赤はこの3本のうち2本", data: {blueMax:12,red:[3,1],yellow:null,tpRed:[3, 2],tpYellow:null}, conf: "中" },
       { id: "M16", name: "M16 A story of common sense", equip: true, rules: "優先順位ルール（厳格版）: 値aのワイヤー全4本を切るまで値b・cは切れない。値bの全4本を切るまで値eは切れない。他の値は自由。セットアップはNumberカード3枚＋Sequenceカード（#9と同様）。", tpText: "赤×2・黄×4", data: {blueMax:12,red:[1,1],yellow:[3,2],tpRed:[2, 2],tpYellow:[4, 4]} },
-      { id: "M17", name: "M17 Sergio El Mytho", equip: true, rules: "キャラクターカードを裏向きにシャッフルして配布し、1人が「Sergio El Mytho」になる。Sergioの置くInfoトークンは全て偽情報:「このワイヤーはその値ではない」という意味になる。Sergioの手番でデュオカットが失敗した場合も、宣言値のInfoトークンを対象ワイヤーの前に置く（偽情報）。Sergioは装備カードを使用できないが、装備2（Walkie-Talkies）と装備8（General Radar）の効果には参加できる。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M17", name: "M17 Sergio El Mytho", equip: true, rules: "キャラクターカードを裏向きにシャッフルして配布し、1人が「Sergio El Mytho」になる。Sergioの置くInfoトークンは全て偽情報:「このワイヤーはその値ではない」という意味になる。Sergioの手番で2人での切断が失敗した場合も、宣言値のInfoトークンを対象ワイヤーの前に置く（偽情報）。Sergioは装備カードを使用できないが、装備2（Walkie-Talkies）と装備8（General Radar）の効果には参加できる。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M18", name: "M18 BAT-helping hand", equip: true, rules: "装備8「General Radar（BAT-RADAR）」がこのミッション中ずっと使用可能。手番の処理: ①Numberカードの山から1枚目を公開する ②その値に対してGeneral Radarを使う ③その値のワイヤーで切断アクションを行う者を（自分を含めて）指名する。値の4本が切れたらそのNumberカードを破棄。山が尽きたら捨て札を再シャッフル。手番開始時に赤ワイヤーしか残っていない者は赤公開アクションを行う。過去のラウンドのレーダー回答を口に出して思い出すことは禁止。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M19", name: "M19 In the villain's lair...", equip: true, rules: "サウンドファイル再生型ミッション（スマートフォンのアイコンで示される。開始前に音声ファイルを再生）。裏面は成功/失敗時のフレーバー文と、次ボックス「Missions 20 to 30」の開封指示のみで、切断に関する追加ルールはない。", tpText: "カード表面に2人用ルールの記載なし", data: {blueMax:12,red:[1,1],yellow:[3,2],tpRed:null,tpYellow:null}, conf: "中" },
       { id: "M20", name: "M20 The big bad wolf", equip: true, rules: "各サポートで最後に配られたワイヤー1本は分類されず、値に関係なく必ずサポートの右端に置かれ、前にトークンが置かれる（Xワイヤー）。Xワイヤーは通常通り切断できるが、装備は一切使えず全ての装備の対象外になる（個人装備、装備5 Super Detector、装備8 General Radarも不可）。セットアップ注記: 装備2（Walkie-Talkies）を引いた場合は交換する。", tpText: "赤はこの3本のうち2本・黄×4", data: {blueMax:12,red:[2,2],yellow:[2,2],tpRed:[3, 2],tpYellow:[4, 4]} },
@@ -1275,16 +1275,16 @@
       { id: "M23", name: "M23 Mission in Sevenans (700 inhabitants, 7 km from Belfort).", equip: true, rules: "装備は通常通り引かず、ランダムな装備カード7枚で裏向きの山を作りボード上に置く。特殊アクション: Numberカードの値のワイヤー4本を同時指名して切断する（装備・Double Detector 2000は使えない。自分のゲームにその値がなくても実行可）。成功すれば4本とも切断され、失敗すれば爆発する。特殊アクションが実行されるまで、各ラウンド終了時（キャプテンの手番前）に装備の山から1枚を破棄する。特殊アクション実行時点で残っている装備は、切断済みワイヤーに関係なく全て使用可能になる。", tpText: "赤はこの3本のうち2本", data: {blueMax:12,red:[3,1],yellow:null,tpRed:[3, 2],tpYellow:null} },
       { id: "M24", name: "M24 The count is good!", equip: true, rules: "ミッション全体を通して、Infoトークンの代わりに×1/×2/×3トークン（その値のワイヤーがサポート上に何本あるかを示す）を常に使う。失敗時も装備4（Post-it）も同様で、Post-itでは切断済みワイヤーの前に置くこともできる。これらのトークンは赤ワイヤーの前には置けない。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M25", name: "M25 It's to hear you better...", equip: true, rules: "処理員はワイヤーの数字を口に出して言ってはいけない。綴って言う、音を出す、指で示す、「1週間の日数」など言い換えるといった代替手段は何でも使える。うっかり数字を口頭で言ってしまったら起爆装置が1ノッチ進む。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
-      { id: "M26", name: "M26 When we talk about the wolf:...", equip: true, rules: "Numberカード12枚を全て表向きに並べる。手番の処理員は、まず見えているNumberカード1枚を選んで裏返し、その後その値のワイヤーを切断しなければならない（デュオ/ソロ）。以降のラウンドでは見えている（表向きの）値のワイヤーしか切れない。全てのカードが裏返ったら全て表向きに戻す。値の4本が切れたら対応するNumberカードをゲームから取り除く。見えている値のワイヤーを自分のゲームに持たない処理員は、起爆装置を進めずに手番をパスする。それ以外の場合は見えている値の中から必ず切らなければならない。", tpText: "カード表面に2人用ルールの記載なし（注記: 装備10（X-Ray or Y-Ray）を引いたら交換）", data: {blueMax:12,red:[2,2],yellow:null,tpRed:null,tpYellow:null} },
+      { id: "M26", name: "M26 When we talk about the wolf:...", equip: true, rules: "Numberカード12枚を全て表向きに並べる。手番の処理員は、まず見えているNumberカード1枚を選んで裏返し、その後その値のワイヤーを切断しなければならない（2人での切断/単独での切断）。以降のラウンドでは見えている（表向きの）値のワイヤーしか切れない。全てのカードが裏返ったら全て表向きに戻す。値の4本が切れたら対応するNumberカードをゲームから取り除く。見えている値のワイヤーを自分のゲームに持たない処理員は、起爆装置を進めずに手番をパスする。それ以外の場合は見えている値の中から必ず切らなければならない。", tpText: "カード表面に2人用ルールの記載なし（注記: 装備10（X-Ray or Y-Ray）を引いたら交換）", data: {blueMax:12,red:[2,2],yellow:null,tpRed:null,tpYellow:null} },
       { id: "M27", name: "M27 Dough threads", equip: true, rules: "最初の黄ワイヤー2本が切れた時点で: 処理員の人数と同数のInfoトークンをランダムに取り、表向きに並べる。全員（キャプテンから時計回り）がその中から1つを選んで自分の前に正しく配置する（その値を持たなければ横に置く）。", tpText: "キャプテンはセットアップ時にInfoトークンを置かない（配線変更なし）", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} },
-      { id: "M28", name: "M28 Captain Lazy", equip: true, rules: "キャラクター「Captain Lazy」は装備カードを使用できず、個人装備も持たない。Captain Lazyがデュオカットに失敗すると即爆発する。装備2（Walkie-Talkies）と装備8（General Radar）の効果には参加できる。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[2,2],yellow:[4,4],tpRed:[3, 3],tpYellow:[4, 4]} },
+      { id: "M28", name: "M28 Captain Lazy", equip: true, rules: "キャラクター「Captain Lazy」は装備カードを使用できず、個人装備も持たない。Captain Lazyが2人での切断に失敗すると即爆発する。装備2（Walkie-Talkies）と装備8（General Radar）の効果には参加できる。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[2,2],yellow:[4,4],tpRed:[3, 3],tpYellow:[4, 4]} },
       { id: "M29", name: "M29 Number error", equip: true, rules: "セットアップ: Numberカードをシャッフルし、各プレイヤーに裏向きで2枚ずつ配る。各手番の開始時: ①手番プレイヤーの右隣が、自分のNumberカード1枚を裏向きでテーブルに出す ②手番プレイヤーは通常通り手番を行う ③隠されていたNumberカードを公開する: 手番プレイヤーがその値のワイヤーを切っていた場合、起爆装置が1ノッチ進む ④手番プレイヤーはそのNumberカードを自分の手札に加える。値の4本が切れたら対応するNumberカードは破棄される。手札が1枚だけになったら補充する（その値が既に切れている場合は引き直す）。切るべき値が残り1つになったら、最後のNumberカードは即座に破棄される。", tpText: "キャプテンはセットアップ時にInfoトークンを置かない（配線変更なし）", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null} },
       { id: "M30", name: "M30 A very speedy mission!", equip: true, rules: "サウンドファイル再生型の時間制限ミッション。セットアップ: Numberカード12枚をシャッフルしてボードの横に裏向きの山として置く。表面にはスマートフォンのアイコンがあり、裏面は音声ファイルの再生指示と成功/失敗時のフレーバー文、次ボックス「Missions 31 to 42」の開封指示。制限時間の詳細は音声ファイル側に依存する。", tpText: "カード表面に2人用ルールの記載なし", data: {blueMax:12,red:[2,1],yellow:[4,4],tpRed:null,tpYellow:null}, conf: "中" },
       { id: "M31", name: "M31 Everyone has their own constraints", equip: true, rules: "制約カード（A〜E）を各プレイヤーにランダムに配布し表向きに置く。全員が自分の制約を適用しなければならない。自分の手番開始時に制約を適用できなくなっていたプレイヤーは、そのカードを裏返し、以後は通常通りプレイする。", tpText: "ワイヤー変更なし。2人時は制約A+BまたはC+Dの組み合わせを選ばないよう推奨", data: {blueMax:12,red:[3,2],yellow:null,tpRed:null,tpYellow:null} },
       { id: "M32", name: "M32 Prank attack!", equip: true, rules: "制約カード12枚をシャッフルして裏向きの山にし、最初の1枚をめくって全員に適用する。各手番の開始時ではなく各ラウンドの開始時に、キャプテンは相談の上で表示中の制約カードを次の一枚に差し替えてもよい。制約のためにプレイできない処理員は、その旨を言って手番をパスする（起爆装置は進まない）。制約は「赤ワイヤーの公開」アクションには適用されない。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M33", name: "M33 Ce qui se passe à Vegas...", equip: true, rules: "ミッション全体を通して、Infoトークンの代わりに偶数/奇数トークンを常に使う。切断の失敗時も、装備4（Post-it）使用時も同様（#21と同系統のルール）。", tpText: "赤×3（カード上はフランス語表記「À 2 joueurs」）", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null}, conf: "中" },
       { id: "M34", name: "M34 The weak link", equip: true, rules: "キャラクターカードと制約カードが伏せられている間、処理員に個人装備はない。「弱い輪（weak link）」のプレイヤーは、自分の制約カードを誰にも話さず適用しなければならない。弱い輪が制約のためにプレイできない場合: 起爆装置が2ノッチ進み、全処理員が制約カードとキャラクターカードを引き直す。他の処理員は制約カードを無視して通常通りプレイし、自分の手番開始時に、弱い輪だと思うプレイヤーとその制約の内容を（他の者と相談せずに）指摘できる。指摘が外れた場合（正体・制約のいずれか）は起爆装置+1ノッチ。当たった場合は全てのキャラクターカードが表向きになって使用可能になり、弱い輪は制約を適用しなくてよくなり、ゲームは通常通り続く。", tpText: "2人プレイ不可（カードに「MISSION IMPOSSIBLE. Not playable with 2 Minesweepers.」と明記）", data: {blueMax:12,red:[1,1],yellow:null,tpRed:null,tpYellow:null,no2p:true} },
-      { id: "M35", name: "M35 No ties, single thread", equip: true, rules: "トークンで示されたワイヤー（Xワイヤー）は、黄ワイヤー4本が全て切断された後にのみ、通常通り（デュオ/ソロで）切断できる。Xワイヤーには装備を一切使えず、全ての装備の対象外（個人装備、装備5 Super Detector、装備8 General Radarも不可）。セットアップ注記: 装備2（Walkie-Talkies）を引いた場合は交換する。赤と黄を混ぜる前の配布手順に特殊指定あり（表面）。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[3,2],yellow:[4,4],tpRed:[3, 3],tpYellow:[4, 4]} },
+      { id: "M35", name: "M35 No ties, single thread", equip: true, rules: "トークンで示されたワイヤー（Xワイヤー）は、黄ワイヤー4本が全て切断された後にのみ、通常通り（2人での切断/単独での切断で）切断できる。Xワイヤーには装備を一切使えず、全ての装備の対象外（個人装備、装備5 Super Detector、装備8 General Radarも不可）。セットアップ注記: 装備2（Walkie-Talkies）を引いた場合は交換する。赤と黄を混ぜる前の配布手順に特殊指定あり（表面）。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[3,2],yellow:[4,4],tpRed:[3, 3],tpYellow:[4, 4]} },
       { id: "M36", name: "M36 Panic in the Tropics", equip: true, rules: "セットアップ: Numberカードをシャッフルして5枚引き、表向きに横一列に並べる。キャプテンは（相談せずに）Sequenceカード（A面）を列のどちらかの端に、矢印が列の方向を向くように置く。表示された値のワイヤーはSequenceカードの矢印が示す順序で切らなければならない。先頭の値のワイヤー2本を切るごとに、そのNumberカードを取り除き、Sequenceカードを列の両端のどちらかへ（相談せずに）移動できる。5枚のNumberカード以外の値のワイヤーはいつでも切れる。", tpText: "赤はこの3本のうち2本・黄×4", data: {blueMax:12,red:[3,1],yellow:[2,2],tpRed:[3, 2],tpYellow:[4, 4]} },
       { id: "M37", name: "M37 The boss of the farce!", equip: true, rules: "表示中の制約カードを全員が適用する。いずれかの値のワイヤー4本が全て切れるごとに、表示中の制約カードを次の一枚に交換する。制約のために手番プレイヤーがプレイできない場合は宣言してパスするが、誰もプレイできないラウンドが丸ごと発生した場合は起爆装置が1ステップ進み、制約が交換される。山が尽きたら制約はなくなる。制約は「赤ワイヤーの公開」アクションには適用されない。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M38", name: "M38 One thread upside down, one thread right side up...", equip: true, rules: "配布の際、キャプテンは自分のワイヤー1本を裏向き（値が仲間に見える向き）で置かなければならない。キャプテンはそのワイヤーを通常の切断アクションで自分自身で切らなければならず、失敗すると爆発する。他の処理員はキャプテンのそのワイヤーを切ることはできない（それが唯一の選択肢の場合、その処理員は手番をパスして起爆装置を1ノッチ進める）。裏向きに置かれたワイヤーには装備も個人装備も使えない。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
@@ -1301,11 +1301,11 @@
       { id: "M49", name: "M49 Bottles in the sea", equip: true, rules: "セットアップ: 酸素トークンを各プレイヤーの前に見えるように置く（人数別個数は2人欄に記載）。装備10（X or Y Ray）を引いた場合は交換し、X/Y-Ray装備の新キャラクターは取らない。切断アクションの前に、切断したいワイヤーの値と同数の酸素トークンを仲間1人に渡さなければならない（例: 値5のワイヤーを切るなら酸素5個を渡す。受け取るのは切断の相手でなくてもよい）。酸素不足でプレイできないプレイヤーはパスし、起爆装置が1ステップ進む。水中設定: 会話禁止。親指の上げ/下げジェスチャー＝酸素が必要という意味。", tpText: "赤×3。酸素は2人時 各7個（3人: 各6個、4人: 各5個、5人: 各4個）", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M50", name: "M50 The Black Sea", equip: true, rules: "バリデーショントークン、赤ポーン、黄ポーンは使用しない（箱に戻す）。記憶ミッション: ワイヤーを混ぜる前に、赤/黄ワイヤーの位置をよく覚える。切断に失敗した場合、Infoトークンは対象ワイヤーの前ではなく、そのサポートの横に置かれる。覚えた情報を処理員同士で交換してはならない。装備は通常通り使用する。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[2,2],yellow:[2,2],tpRed:[3, 3],tpYellow:[4, 4]} },
       { id: "M51", name: "M51 Unlucky day", equip: true, rules: "セットアップ: Numberカード12枚をシャッフルして裏向きの山にし、起爆装置を1ステップ戻す（処理員が1人多いものとして扱う）。「ボス」交代制: 手番プレイヤーがボスになる。①山の1枚目を公開する ②相談せずに、その値のワイヤーで切断アクションを行う者を決める（自分でも可） ③指名された者は「Leader, yes, leader」と宣言して切断を行う。その後、ボスの左隣が新しいボスになる。指名されたプレイヤーがその値を持たない場合、好きなInfoトークンを自分のデッキの前に置き、起爆装置が1ノッチ進む。値の4本が切れたら対応するNumberカードを破棄。山が尽きたら再シャッフル。手番開始時に通常ワイヤー（青）しか残っていないプレイヤーは「赤ワイヤーの公開」アクションを行う。", tpText: "赤×2。さらにキャプテンはセットアップ時にInfoトークンを置かない", data: {blueMax:12,red:[1,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
-      { id: "M52", name: "M52 All traitors!", equip: true, rules: "セットアップ注記: 装備1（Label）と装備12（Label =）を引いた場合は交換する。このミッションでは全てのInfoトークンが偽情報: ゲームの前に置くことは「このワイヤーはその値ではない」という意味になる。デュオカットが失敗したとき、対象のプレイヤーは宣言値のInfoトークンをちょうど1つ、指名されたワイヤーの前に置く（したがって偽情報になる）。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[3,3],yellow:null,tpRed:[3, 3],tpYellow:[4, 4]} },
+      { id: "M52", name: "M52 All traitors!", equip: true, rules: "セットアップ注記: 装備1（Label）と装備12（Label =）を引いた場合は交換する。このミッションでは全てのInfoトークンが偽情報: ゲームの前に置くことは「このワイヤーはその値ではない」という意味になる。2人での切断が失敗したとき、対象のプレイヤーは宣言値のInfoトークンをちょうど1つ、指名されたワイヤーの前に置く（したがって偽情報になる）。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[3,3],yellow:null,tpRed:[3, 3],tpYellow:[4, 4]} },
       { id: "M53", name: "M53 Nano is back", equip: true, rules: "セットアップ: Nanoをボードの1マスの直前に置く。このミッションでは起爆装置は使用しない。装備6（Retardator）と装備9（Stabilizer）を引いた場合は交換する。各プレイヤーの手番終了時にNanoが移動する: 切断成功 +1マス、Nanoのいる位置の数字に一致するワイヤーの切断成功 −1マス、切断失敗 +2マス。Nanoが12マスを超えたら爆弾が爆発する。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M54", name: "M54 The Attack of Red Rabbit", equip: true, rules: "セットアップ: 赤ワイヤー11本は他のワイヤーと混ぜず、裏向きでこのカード上に積む。酸素トークンを全員の前に見えるように置く（2人: 各9個、3人: 各6個、4人: 各3個、5人: 各2個。残りは中央にリザーブとして置く）。装備10（X or Y Ray）を引いた場合は交換し、X/Y-Ray装備の新キャラクターは取らない。最初のラウンドの前に音声ファイル（QR）を再生する。切断するには、まず対象の区画に応じた酸素トークンを中央のリザーブに支払う: ワイヤー1〜4なら1個、5〜8なら2個、9〜12なら3個。手番開始時に酸素不足でプレイできないプレイヤーはパスし、起爆装置が1ノッチ進む。バリデーショントークンがボードに置かれるたびに、各プレイヤーは酸素トークンを1個取り戻す。このミッションをクリアすると次ボックス「Missions 55 to 66」を開封する。", tpText: "配線変更の専用条項なし（酸素は2人時 各9個）", data: {blueMax:12,red:[11,11],yellow:null,tpRed:null,tpYellow:null} },
       { id: "M55", name: "M55 Doctor No's Challenge", equip: true, rules: "セットアップ: チャレンジカードを処理員の人数分だけランダムに取り、表向きでテーブルに置く。起爆装置は（カード表面の指示に従い）反対側のノッチに置く。ゲーム中のチャレンジが成功するたびに、そのカードを破棄し、起爆装置を1ノッチ戻す。チャレンジカードには、1人のプレイヤーに対する条件（例: サポート上のワイヤーの配置）またはチーム全体に対する条件（例: 切断するワイヤーの順序）が書かれている。", tpText: "赤はこの3本のうち2本", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 2],tpYellow:null} },
-      { id: "M56", name: "M56 The rebel sons", equip: true, rules: "セットアップ: ワイヤーを配布する際、各プレイヤーは自分のワイヤー1本を（見ずに）裏向き（値が仲間に見える向き）で自分のゲームの端に置く。各プレイヤーは自分の裏向きワイヤーを通常の切断アクションで自分自身で切らなければならず、失敗すると爆発する。裏向きワイヤーには装備も個人装備も使えない。仲間の裏向きワイヤーとのデュオカットは可能だが（選択でも義務でも）、その場合は起爆装置が1ノッチ進む。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
+      { id: "M56", name: "M56 The rebel sons", equip: true, rules: "セットアップ: ワイヤーを配布する際、各プレイヤーは自分のワイヤー1本を（見ずに）裏向き（値が仲間に見える向き）で自分のゲームの端に置く。各プレイヤーは自分の裏向きワイヤーを通常の切断アクションで自分自身で切らなければならず、失敗すると爆発する。裏向きワイヤーには装備も個人装備も使えない。仲間の裏向きワイヤーとの2人での切断は可能だが（選択でも義務でも）、その場合は起爆装置が1ノッチ進む。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M57", name: "M57 Mission impossible", equip: true, rules: "セットアップ: Numberカードを表向きにし、各カードの横に1枚置く（表面の指定通り）。装備10-10（Disintegrator）を引いた場合は交換する。バリデーショントークンをボードに置くたびに、その数字に対応する制約カードをボードに（前のカードの上に重ねて）置く: したがってアクティブな制約は常に1つだけで、全プレイヤーがそれを適用しなければならない。制約のためにプレイできないプレイヤーは宣言してパスする（起爆装置は進まない）。しかし誰もプレイできないラウンドが丸ごと発生した場合は爆発する。制約は「赤ワイヤーの公開」アクションには適用されない。", tpText: "赤×2", data: {blueMax:12,red:[1,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
       { id: "M58", name: "M58 System D", equip: true, rules: "セットアップ: Infoトークンは箱にしまう——セットアップ時を含め一切使用しない。装備4（Post-it）と装備7（Emergency Batteries）を引いた場合は交換する。新キャラクターは取らない（全員の個人装備はDouble Detector 2000になる）。切断に失敗しても、指名したワイヤーに関する情報は一切得られない。その代わり、全プレイヤーは毎手番Double Detector 2000を使え、電力は決して切れない。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M59", name: "M59 Nano to the rescue", equip: true, rules: "セットアップ: Numberカード12枚をランダムに表向きで並べ、Nanoロボットをカード7の上に置き、最も多くのカードがある方向を向かせる。装備10（X or Y Ray）を引いた場合は交換し、X/Y-Ray装備の新キャラクターは取らない。切断アクションを行うには、手番プレイヤーは: 1) Nanoを前方へ移動させる（その場に留まってもよいが、後方には不可）自分の値のいずれかに対応するカードまで 2) Nanoがいる値で切断アクションを試みる 3) Nanoをどちらかの方向に向ける（留めるか裏返す）。手元にある値（Nanoの位置と前方のカード）でプレイできない場合は、Nanoを裏返し、起爆装置を進めてプレイする。ある数字のワイヤー4本が全て切れたら、そのカードを裏返す。装備11（Coffee Thermos）は手番全体をパスする。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
@@ -1313,14 +1313,14 @@
       { id: "M61", name: "M61 Quiet, we're filming!", equip: true, rules: "全員が制約カード（A〜E）をランダムに受け取り、表向きで前に置く。全員が自分の制約を適用しなければならない。制約を適用できないプレイヤーは手番をパスする（起爆装置は進まない）が、全プレイヤーがラウンド全体を通してパスした場合は爆発する。各ラウンド、キャプテンの手番の前に、プレイヤーは相談してテーブル上の全ての制約カードを回転させることができる（方向も選べる）。プレイヤーは起爆装置を1ノッチ進めることで、自分の制約カードをいつでも破棄してランダムな1枚（F〜L）と交換できる。制約は「赤ワイヤーの公開」アクションには適用されない。", tpText: "赤×2。追加: 制約カード（A〜E）2枚をテーブルに置く（キャプテンの左に1枚、右に1枚）。3人時はキャプテンの左に1枚追加", data: {blueMax:12,red:[1,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
       { id: "M62", name: "M62 Armageddon Dumpling", equip: true, rules: "セットアップ: Numberカードを処理員の人数分取り、表向きでテーブルに置く。起爆装置は反対側のノッチに置く。表示中のNumberカードのいずれかについて、その値のワイヤー4本が切れるたびに、起爆装置を1ノッチ戻す。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M63", name: "M63 Titanic II", equip: true, rules: "セットアップ: キャプテンが酸素トークンを受け取る（人数別個数は2人欄に記載）。装備10（X-Ray or Y-Ray）を引いた場合は交換し、X-Ray/Y-Ray装備の新キャラクターは取らない。切断アクションを行うには、まず指定したワイヤーの値と同数の酸素トークンをReserve（カード裏面）に置く（例: 値5を切るなら5個）。手番の終了時に、手番プレイヤーは残りのトークン全てを左隣に渡す。各ラウンドの後、キャプテンはまずReserveの全トークンを受け取る（キャプテンがプレイしない場合——全てのワイヤーが切れている、または装備11 Coffee Thermos使用時——トークンは次のプレイヤーに渡る）。酸素不足でプレイできないプレイヤーはパスし、起爆装置が1ステップ進む。水中設定: 会話禁止。許可されるジェスチャーは1つだけ——酸素が必要であることを示す親指の上げ（高く/低く）。", tpText: "赤×3。酸素はキャプテンが持つ: 2人時 14個（3人: 18個、4人: 24個、5人: 30個）", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
-      { id: "M64", name: "M64 The return of the rebel sons!", equip: true, rules: "セットアップ: 配布の際、各プレイヤーは（見ずに）自分のワイヤー2本を裏向き（仲間に見える向き）で置く。仲間の指示のもと、各プレイヤーは裏向きワイヤーのうち小さい方を自分のゲームの左端に、大きい方を右端に置く。#56と同様: 各プレイヤーは自分の裏向きワイヤーを通常の切断アクションで自分自身で切らなければならず（失敗で爆発）、裏向きワイヤーには装備もDouble Detector 2000も使えない。仲間の裏向きワイヤーとのデュオカットは可能だが起爆装置が1ノッチ進む。", tpText: "赤×2", data: {blueMax:12,red:[1,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
+      { id: "M64", name: "M64 The return of the rebel sons!", equip: true, rules: "セットアップ: 配布の際、各プレイヤーは（見ずに）自分のワイヤー2本を裏向き（仲間に見える向き）で置く。仲間の指示のもと、各プレイヤーは裏向きワイヤーのうち小さい方を自分のゲームの左端に、大きい方を右端に置く。#56と同様: 各プレイヤーは自分の裏向きワイヤーを通常の切断アクションで自分自身で切らなければならず（失敗で爆発）、裏向きワイヤーには装備もDouble Detector 2000も使えない。仲間の裏向きワイヤーとの2人での切断は可能だが起爆装置が1ノッチ進む。", tpText: "赤×2", data: {blueMax:12,red:[1,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
       { id: "M65", name: "M65 Good thread and not good thread", equip: true, rules: "セットアップ: Numberカード全てをプレイヤーにランダムに配布し、各プレイヤーの前に表向きで置く。5人時はキャプテンとその左隣が他のプレイヤーより1枚多く受け取る。切断するには、プレイヤーは自分のNumberカードのいずれかに対応する値で切断を試みなければならない。一致するワイヤーを持たないプレイヤーはパスし、起爆装置が1ノッチ進む。手番の終了時に、手番プレイヤーは自分のNumberカードのうち任意の1枚を好きな仲間に渡さなければならない。ある値のワイヤー4本が切れたら、そのカードを裏返す（表向きのカード＝まだ切るべき値。裏向きのカードも渡すことはできる）。装備11（Coffee Thermos）は全員の手番をパスする。", tpText: "2人プレイ不可（カードに「MISSION IMPOSSIBLE. Not playable with 2 Minesweepers.」と明記）", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null,no2p:true}, conf: "中" },
-      { id: "M66", name: "M66 The final boss!", equip: true, rules: "最終ミッション。セットアップ: BUNKERカードをボードの横に置き、Bomb Bustersのポーンをヘリコプターのマスに置く。制約カードA〜Eをシャッフルし、4枚を表向きでBUNKERカードの各辺に隣接させて置く。5枚目は表向きでその横に置き、それが「ACTION」制約になる。最初のラウンドの前に音声ファイル（QRコード）を再生する。ルール: 切断アクションの後（成功・失敗を問わず）、尊重した制約の方向へBomb Bustersのポーンを必ず移動させなければならない（選択可。例: ワイヤー10を切る→「EVEN（偶数）」条件または「7〜12」条件の方向へ移動）。黄ワイヤーは指示されたときのみ切る。壁は通過できない。全ての移動先が壁に当たる場合、ポーンはその場に留まる。斜線マス上では、「ACTION」制約を尊重した切断を行うことでACTIONを実行できる（内容はミッション中に説明される）。ワイヤー4本のソロカットは別々の2回の切断として数える（移動/ACTIONも2回分）。「ACTION」制約を使用するには、その制約に対応する切断に成功しなければならない（その場合は移動しない）。カードを裏返すと階層が変わる——ポーンを「N」の向きを保ったまま階段のマスに置く。雷アイコン＝起爆装置+1ノッチ。バンカー周囲の制約カードにはフランス語のものも混在する（例: 「Vous devez couper des fils de 7 à 12 uniquement」「You must cut wires from 4 to 9 uniquely」、偶数/奇数のみ等）。", tpText: "カード表面に専用条項なし（表面下部はバンカー配置図）", data: {blueMax:12,red:[2,2],yellow:[2,2],tpRed:null,tpYellow:null}, conf: "中" },
-      { id: "B1", name: "ボーナス1/3 Balancing on the wire", equip: true, rules: "書き込み式カード（ペン使用）。ペアを切るたびに、カードのグリッドでその数字にチェックを入れる。各数字は（ペア1回分として）2回現れ、プレイヤーはどちらの出現にチェックするか選べる。値の4本全てを切る（ソロ）と両方にチェックが入る。ラインが完成したら、そのラインのアクションを必ず実行する: 起爆装置ダイヤルを+1ステップ進めるか、−1ステップ戻すか（印刷された対応表による: ラインのペア数字は 1/J, 2/12, 3/11, 4/10, 5/9, 6/8, 7/7, 8/1, 9/2, 10/3, 11/4, 12/5, J/6 で、+1/−1が交互。J＝黄ワイヤーのペア）。ダイヤルがドクロに到達するか、開始エリアより後ろに戻ると（人数による）爆発する。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} },
-      { id: "B2", name: "ボーナス2/3 Parallel wires", equip: true, rules: "書き込み式カード。チェックできるのは、その数字がラインの中で「アクセス可能」なワイヤーだけ——ライン内で最も左にある未チェックの数字。ペアを切る: その数字が最も左の未チェックであるラインのいずれかでチェックする。ソロ例外: 値の4本全てを切ると、対応する2つの数字の両方にチェックできる（片方がアクセス不可でもよいが、少なくとも1つはアクセス可能でなければならない）。ラインはどの順序で始めてもよい。ラインを完成させるとコーヒーを1つ得る。切れるワイヤーがない（アクセス可能なワイヤーがない）プレイヤーは、起爆装置を1ステップ進めるか、コーヒーを使わなければならない。コーヒー: 手番開始時にアクセス可能なコーヒーにチェックを入れることで手番をスキップし、次のプレイヤーを指名できる。開始時にコーヒー1つが無料で使える。印刷されたライン: (1,12,8,2,J), (6,2,11,7,3), (10,7,3,10,6), (5,11,8,4,9), (12,4,1,9,5)。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[2,2],tpRed:null,tpYellow:null} },
-      { id: "B3", name: "ボーナス3/3 Dangerous liaisons", equip: true, rules: "書き込み式カード。セットアップ: Infoトークンを置いた後、最初のプレイヤーがSTARTマスと「カートリッジ」（2マスの組）の間に線を1本引く。時計回りの次の2人も同様にし、常に3本の線が引かれる。カートリッジはSTARTと線でつながっていればアクセス可能。切断できるのはSTARTからアクセス可能なカートリッジ内の数字のワイヤーのみ。ペアを切る: アクセス可能なカートリッジ内にある場合に限り、任意のマスでその数字にチェックする。カートリッジの最後の数字にチェックすると、（他の者と相談せずに）STARTからカートリッジへの新しい線を引く権利を得る。カートリッジ内の2つの数字の間に順序はない。ソロ注意: 対応する両方の数字がアクセス可能でなければならない。コーヒーまたはBonusがチェック済みカートリッジに接続されると、それもアクセス可能になる。切れないプレイヤーは起爆装置を1ステップ進めるか、コーヒーを使う（コーヒー＝手番開始時にアクセス可能なコーヒーにチェックして手番をスキップし、次のプレイヤーを指名）。印刷されたカートリッジ例: (5,6)+コーヒー, (1,11), (5,12), (2,10)+Bonus, (3,9), (6,7), (4,8)+Bonus, (2,8)+コーヒー, (1,12), (4,11), (3,10)+コーヒー, (J,J), (7,9)+Bonus。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} }
+      { id: "M66", name: "M66 The final boss!", equip: true, rules: "最終ミッション。セットアップ: BUNKERカードをボードの横に置き、Bomb Bustersのポーンをヘリコプターのマスに置く。制約カードA〜Eをシャッフルし、4枚を表向きでBUNKERカードの各辺に隣接させて置く。5枚目は表向きでその横に置き、それが「ACTION」制約になる。最初のラウンドの前に音声ファイル（QRコード）を再生する。ルール: 切断アクションの後（成功・失敗を問わず）、尊重した制約の方向へBomb Bustersのポーンを必ず移動させなければならない（選択可。例: ワイヤー10を切る→「EVEN（偶数）」条件または「7〜12」条件の方向へ移動）。黄ワイヤーは指示されたときのみ切る。壁は通過できない。全ての移動先が壁に当たる場合、ポーンはその場に留まる。斜線マス上では、「ACTION」制約を尊重した切断を行うことでACTIONを実行できる（内容はミッション中に説明される）。ワイヤー4本の単独での切断は別々の2回の切断として数える（移動/ACTIONも2回分）。「ACTION」制約を使用するには、その制約に対応する切断に成功しなければならない（その場合は移動しない）。カードを裏返すと階層が変わる——ポーンを「N」の向きを保ったまま階段のマスに置く。雷アイコン＝起爆装置+1ノッチ。バンカー周囲の制約カードにはフランス語のものも混在する（例: 「Vous devez couper des fils de 7 à 12 uniquement」「You must cut wires from 4 to 9 uniquely」、偶数/奇数のみ等）。", tpText: "カード表面に専用条項なし（表面下部はバンカー配置図）", data: {blueMax:12,red:[2,2],yellow:[2,2],tpRed:null,tpYellow:null}, conf: "中" },
+      { id: "B1", name: "ボーナス1/3 Balancing on the wire", equip: true, rules: "書き込み式カード（ペン使用）。ペアを切るたびに、カードのグリッドでその数字にチェックを入れる。各数字は（ペア1回分として）2回現れ、プレイヤーはどちらの出現にチェックするか選べる。値の4本全てを切る（単独での切断）と両方にチェックが入る。ラインが完成したら、そのラインのアクションを必ず実行する: 起爆装置ダイヤルを+1ステップ進めるか、−1ステップ戻すか（印刷された対応表による: ラインのペア数字は 1/J, 2/12, 3/11, 4/10, 5/9, 6/8, 7/7, 8/1, 9/2, 10/3, 11/4, 12/5, J/6 で、+1/−1が交互。J＝黄ワイヤーのペア）。ダイヤルがドクロに到達するか、開始エリアより後ろに戻ると（人数による）爆発する。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} },
+      { id: "B2", name: "ボーナス2/3 Parallel wires", equip: true, rules: "書き込み式カード。チェックできるのは、その数字がラインの中で「アクセス可能」なワイヤーだけ——ライン内で最も左にある未チェックの数字。ペアを切る: その数字が最も左の未チェックであるラインのいずれかでチェックする。単独での切断の例外: 値の4本全てを切ると、対応する2つの数字の両方にチェックできる（片方がアクセス不可でもよいが、少なくとも1つはアクセス可能でなければならない）。ラインはどの順序で始めてもよい。ラインを完成させるとコーヒーを1つ得る。切れるワイヤーがない（アクセス可能なワイヤーがない）プレイヤーは、起爆装置を1ステップ進めるか、コーヒーを使わなければならない。コーヒー: 手番開始時にアクセス可能なコーヒーにチェックを入れることで手番をスキップし、次のプレイヤーを指名できる。開始時にコーヒー1つが無料で使える。印刷されたライン: (1,12,8,2,J), (6,2,11,7,3), (10,7,3,10,6), (5,11,8,4,9), (12,4,1,9,5)。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[2,2],tpRed:null,tpYellow:null} },
+      { id: "B3", name: "ボーナス3/3 Dangerous liaisons", equip: true, rules: "書き込み式カード。セットアップ: Infoトークンを置いた後、最初のプレイヤーがSTARTマスと「カートリッジ」（2マスの組）の間に線を1本引く。時計回りの次の2人も同様にし、常に3本の線が引かれる。カートリッジはSTARTと線でつながっていればアクセス可能。切断できるのはSTARTからアクセス可能なカートリッジ内の数字のワイヤーのみ。ペアを切る: アクセス可能なカートリッジ内にある場合に限り、任意のマスでその数字にチェックする。カートリッジの最後の数字にチェックすると、（他の者と相談せずに）STARTからカートリッジへの新しい線を引く権利を得る。カートリッジ内の2つの数字の間に順序はない。単独での切断の注意: 対応する両方の数字がアクセス可能でなければならない。コーヒーまたはBonusがチェック済みカートリッジに接続されると、それもアクセス可能になる。切れないプレイヤーは起爆装置を1ステップ進めるか、コーヒーを使う（コーヒー＝手番開始時にアクセス可能なコーヒーにチェックして手番をスキップし、次のプレイヤーを指名）。印刷されたカートリッジ例: (5,6)+コーヒー, (1,11), (5,12), (2,10)+Bonus, (3,9), (6,7), (4,8)+Bonus, (2,8)+コーヒー, (1,12), (4,11), (3,10)+コーヒー, (J,J), (7,9)+Bonus。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} }
     ];
-    var INFO18 = {"M1": {"rules": "チュートリアル1日目！レッスン1: ワイヤーの切り方。✂ デュオカット：自分が持っている数字しか切れない。手番が来たら、仲間に「あなたのAは1ですか？」などと聞き、あれば同じ数字のワイヤーを2人で同時に切る。ないと失敗。ミス+１。ミスした場所は公開する。✂ ソロカット：自分が、同じ数字のワイヤーを4本持っている場合は、手番が来たら全部切る。既に2本切れた数字の、残り2本を自分が持っている場合も、全部切る。最初は全員、隊長から1人ずつ、各員がワイヤーを1本公開できる。", "tp": "カードに2人用ルールの記載なし"}, "M2": {"rules": "チュートリアル2日目！レッスン2: 黄色のワイヤー。🟡 黄色は全部同じ数字として扱う。切るときは「これは黄色ですか？」と聞いて、あれば2人で同時に切る。自分が黄色を持っている場合も、同じように切れる。外れたらミス+1。ミスした場所は公開する。", "tp": "カードに2人用ルールの記載なし"}, "M3": {"rules": "チュートリアル3日目！レッスン3: 赤いワイヤーと装備。🔴 赤を切ったら即爆発。一番最後に赤だけを残せれば、赤を公開して終わり。仲間はそのまま続ける。🛠 装備カードが登場。これは、同じ数字を2本切ったら使えるようになる。使えるのは1回だけ。", "tp": "カードに2人用ルールの記載なし"}, "M4": {"rules": "応用編！今まで習ったこと全部入り。装備も、黄色2本も、赤1本も出てくる。準備ができたら最終試験のM8へ進める。", "tp": "青×48・赤×1・黄×4"}, "M5": {"rules": "模擬試験・前編！「この3本のうち2本」の黄色が出てくる。切る黄色は2本だけど、候補は3本ある。どれが本物かは分からない。", "tp": "赤×2・黄はこの3本のうち2本"}, "M6": {"rules": "模擬試験・後編！黄色が4本、全部切らないといけない。2人で2本ずつ切るか、残りの黄色を全部持ってる人が1人で全部切る。", "tp": "赤×2・黄×4"}, "M7": {"rules": "卒業演習！「この2本のうち1本」の赤が出てくる。赤は1本だけど、候補は2本ある。どっちが本物かは分からない。", "tp": "赤はこの3本のうち1本"}, "M8": {"rules": "最終試験！新しいルールはなし。今まで習ったことだけで解く。成功したら正式メンバー認定。次のミッションも開くよ。", "tp": "赤はこの3本のうち1本・黄×4"}};
+    var INFO18 = {"M1": {"rules": "チュートリアル1日目！レッスン1: ワイヤーの切り方。✂ 2人での切断：自分が持っている数字しか切れない。手番が来たら、仲間に「あなたのAは1ですか？」などと聞き、あれば同じ数字のワイヤーを2人で同時に切る。ないと失敗。ミス+１。ミスした場所は公開する。✂ 単独での切断：自分が、同じ数字のワイヤーを4本持っている場合は、手番が来たら全部切る。既に2本切れた数字の、残り2本を自分が持っている場合も、全部切る。最初は全員、隊長から1人ずつ、各員がワイヤーを1本公開できる。", "tp": "カードに2人用ルールの記載なし"}, "M2": {"rules": "チュートリアル2日目！レッスン2: 黄色のワイヤー。🟡 黄色は全部同じ数字として扱う。切るときは「これは黄色ですか？」と聞いて、あれば2人で同時に切る。自分が黄色を持っている場合も、同じように切れる。外れたらミス+1。ミスした場所は公開する。", "tp": "カードに2人用ルールの記載なし"}, "M3": {"rules": "チュートリアル3日目！レッスン3: 赤いワイヤーと装備。🔴 赤を切ったら即爆発。一番最後に赤だけを残せれば、赤を公開して終わり。仲間はそのまま続ける。🛠 装備カードが登場。これは、同じ数字を2本切ったら使えるようになる。使えるのは1回だけ。", "tp": "カードに2人用ルールの記載なし"}, "M4": {"rules": "応用編！今まで習ったこと全部入り。装備も、黄色2本も、赤1本も出てくる。準備ができたら最終試験のM8へ進める。", "tp": "青×48・赤×1・黄×4"}, "M5": {"rules": "模擬試験・前編！「この3本のうち2本」の黄色が出てくる。切る黄色は2本だけど、候補は3本ある。どれが本物かは分からない。", "tp": "赤×2・黄はこの3本のうち2本"}, "M6": {"rules": "模擬試験・後編！黄色が4本、全部切らないといけない。2人で2本ずつ切るか、残りの黄色を全部持ってる人が1人で全部切る。", "tp": "赤×2・黄×4"}, "M7": {"rules": "卒業演習！「この2本のうち1本」の赤が出てくる。赤は1本だけど、候補は2本ある。どっちが本物かは分からない。", "tp": "赤はこの3本のうち1本"}, "M8": {"rules": "最終試験！新しいルールはなし。今まで習ったことだけで解く。成功したら正式メンバー認定。次のミッションも開くよ。", "tp": "赤はこの3本のうち1本・黄×4"}};
     MISSIONS.forEach(function (m) { if (INFO18[m.id]) { m.rules = INFO18[m.id].rules; m.tpText = INFO18[m.id].tp; } });
     var CUSTOM_ENTRY = MISSIONS.pop();
     MISSIONS = MISSIONS.concat(EXTRA_MISSIONS);
@@ -1881,12 +1881,14 @@
         // unused (which bumps the stamp) beats every older "used" state
         // still held by other terminals or the broker's retained message.
         equipStamp: [],
-        detectorStamp: (function () { var a = []; for (var i = 0; i < setup.players; i++) a.push(0); return a; })()
+        detectorStamp: (function () { var a = []; for (var i = 0; i < setup.players; i++) a.push(0); return a; })(),
+        safeStamp: {}   // tileId -> stamp for 赤の安全化 (safe) only: stamp-aware so 安全化の取り消し also syncs (plain OR merge could never clear safe)
       };
     }
     function nextStamp(prev) { var n = Date.now(); return n > (prev || 0) ? n : (prev || 0) + 1; }
     function stampEquip(i) { while (play.equipStamp.length <= i) play.equipStamp.push(0); play.equipStamp[i] = nextStamp(play.equipStamp[i]); }
     function stampDetector(p) { play.detectorStamp[p] = nextStamp(play.detectorStamp[p]); }
+    function stampSafe(tileId) { if (!play.safeStamp) play.safeStamp = {}; play.safeStamp[tileId] = nextStamp(play.safeStamp[tileId]); }
     function ownState(tileId) {
       if (!play.own[tileId]) play.own[tileId] = { cut: false, info: false, safe: false };
       return play.own[tileId];
@@ -2109,8 +2111,12 @@
            placed on top shows the value — the physical game's
            behaviour. A CUT tile is the opposite case: a cut wire is
            placed face-up for everyone, so its value shows on the
-           tile face itself on every player's screen. */
-        var faceUp = !!sh.cut;
+           tile face itself on every player's screen. A red tile
+           made safe (安全化) is treated the same as a cut tile:
+           it is face-up for everyone (front design + value). When
+           安全化 is cancelled, safe clears and it returns to
+           face-down. */
+        var faceUp = !!sh.cut || (tile.type === "red" && !!sh.safe);
         var cls2 = faceUp ? "tile " + tile.type : "tile back";
         // 公開 (info) must NOT change the tile itself in any way — no
         // extra class, no colour change: the tile keeps its exact
@@ -2135,7 +2141,7 @@
           b.appendChild(midOnly);
         }
         if (sh.info) b.appendChild(infoTokenEl(tile, nText2));
-        b.setAttribute("aria-label", "他人のタイル " + String.fromCharCode(65 + ti) + (sh.info ? "（チップで公開中）" : "") + (sh.cut ? "（切断済み・公開中）" : ""));
+        b.setAttribute("aria-label", "他人のタイル " + String.fromCharCode(65 + ti) + (sh.info ? "（チップで公開中）" : "") + (sh.cut ? "（切断済み・公開中）" : "") + (!sh.cut && tile.type === "red" && sh.safe ? "（安全化・公開中）" : ""));
       }
       if (neqFlagHere(tile, si, ti)) {
         var nf = document.createElement("span"); nf.className = "neq-flag"; nf.textContent = "≠";
@@ -2464,8 +2470,8 @@
           (parent || body).appendChild(b);
         }
         var actionRow = document.createElement("div"); actionRow.className = "action-row";
-        mkBtn(o.cut ? "切断済みを<br>取り消す" : "切る", o.cut, function () { o.cut = !o.cut; if (o.cut) { o.safe = false; if (tile.type === "red") play.miss = setup.missMax; } }, true, actionRow, "danger", true);
-        mkBtn(o.info ? "情報公開を<br>取り消す" : "公開", o.info, function () { o.info = !o.info; }, true, actionRow, "success", true);
+        mkBtn(o.cut ? "切断済みを<br>取り消す" : "切る", o.cut, function () { var wasCut = o.cut; o.cut = !o.cut; if (o.cut) { if (o.safe) stampSafe(tile.id); o.safe = false; if (tile.type === "red") play.miss = setup.missMax; } if (!wasCut && o.cut) autoAdvanceAfterAction(); }, true, actionRow, "danger", true);
+        mkBtn(o.info ? "情報公開を<br>取り消す" : "公開", o.info, function () { var wasInfo = o.info; o.info = !o.info; if (!wasInfo && o.info) autoAdvanceAfterAction(); }, true, actionRow, "success", true);
         if (tile.type === "yellow") {
           var yellowNote = document.createElement("p");
           yellowNote.className = "yellow-first-note";
@@ -2474,7 +2480,7 @@
         }
         body.appendChild(actionRow);
         if (tile.type === "red" && game.cfg.equip) {
-          mkBtn(o.safe ? "安全化を取り消す" : "安全化", o.safe, function () { o.safe = !o.safe; if (o.safe) o.cut = false; }, true, actionRow);
+          mkBtn(o.safe ? "安全化を取り消す" : "安全化", o.safe, function () { o.safe = !o.safe; stampSafe(tile.id); if (o.safe) o.cut = false; }, true, actionRow);
         }
       });
     }
@@ -2526,7 +2532,8 @@
         equipUsed: game.equip.map(function (e) { return !!e.used; }),
         equipStamp: game.equip.map(function (e, i) { return play.equipStamp[i] || 0; }),
         detectorUsed: play.detectorUsed.slice(),
-        detectorStamp: play.detectorStamp.slice()
+        detectorStamp: play.detectorStamp.slice(),
+        safeStamp: Object.assign({}, play.safeStamp || {})
       };
       syncBase = { turn: play.turn, miss: play.miss, outcome: play.outcome };
       if (syncClient && syncConnected && syncTopic) {
@@ -2546,14 +2553,25 @@
       if (!game || !play || !msg) return;
       var firstSync = !syncBase;
       var base = syncBase || { turn: play.turn, miss: play.miss, outcome: play.outcome };
-      // tiles: OR each public flag in; cut and safe stay exclusive (cut wins)
+      // tiles: OR each public flag in; cut and safe stay exclusive (cut wins).
+      // Exception — safe is stamp-aware: 安全化 and its cancellation both
+      // bump safeStamp, so a newer stamp overwrites safe in either
+      // direction (true shows the red tile face-up to everyone, false
+      // returns it to face-down). Equal/legacy stamps (both 0) fall
+      // back to OR so first sync still picks up a safe already set.
+      // A stale retained message with an older stamp cannot resurrect
+      // a cancelled 安全化 when publishState folds it back in.
       if (msg.tiles && typeof msg.tiles === "object") {
+        if (!play.safeStamp) play.safeStamp = {};
         Object.keys(msg.tiles).forEach(function (id) {
           var r = msg.tiles[id]; if (!r) return;
           var o = ownState(id);
           if (r.info) o.info = true;
           if (r.cut) o.cut = true;
-          if (r.safe) o.safe = true;
+          var rSafeStamp = (msg.safeStamp && typeof msg.safeStamp[id] === "number") ? msg.safeStamp[id] : 0;
+          var lSafeStamp = play.safeStamp[id] || 0;
+          if (rSafeStamp > lSafeStamp) { o.safe = !!r.safe; play.safeStamp[id] = rSafeStamp; }
+          else if (rSafeStamp === lSafeStamp && r.safe) o.safe = true;
           if (o.cut && o.safe) o.safe = false;
         });
       }
@@ -2707,12 +2725,29 @@
     }
 
     /* ---------- play controls ---------- */
-    function nextTurn() {
+    function advanceTurn() {
       for (var step = 1; step <= setup.players; step++) {
         var p = (play.turn + step) % setup.players;
         if (playerRemaining(p) > 0 || step === setup.players) { play.turn = p; break; }
       }
+    }
+    function nextTurn() {
+      advanceTurn();
       publishAndRender();
+    }
+    /* Auto-advance: when the CURRENT turn player performs a 公開 or a
+       切断, the turn moves on to the next player by itself (same skip
+       rule as the manual 次の人へ button). The check is "the player
+       who acted is the turn player right now", so an action by anyone
+       else never advances the turn — and in a 2人での切断 / 単独での
+       切断 where several tiles are cut in a row, only the first cut
+       advances: after it, the actor is no longer the turn player, so
+       the remaining cuts do not advance a second time. 安全化 never
+       auto-advances. The advance happens inside the action itself,
+       before publishAndRender(), so the new turn goes out in the
+       same synced publish as the action. */
+    function autoAdvanceAfterAction() {
+      if (setup.me === play.turn) advanceTurn();
     }
     $("nextTurnBtn").addEventListener("click", nextTurn);
     $("missPlus").addEventListener("click", function () { if (play.miss < setup.missMax) play.miss++; publishAndRender(); });
