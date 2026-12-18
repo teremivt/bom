@@ -107,6 +107,9 @@
       button.btn.primary { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
       button.btn.yellow { background: var(--yellow); border-color: #c79a06; color: var(--yellow-ink); }
       button.btn.danger { background: var(--red); border-color: var(--red-dark); color: #fff; }
+      button.btn.success { background: var(--green); border-color: #0b5a44; color: #fff; }
+      .outcome-row { display: flex; gap: 8px; flex-wrap: nowrap; }
+      .outcome-row .btn { flex: 1 1 0; min-width: 0; padding: 10px 6px; white-space: nowrap; }
       button.btn.ghost { background: transparent; }
       button.btn:disabled { opacity: .45; cursor: not-allowed; }
       button.btn.big { width: 100%; font-size: 1.1rem; padding: 14px; margin-top: 16px; }
@@ -150,9 +153,9 @@
       .chip.red { background: var(--red); border-color: var(--red-dark); color: #fff; }
       .chip.yellow { background: var(--yellow); border-color: #c79a06; color: var(--yellow-ink); }
       .chip.cand { border-style: dashed; background: transparent; }
-      .chip.red.cand { color: var(--red); }
-      .chip.yellow.cand { color: #8a6d00; }
-      @media (prefers-color-scheme: dark) { .chip.yellow.cand { color: var(--yellow); } }
+      .chip.red.cand { color: #fff; }
+      .chip.yellow.cand { color: #000; }
+      @media (prefers-color-scheme: dark) { .chip.yellow.cand { color: #000; } }
 
       .stand-block { margin: 10px 0 4px; }
       .stands-row { display: flex; gap: 16px; align-items: flex-start; }
@@ -188,7 +191,6 @@
         font-size: .64rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; font-family: inherit;
       }
       .tiles.has-not { padding-bottom: 10px; }
-      .hand-hidden .tile .t-main, .hand-hidden .tile .t-sub { visibility: hidden; }
       .player-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 2px; }
       .player-head .p-name { font-weight: 800; font-size: 1rem; }
       .banner { border-radius: var(--radius); padding: 14px 16px; margin: 14px 0; font-weight: 800; text-align: center; font-size: 1.1rem; }
@@ -346,6 +348,12 @@
         box-shadow: 0 4px 0 #4d0a03, 0 6px 14px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 190, 170, .5);
       }
       button.btn.danger:active { box-shadow: 0 1px 0 #4d0a03, 0 3px 6px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 190, 170, .5); }
+      button.btn.success {
+        background: linear-gradient(180deg, #3ed3a3, #1da87a 55%, #0f7a58);
+        border-color: #073d2b; color: #fff; text-shadow: 0 1px 2px rgba(0, 60, 40, .6);
+        box-shadow: 0 4px 0 #073d2b, 0 6px 14px rgba(0, 0, 0, .5), 0 0 14px rgba(47, 191, 151, .45), inset 0 1px 0 rgba(200, 255, 230, .55);
+      }
+      button.btn.success:active { box-shadow: 0 1px 0 #073d2b, 0 3px 6px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(200, 255, 230, .55); }
       button.btn.ghost { background: rgba(20, 34, 56, .55); box-shadow: 0 3px 0 #05090f; }
       button.btn.big {
         font-family: var(--head-font); font-size: 1.2rem; letter-spacing: .04em; padding: 16px;
@@ -406,11 +414,19 @@
         border: 1px solid var(--line);
         box-shadow: var(--shadow);
         overflow: hidden;
+        padding: 10px 14px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 14px;
       }
       .statusbar::before {
-        content: ""; display: block; height: 9px; margin: -12px -14px 10px;
+        content: ""; display: block; height: 9px; margin: -10px -14px 6px;
         background: var(--hazard); border-bottom: 1px solid #000;
+        grid-column: 1 / -1; grid-row: 1;
       }
+      .statusbar .status-top { grid-column: 1 / -1; grid-row: 2; }
+      .statusbar #syncWarn { grid-column: 1 / -1; grid-row: 3; }
+      .statusbar #syncWarn:empty { display: none; }
       .status-code {
         font-family: var(--led-font); letter-spacing: .22em; font-weight: 400;
         background: #0d0503; border: 1.5px solid #3a3f47; border-radius: 6px; padding: 1px 10px;
@@ -434,8 +450,8 @@
       @media (prefers-reduced-motion: reduce) { #stTotal { animation: none; } }
       .turn-line { font-weight: 800; font-size: 1.68rem; line-height: 1.3; }
       /* captain badge: outside the red turn banner, attached to its right */
-      .turn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-      .turn-row .turn-line { margin-top: 4px; }
+      .turn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 2px; grid-column: 1; grid-row: 4; min-width: 0; }
+      .turn-row .turn-line { margin-top: 0; }
       #stCaptainBadge { font-size: .95rem; }
       .turn-line .t-name { color: var(--yellow); text-shadow: 0 0 10px rgba(255, 200, 31, .45); }
       .turn-line .badge { font-size: .95rem; vertical-align: middle; }
@@ -453,6 +469,7 @@
       .badge.gray { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); box-shadow: none; }
       .badge.green { background: var(--green); color: #fff; border-color: #0b3d2f; box-shadow: 0 2px 0 #0b3d2f; }
       /* ---- detonator gauge: yellow -> orange -> red, skull at the end ---- */
+      .detonator { margin-top: 2px; grid-column: 1 / -1; grid-row: 5; }
       .detonator strong { font-family: var(--head-font); font-size: 1.15rem; font-weight: 800; letter-spacing: .03em; }
       .gauge { display: inline-flex; align-items: center; gap: 3px; }
       .g-seg {
@@ -471,8 +488,16 @@
       .chip { background: var(--panel-2); border-color: var(--line); color: var(--ink); }
       .chip.red { background: linear-gradient(180deg, #f0563f, #c22a18); border-color: #4d0a03; color: #fff; }
       .chip.yellow { background: linear-gradient(180deg, #ffd94d, #e0a800); border-color: #6b4e00; color: var(--yellow-ink); }
-      .chip.red.cand { color: #ff8a7a; }
-      .chip.yellow.cand { color: var(--yellow); }
+      .chip.red.cand { color: #fff; }
+      .chip.yellow.cand { color: #000; }
+      /* ---- red/yellow wire counts: on the line right under the total
+         (34本), colour-coded, bold, double size, count only ---- */
+      #stColors { margin-top: 4px; grid-column: 2; grid-row: 4; align-self: start; justify-self: end; max-width: min(520px, 48vw); }
+      #stColors .chips { justify-content: flex-end; }
+      #stColors:empty { margin-top: 0; }
+      .color-line { font-weight: 800; font-size: 1rem; line-height: 1.25; letter-spacing: .02em; text-align: right; }
+      .color-line.yellow { color: var(--yellow); }
+      .color-line.red { color: #ff6a5c; }
       /* ============================================================
          CODE TILES — faithful to the physical game:
          tall black tile, white bold number top & upside-down bottom,
@@ -528,7 +553,6 @@
       .tile.is-safe { outline: 3px solid var(--green); outline-offset: -1px; box-shadow: 0 0 14px rgba(47, 191, 151, .5); }
       .tile .info-flag { background: var(--green); border: 1px solid #0b3d2f; box-shadow: 0 2px 0 #0b3d2f; }
       .tile .not-flag { background: #0d1728; border-color: var(--red); color: #ff8a7a; }
-      .hand-hidden .tile .t-num, .hand-hidden .tile .t-mid { visibility: hidden; }
       .stand-label { color: var(--muted); font-family: var(--head-font); font-weight: 700; }
       /* ---- progress track: mini black tiles ---- */
       .track-cell {
@@ -556,6 +580,14 @@
         background: #14161a; color: #ffb03a; border: 2px solid #000;
         font-family: var(--head-font); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
       }
+      .equip-card .e-timing { font-size: .78rem; font-weight: 800; background: #331b00; color: #ffd9a0; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+      .equip-card .e-effect {
+        flex: 1 1 100%; margin: 2px 0 0;
+        background: rgba(255, 246, 224, .55); border: 1px solid rgba(122, 60, 0, .35);
+        border-radius: 8px; padding: 8px 10px;
+        font-size: .9rem; line-height: 1.55; color: #331b00;
+      }
+      .equip-card.used .e-effect { opacity: .75; }
       .equip-card .btn { margin-left: auto; }
       /* ---- banners ---- */
       .banner.win { background: linear-gradient(180deg, #124534, #0c2f24); border: 2px solid var(--green); color: #d9fff1; box-shadow: 0 0 18px rgba(47, 191, 151, .3); font-family: var(--head-font); font-size: 1.65rem; line-height: 1.45; }
@@ -598,7 +630,7 @@
           <label class="field">プレイヤー人数</label>
           <div class="seg" id="playerCountSeg" role="group" aria-label="プレイヤー人数"></div>
 
-          <label class="field" for="myNameInput">自分の名前（任意）</label>
+          <label class="field" for="myNameInput">自分の名前</label>
           <input type="text" id="myNameInput" maxlength="12" placeholder="例：てれみ" />
 
           <label class="field">ミッション（全66種＋ボーナス3種）</label>
@@ -638,12 +670,11 @@
             <button type="button" data-step="missMax,-1" aria-label="ミス上限を減らす">−</button>
             <span class="val" id="missMaxVal">5</span>
             <button type="button" data-step="missMax,1" aria-label="ミス上限を増やす">＋</button>
-            <span class="hint" style="margin:0;">回ミスしたら爆発。デフォルトはプレイヤー数＋1（人数を選ぶと自動で連動）。実物ボードの開始位置に合わせて手動変更もでき、全員で同じ値に。</span>
+            <span class="hint" style="margin:0; font-size:1rem;">デフォルトはプレイヤー数＋1</span>
           </div>
 
           <label class="field">わたしは</label>
           <div class="seg" id="meSeg" role="group" aria-label="自分のプレイヤー番号"></div>
-          <p class="hint">自分に配られたタイルだけが数字で見えます。他の人の番号を選ぶと、その人の手札が見えてしまうので必ず自分の番号を。</p>
 
           <button type="button" class="btn primary big" id="startBtn">この設定で配布して開始</button>
         </div>
@@ -674,17 +705,16 @@
             <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">コード <span class="status-code" id="stCode"></span><span id="syncStatus" style="font-size:.78rem; font-weight:700; color:var(--muted);">同期：未接続</span></span>
             <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;"><span id="stMission" class="badge gray"></span><span id="stTotal"></span></span>
           </div>
+          <div id="stColors"></div>
           <div id="syncWarn"></div>
           <div class="turn-row"><div class="turn-line" id="stTurn"></div><span class="badge hidden" id="stCaptainBadge">隊長</span></div>
-          <div id="stCaptain" style="font-weight:700; margin-top:2px;"></div>
           <div class="detonator">
             <strong id="stMissText">ミス 0 / 5</strong>
             <span class="pips" id="stPips"></span>
             <button type="button" class="mini-btn" id="missMinus" aria-label="ミスを減らす">−</button>
-            <button type="button" class="mini-btn" id="missPlus" aria-label="ミスを増やす（ダイヤルを進める）">＋ミス</button>
+            <button type="button" class="mini-btn" id="missPlus" aria-label="ミスを増やす（ダイヤルを進める）">＋</button>
             <button type="button" class="btn" id="nextTurnBtn" style="margin-left:auto; font-size:1.43rem;">次の人へ</button>
           </div>
-          <div id="stColors"></div>
         </div>
 
         <div id="outcomeArea"></div>
@@ -695,9 +725,7 @@
         </div>
 
         <div class="panel" id="myHandPanel">
-          <h2>自分の手札 <span class="badge blue" id="myBadge"></span>
-            <button type="button" class="btn ghost" id="hideHandBtn" style="margin-left:auto; padding:6px 12px;">手札を隠す</button>
-          </h2>
+          <h2>自分の手札 <span class="badge blue" id="myBadge"></span></h2>
           <div id="myStands"></div>
         </div>
 
@@ -715,21 +743,19 @@
 
         <div class="panel" id="equipPanel">
           <h2>装備カード</h2>
-          <div id="equipList"></div>
           <h3>ダブル探知機（全員1回ずつ）</h3>
           <div id="detectorList"></div>
+          <div id="equipList"></div>
           <p class="hint">装備は、その値のコードが2本切れると使用可能（✓）になります。使用はミッション中1回だけ。効果の相談は通話で。スタビライザーを使うと起爆ダイヤルが進まず、爆発もしません（宣言の前に使うこと）。</p>
         </div>
 
         <div class="panel">
-          <h2>ミッションの終わり方</h2>
-          <div class="row">
-            <button type="button" class="btn primary" id="winBtn">全て切断できた（成功）</button>
-            <button type="button" class="btn danger" id="boomBtn">爆発した（失敗）</button>
-          </div>
-          <div class="row" style="margin-top:10px;">
-            <button type="button" class="btn" id="retryBtn">新しいコードで再挑戦（隊長は新しいコードでランダム）</button>
-            <button type="button" class="btn ghost" id="backBtn">設定に戻る</button>
+          <p class="hint" style="margin:0 0 8px;">演出用</p>
+          <div class="outcome-row">
+            <button type="button" class="btn success" id="winBtn">切断成功！</button>
+            <button type="button" class="btn danger" id="boomBtn">爆発した…</button>
+            <button type="button" class="btn" id="retryBtn">やり直し</button>
+            <button type="button" class="btn ghost" id="backBtn">ホームに戻る</button>
           </div>
         </div>
 
@@ -737,11 +763,11 @@
           <details class="rules">
             <summary>ルール要約</summary>
             <ul>
-              <li><strong>デュオカット：</strong>自分が持っている値だけ宣言可。当たり→両方切断／外れ（青・黄）→ダイヤル+1＋本当の値を公開／外れ（赤）→即爆発。黄は「黄」とだけ宣言。</li>
-              <li><strong>ソロカット：</strong>青4本全部を所持、または2本切断済み＋残り2本を所持のとき、まとめて切断。</li>
-              <li><strong>赤の安全化：</strong>残りが全部赤だけになったら公開して安全化（M3以降）。</li>
-              <li><strong>会話制限：</strong>自分の手札の値や推理を口に出すのは禁止。</li>
-              <li><strong>勝敗：</strong>全員のスタンドが空→成功。赤を誤指定／ダイヤルが最後に到達→失敗。ミスは人数＋1回まで（ボードの開始位置基準）。失敗時は新しいコードで再挑戦（隊長は引き直し）。</li>
+              <li><strong>デュオカット：</strong>自分が持ってる数字のみ宣言できる。当たれば両方切断／外れたらミス、それを公開する／赤を切ったら即爆発。黄は「それは黄色ですか？」と宣言して切る。</li>
+              <li><strong>ソロカット：</strong>同じ数字の青コードを4本全部あれば1ターンで全部切れる。数字が2本切断済みで、残り2本を持っていれば全部切れる。</li>
+              <li>残りが赤だけになったら公開して安全化。</li>
+              <li>自分の数字や推理を喋るのは禁止。</li>
+              <li>全員切れたら成功。人数＋1回のミスで失敗。</li>
             </ul>
           </details>
         </div>
@@ -1194,12 +1220,40 @@
       };
     }
 
+    /* ---------- equipment effects (the 12 physical cards; card number = unlock value) ---------- */
+    var EQUIP_INFO = {
+      1:  { name: "ラベル ≠（Label ≠）", timing: "いつでも",
+            effect: "自分の隣り合う2本のコード（値が異なるもの）の前に「≠」トークンを置く。1本は切断済みでもよい。黄2本・赤2本は常に同じ値扱いで「異なる」組み合わせにならない。" },
+      2:  { name: "トランシーバー（Talkies-walkies）", timing: "いつでも",
+            effect: "コード2本を交換する。自分の未切断コード1本を裏向きで仲間1人の前に置き、その仲間も同じことをする。各自新しいコードを自分のスタンドに並べる。黄・赤も交換可。" },
+      3:  { name: "トリプル探知機3000（Triple detector 3000）", timing: "自分のターン",
+            effect: "デュオカットの際、1つの値（黄除く）を宣言して仲間のスタンドのコード3本を指定できる（ダブル探知機の3本版）。" },
+      4:  { name: "ポストイット（Post-it）", timing: "いつでも",
+            effect: "自分の青コード1本の前に情報トークンを1つ置く。" },
+      5:  { name: "スーパー探知機（Super detector）", timing: "自分のターン",
+            effect: "デュオカットの際、1つの値（黄除く）を宣言して仲間のスタンド1台まるごとを指定できる。" },
+      6:  { name: "リワインダー（Rewinder）", timing: "いつでも",
+            effect: "起爆ダイヤルを1目盛り戻す。" },
+      7:  { name: "非常用バッテリー（Emergency Batteries）", timing: "いつでも",
+            effect: "使用済みのキャラクターカードを1枚か2枚、表向きに戻す。その個人装備が再び使えるようになる。" },
+      8:  { name: "ジェネラルレーダー（General Radar）", timing: "いつでも",
+            effect: "数字を1つ（1〜12）宣言する。全プレイヤーは、その値の未切断の青コードを自分のスタンドに少なくとも1本持っていれば「はい」と答える。スタンド2台のプレイヤーはスタンドごとに答える。" },
+      9:  { name: "スタビライザー（Stabilizer）", timing: "ターン開始時",
+            effect: "デュオカットの前に使う。このターンは失敗しても起爆ダイヤルは進まず、赤を指しても爆発しない。間違った指定では通常通り情報トークンが置かれる。" },
+      10: { name: "X or Y レイ（X or Y ray）", timing: "自分のターン",
+            effect: "デュオカットの際、コード1本を指定して値を2つ宣言できる（黄も対象）。その2つの値を両方とも自分が持っていなければならない。" },
+      11: { name: "コーヒーサーモス（Coffee thermos）", timing: "自分のターン",
+            effect: "自分のターンをパスし、次に行動するプレイヤーを（相談なしで）選ぶ。その後はそのプレイヤーから時計回り。" },
+      12: { name: "ラベル =（Label =）", timing: "いつでも",
+            effect: "自分の隣り合う2本のコード（値が同じもの）の前に「=」トークンを置く。1本は切断済みでもよい。黄2本・赤2本は常に同じ値扱い。" }
+    };
+
     /* ---------- play state ---------- */
     var game = null;
     var play = null;
     function freshPlay() {
       return {
-        turn: setup.captain, miss: 0, outcome: null, handHidden: false,
+        turn: setup.captain, miss: 0, outcome: null,
         own: {},        // SHARED public state for ALL tiles: key -> {cut, info, safe} (synced via MQTT)
         detectorUsed: (function () { var a = []; for (var i = 0; i < setup.players; i++) a.push(false); return a; })()
       };
@@ -1302,19 +1356,21 @@
       var html = "";
       function chipsFor(info, label, cls) {
         if (!info || info.candidates.length === 0) return "";
-        var s = "<div class='chips'><strong style='font-size:.85rem;'>" + label + "</strong>";
         if (info.uncertain) {
+          // 「N out of M」only: candidate chips show the value alone (no「？」).
+          var s = "<div class='chips'><strong style='font-size:.85rem;'>" + label + "</strong>";
           info.candidates.forEach(function (v) {
-            s += "<span class='chip " + cls + " cand'>" + fmtSort(v) + " ?</span>";
+            s += "<span class='chip " + cls + " cand'>" + fmtSort(v) + "</span>";
           });
           s += "<span class='hint' style='margin:0;'>候補" + info.candidates.length + "本中" + "一部が投入（どれかは不明）</span>";
-        } else {
-          s += "<span class='hint' style='margin:0;'>使用中 " + info.used.length + "本</span>";
+          return s + "</div>";
         }
-        return s + "</div>";
+        // Every other red/yellow wire (random-drawn or fixed-value alike):
+        // count only — the actual value (e.g. 6.5) is never shown.
+        return "<div class='color-line " + cls + "'>" + label + info.used.length + "本</div>";
       }
-      html += chipsFor(game.redInfo, "赤コード：", "red");
       html += chipsFor(game.yellowInfo, "黄コード：", "yellow");
+      html += chipsFor(game.redInfo, "赤コード：", "red");
       return html;
     }
     function renderPlay() {
@@ -1327,15 +1383,13 @@
       var isMyTurn = turnP === setup.me;
       var turnHtml = isMyTurn
         ? "あなたの番です！"
-        : "<span class='t-name'>" + escHtml(playerLabel(turnP)) + "（P" + (turnP + 1) + "）</span> の番です";
+        : "<span class='t-name'>" + escHtml(playerLabel(turnP)) + "</span> の番です";
       if (playerRemaining(turnP) === 0) turnHtml += " <span class='badge gray'>手札なし→スキップ</span>";
       $("stTurn").innerHTML = turnHtml;
       $("stTurn").className = "turn-line" + (isMyTurn ? " mine" : "");
       // captain badge sits OUTSIDE the red turn banner, stuck to its right
       $("stCaptainBadge").classList.toggle("hidden", turnP !== setup.captain);
-      $("stCaptain").innerHTML = "隊長： " + escHtml(playerLabel(setup.captain)) + "（P" + (setup.captain + 1) + "）" +
-        (setup.captain === setup.me ? " <span class='badge blue'>あなた</span>" : "");
-      $("retryBtn").textContent = "新しいコードで再挑戦（隊長は新しいコードでランダム）";
+      $("retryBtn").textContent = "やり直し";
       // detonator
       var pips = "<span class='gauge' role='img' aria-label='起爆ダイヤル " + play.miss + " / " + setup.missMax + "'>";
       for (var i = 1; i <= setup.missMax; i++) {
@@ -1377,16 +1431,15 @@
       var prog = progress();
       // my hand
       $("myBadge").textContent = "P" + (setup.me + 1) + " " + playerLabel(setup.me) + (setup.me === setup.captain ? "・隊長" : "");
-      $("hideHandBtn").textContent = play.handHidden ? "手札を表示する" : "手札を隠す";
       var mh = $("myStands"); mh.innerHTML = "";
-      mh.className = "stands-row" + (play.handHidden ? " hand-hidden" : "");
+      mh.className = "stands-row";
       myStands().forEach(function (x) { mh.appendChild(standBlock(x, true)); });
       // others
       var op = $("otherPlayers"); op.innerHTML = "";
       for (var step = 1; step < setup.players; step++) {
         var p = (setup.me + step) % setup.players;
         var head = document.createElement("div"); head.className = "player-head";
-        var nm = document.createElement("span"); nm.className = "p-name"; nm.textContent = playerLabel(p) + "（P" + (p + 1) + "）";
+        var nm = document.createElement("span"); nm.className = "p-name"; nm.textContent = playerLabel(p);
         head.appendChild(nm);
         if (p === setup.captain) { var bd = document.createElement("span"); bd.className = "badge"; bd.textContent = "隊長"; head.appendChild(bd); }
         if (p === play.turn) { var bt = document.createElement("span"); bt.className = "badge blue"; bt.textContent = "手番"; head.appendChild(bt); }
@@ -1428,8 +1481,11 @@
           var card = document.createElement("div");
           card.className = "equip-card" + (unlocked && !eq.used ? " unlocked" : "") + (eq.used ? " used" : "");
           var val = document.createElement("span"); val.className = "e-val"; val.textContent = eq.value;
+          var info = EQUIP_INFO[eq.value];
           var txt = document.createElement("span");
-          txt.innerHTML = "<strong>装備カード " + (idx + 1) + "</strong>（値 " + eq.value + "）<br><span class='hint' style='margin:0;'>" +
+          txt.innerHTML = "<strong>" + (info ? escHtml(info.name) : "装備カード " + (idx + 1)) + "</strong>（値 " + eq.value + "）" +
+            (info ? " <span class='e-timing'>" + escHtml(info.timing) + "</span>" : "") +
+            "<br><span class='hint' style='margin:0;'>" +
             (eq.used ? "使用済み" : unlocked ? "使用可能 ✓（値" + eq.value + "が2本切断済み）" : "未解禁（値" + eq.value + "の切断 " + prog.blue[eq.value] + " / 2 本）") + "</span>";
           var btn = document.createElement("button");
           btn.type = "button"; btn.className = "btn" + (eq.used ? "" : " primary");
@@ -1438,6 +1494,12 @@
           btn.style.marginLeft = "auto";
           btn.addEventListener("click", function () { eq.used = !eq.used; publishAndRender(); });
           card.appendChild(val); card.appendChild(txt); card.appendChild(btn);
+          if (info) {
+            var eff = document.createElement("div");
+            eff.className = "e-effect";
+            eff.textContent = info.effect;
+            card.appendChild(eff);
+          }
           el.appendChild(card);
         });
         var dl = $("detectorList"); dl.innerHTML = "";
@@ -1445,7 +1507,7 @@
           (function (p) {
             var row = document.createElement("div"); row.className = "equip-card" + (play.detectorUsed[p] ? " used" : "");
             var t = document.createElement("span");
-            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "（P" + (p + 1) + "）</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='hint' style='margin:0;'>" + (play.detectorUsed[p] ? "使用済み" : "未使用（デュオカットで2本同時指し可・黄は対象外）") + "</span>";
+            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='hint' style='margin:0;'>" + (play.detectorUsed[p] ? "使用済み" : "未使用（デュオカットで2本同時指し可・黄は対象外）") + "</span>";
             var b = document.createElement("button");
             b.type = "button"; b.className = "btn" + (play.detectorUsed[p] ? "" : " primary");
             b.textContent = play.detectorUsed[p] ? "未使用に戻す" : "使ったことにする";
@@ -1494,7 +1556,7 @@
         body.appendChild(actionRow);
         mkBtn(o.cut ? "切断済みを取り消す" : "切る", o.cut, function () { o.cut = !o.cut; if (o.cut) o.safe = false; }, true, actionRow);
         if (tile.type === "red" && game.cfg.equip) {
-          mkBtn(o.safe ? "安全化を取り消す" : "赤コードを安全化する（残りが全部赤の時だけ）", o.safe, function () { o.safe = !o.safe; if (o.safe) o.cut = false; });
+          mkBtn(o.safe ? "安全化を取り消す" : "安全化", o.safe, function () { o.safe = !o.safe; if (o.safe) o.cut = false; }, true, actionRow);
         }
       });
     }
@@ -1613,7 +1675,6 @@
     $("nextTurnBtn").addEventListener("click", nextTurn);
     $("missPlus").addEventListener("click", function () { if (play.miss < setup.missMax) play.miss++; publishAndRender(); });
     $("missMinus").addEventListener("click", function () { if (play.miss > 0) play.miss--; publishAndRender(); });
-    $("hideHandBtn").addEventListener("click", function () { play.handHidden = !play.handHidden; renderPlay(); });
     $("winBtn").addEventListener("click", function () { play.outcome = "win"; publishAndRender(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     $("boomBtn").addEventListener("click", function () { play.outcome = "boom"; publishAndRender(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     $("backBtn").addEventListener("click", function () {
