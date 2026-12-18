@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <title>ボムバスターズ進行サポート（共有用）</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #edf1f7;
+        --panel: #ffffff;
+        --panel-2: #e3eaf3;
+        --ink: #152233;
+        --muted: #5b6d84;
+        --line: #c9d5e4;
+        --blue: #1668c4;
+        --blue-dark: #0d4c92;
+        --blue-soft: #dbeafe;
+        --yellow: #f2c41c;
+        --yellow-ink: #4a3800;
+        --red: #d43a2f;
+        --red-dark: #a32318;
+        --green: #0e7a5f;
+        --green-soft: #d3efe4;
+        --danger-bg: #fde3e0;
+        --shadow: 0 2px 10px rgba(21, 34, 51, .10);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1220;
+          --panel: #152238;
+          --panel-2: #1d2f47;
+          --ink: #eaf1fa;
+          --muted: #96a9c0;
+          --line: #2c405c;
+          --blue: #3b8fe0;
+          --blue-dark: #2b6cb3;
+          --blue-soft: #1d3556;
+          --yellow: #f2c41c;
+          --yellow-ink: #241b00;
+          --red: #e05246;
+          --red-dark: #b03328;
+          --green: #2fbf97;
+          --green-soft: #14382e;
+          --danger-bg: #47201c;
+          --shadow: 0 2px 12px rgba(0, 0, 0, .35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
+        line-height: 1.55;
+      }
+      main { max-width: 1240px; margin: 0 auto; padding: 14px 14px 40px; }
+      h1 { font-size: 1.3rem; margin: 4px 0 2px; letter-spacing: .02em; }
+      h2 { font-size: 1.05rem; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      h3 { font-size: .95rem; margin: 14px 0 6px; }
+      p { margin: 6px 0; }
+      .lead { color: var(--muted); font-size: .92rem; }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 16px;
+        margin: 14px 0;
+      }
+      .wire-strip { height: 6px; border-radius: 3px; margin: 10px 0 2px;
+        background: linear-gradient(90deg, var(--blue) 0 45%, var(--yellow) 45% 72%, var(--red) 72% 100%); }
+      label.field { display: block; font-weight: 700; font-size: .9rem; margin: 14px 0 6px; }
+      label.field:first-child { margin-top: 0; }
+      .hint { font-size: .82rem; color: var(--muted); font-weight: 400; margin-top: 4px; }
+      input[type="text"], select {
+        width: 100%; padding: 10px 12px; font-size: 1rem; border-radius: 10px;
+        border: 1.5px solid var(--line); background: var(--panel); color: var(--ink);
+      }
+      input.code-input {
+        font-size: 1.5rem; font-weight: 800; letter-spacing: .35em; text-transform: uppercase;
+        text-align: center; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+      .row > * { flex: 1 1 auto; }
+      .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+      .seg button {
+        flex: 1 1 0; min-width: 52px; padding: 10px 6px; border-radius: 10px; cursor: pointer;
+        border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink);
+        font-size: 1rem; font-weight: 700;
+      }
+      .seg button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
+      .seg button.captain-on { background: var(--yellow); border-color: #c79a06; color: var(--yellow-ink); }
+      button.btn {
+        padding: 10px 16px; border-radius: 10px; border: 1.5px solid var(--line);
+        background: var(--panel-2); color: var(--ink); font-size: .95rem; font-weight: 700; cursor: pointer;
+      }
+      button.btn.primary { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
+      button.btn.yellow { background: var(--yellow); border-color: #c79a06; color: var(--yellow-ink); }
+      button.btn.danger { background: var(--red); border-color: var(--red-dark); color: #fff; }
+      button.btn.ghost { background: transparent; }
+      button.btn:disabled { opacity: .45; cursor: not-allowed; }
+      button.btn.big { width: 100%; font-size: 1.1rem; padding: 14px; margin-top: 16px; }
+      .mission-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      @media (max-width: 480px) { .mission-grid { grid-template-columns: 1fr; } }
+      .mission-card {
+        text-align: left; padding: 12px; border-radius: 12px; cursor: pointer; width: 100%;
+        border: 1.5px solid var(--line); background: var(--panel); color: var(--ink);
+      }
+      .mission-card[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); box-shadow: inset 0 0 0 1px var(--blue); }
+      .mission-card .m-name { font-weight: 800; font-size: .98rem; }
+      .mission-card .m-desc { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+      .stepper { display: flex; align-items: center; gap: 10px; }
+      .stepper button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink); font-size: 1.25rem; font-weight: 800; cursor: pointer; }
+      .stepper .val { font-size: 1.3rem; font-weight: 800; min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+      .names-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      @media (max-width: 480px) { .names-grid { grid-template-columns: 1fr; } }
+
+      /* ===== play view ===== */
+      .statusbar {
+        position: sticky; top: 0; z-index: 30;
+        background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 12px 14px; margin-top: 14px;
+      }
+      .status-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+      .status-code { font-family: ui-monospace, Menlo, monospace; font-weight: 800; letter-spacing: .18em; }
+      .turn-line { font-size: 1.05rem; font-weight: 800; margin-top: 4px; }
+      .badge {
+        display: inline-block; font-size: .72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+        background: var(--yellow); color: var(--yellow-ink); vertical-align: middle;
+      }
+      .badge.blue { background: var(--blue); color: #fff; }
+      .badge.gray { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); }
+      .badge.green { background: var(--green); color: #fff; }
+      .detonator { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+      .pips { display: flex; gap: 5px; flex-wrap: wrap; }
+      .pip { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); background: var(--panel-2); display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; }
+      .pip.hit { background: var(--red); border-color: var(--red-dark); }
+      .pip.skull { border-color: var(--red); color: var(--red); font-weight: 900; }
+      .pip.skull.boom { background: var(--red); color: #fff; }
+      .mini-btn { min-width: 40px; min-height: 40px; padding: 4px 10px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink); font-weight: 800; cursor: pointer; font-size: 1rem; }
+      .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+      .chip { font-size: .82rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel-2); font-variant-numeric: tabular-nums; }
+      .chip.red { background: var(--red); border-color: var(--red-dark); color: #fff; }
+      .chip.yellow { background: var(--yellow); border-color: #c79a06; color: var(--yellow-ink); }
+      .chip.cand { border-style: dashed; background: transparent; }
+      .chip.red.cand { color: var(--red); }
+      .chip.yellow.cand { color: #8a6d00; }
+      @media (prefers-color-scheme: dark) { .chip.yellow.cand { color: var(--yellow); } }
+
+      .stand-block { margin: 10px 0 4px; }
+      .stand-label { font-size: .82rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+      .tiles { display: flex; flex-wrap: nowrap; gap: 7px; }
+      .tile {
+        position: relative; width: 58px; min-height: 76px; border-radius: 10px; border: none;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace; cursor: pointer; padding: 6px 2px 8px;
+        box-shadow: inset 0 -5px 0 rgba(0,0,0,.18), var(--shadow);
+      }
+      .tile .t-main { font-size: 1.45rem; font-weight: 900; line-height: 1.1; }
+      .tile .t-sub { font-size: .68rem; font-weight: 700; opacity: .85; line-height: 1.2; }
+      .tile .t-pos { position: absolute; top: 3px; left: 6px; font-size: .62rem; font-weight: 700; opacity: .75; font-family: inherit; }
+      .tile.blue { background: linear-gradient(180deg, #2f83d8, var(--blue-dark)); color: #fff; }
+      .tile.yel { background: linear-gradient(180deg, #ffd94d, #e0aa06); color: var(--yellow-ink); }
+      .tile.red { background: linear-gradient(180deg, #e8604f, var(--red-dark)); color: #fff; }
+      .tile.back { background: repeating-linear-gradient(45deg, var(--panel-2) 0 8px, var(--line) 8px 16px); color: var(--muted); border: 1.5px solid var(--line); box-shadow: var(--shadow); }
+      .tile.back .t-main { font-size: 1.15rem; }
+      .tile.back.known { color: #fff; }
+      .tile.is-cut { opacity: .38; filter: grayscale(.5); }
+      .tile.is-cut::after { content: "✂"; position: absolute; bottom: 2px; right: 5px; font-size: .8rem; }
+      .tile.is-safe { outline: 3px solid var(--green); outline-offset: -1px; }
+      .tile .info-flag {
+        position: absolute; top: -8px; right: -6px; background: var(--green); color: #fff;
+        font-size: .64rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; font-family: inherit;
+        box-shadow: var(--shadow);
+      }
+      .tile .not-flag {
+        position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+        background: var(--panel); border: 1.5px solid var(--red); color: var(--red);
+        font-size: .64rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; font-family: inherit;
+      }
+      .tiles.has-not { padding-bottom: 10px; }
+      .hand-hidden .tile .t-main, .hand-hidden .tile .t-sub { visibility: hidden; }
+      .player-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 2px; }
+      .player-head .p-name { font-weight: 800; font-size: 1rem; }
+      .banner { border-radius: var(--radius); padding: 14px 16px; margin: 14px 0; font-weight: 800; text-align: center; font-size: 1.1rem; }
+      .banner.win { background: var(--green-soft); border: 2px solid var(--green); }
+      .banner.boom { background: var(--danger-bg); border: 2px solid var(--red); }
+      .banner.note { background: var(--blue-soft); border: 1.5px solid var(--blue); font-size: .92rem; text-align: left; font-weight: 600; }
+
+      .track-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+      @media (max-width: 480px) { .track-grid { grid-template-columns: repeat(3, 1fr); } }
+      .track-cell { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 6px; text-align: center; background: var(--panel-2); }
+      .track-cell .v { font-size: 1.15rem; font-weight: 900; font-family: ui-monospace, Menlo, monospace; }
+      .track-cell .dots { font-size: .78rem; letter-spacing: .15em; color: var(--blue); font-weight: 900; }
+      .track-cell.done { background: var(--green-soft); border-color: var(--green); }
+      .track-cell.done .dots { color: var(--green); }
+      .equip-card { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: var(--panel-2); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+      .equip-card.unlocked { border-color: var(--green); }
+      .equip-card.used { opacity: .5; }
+      .equip-card .e-val { font-size: 1.3rem; font-weight: 900; font-family: ui-monospace, Menlo, monospace; background: var(--blue); color: #fff; border-radius: 8px; padding: 2px 12px; }
+      details.rules { margin-top: 6px; }
+      details.rules summary { cursor: pointer; font-weight: 800; padding: 8px 0; min-height: 2.25rem; }
+      details.rules ul { margin: 6px 0 10px; padding-left: 1.25em; }
+      details.rules li { margin: 5px 0; font-size: .92rem; }
+      .kbd-note { font-size: .82rem; color: var(--muted); }
+
+      /* modal sheet */
+      .sheet-backdrop {
+        position: fixed; inset: 0; background: rgba(5, 10, 18, .55); z-index: 50;
+        display: none; align-items: flex-end; justify-content: center;
+      }
+      .sheet-backdrop.open { display: flex; }
+      .sheet {
+        background: var(--panel); color: var(--ink); width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+        border-radius: 18px 18px 0 0; padding: 18px 18px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .sheet h3 { margin-top: 0; font-size: 1.05rem; }
+      .sheet .btn { margin: 4px 0; width: 100%; }
+      .sheet .btn.active { background: var(--green); border-color: var(--green); color: #fff; }
+      .num-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+      .num-pad button { padding: 10px 4px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink); font-weight: 800; cursor: pointer; font-size: .95rem; }
+      .num-pad button[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue-dark); }
+      .num-pad button.yel[aria-pressed="true"] { background: var(--yellow); color: var(--yellow-ink); border-color: #c79a06; }
+      .num-pad button.red[aria-pressed="true"] { background: var(--red); color: #fff; border-color: var(--red-dark); }
+      .hidden { display: none !important; }
+    </style>
+    <style>
+      /* ============================================================
+         BOMB BUSTERS theme — dark playmat, hazard stripes, real tiles
+         (visual override only; layout & behavior unchanged)
+         ============================================================ */
+      :root {
+        --bg: #060b16;
+        --panel: #101b2e;
+        --panel-2: #1a2942;
+        --ink: #eef4fc;
+        --muted: #9db1cc;
+        --line: #31445f;
+        --blue: #3f9fd8;
+        --blue-dark: #1d6ea8;
+        --blue-soft: #16324e;
+        --yellow: #ffc81f;
+        --yellow-ink: #191200;
+        --red: #e8402f;
+        --red-dark: #9c1f12;
+        --green: #2fbf97;
+        --green-soft: #0f2f28;
+        --danger-bg: #3d130e;
+        --shadow: 0 4px 16px rgba(0, 0, 0, .5);
+        --radius: 12px;
+        --hazard: repeating-linear-gradient(45deg, #ffc81f 0 14px, #101010 14px 28px);
+        --head-font: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+        --led-font: "Share Tech Mono", ui-monospace, Menlo, monospace;
+      }
+      body {
+        background:
+          radial-gradient(1100px 520px at 50% -8%, rgba(38, 74, 120, .55) 0%, rgba(38, 74, 120, 0) 62%),
+          repeating-linear-gradient(0deg, rgba(130, 175, 225, .05) 0 1px, transparent 1px 46px),
+          repeating-linear-gradient(90deg, rgba(130, 175, 225, .05) 0 1px, transparent 1px 46px),
+          linear-gradient(180deg, #0a1526 0%, #060b16 55%, #04070f 100%);
+        background-attachment: fixed;
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
+      }
+      h1, h2, h3, .turn-line, .mission-card .m-name, .player-head .p-name, details.rules summary {
+        font-family: var(--head-font);
+      }
+      h1 {
+        font-size: 1.65rem; font-weight: 800; letter-spacing: .03em; color: #fff;
+        text-shadow: 2px 2px 0 #000, 0 0 22px rgba(63, 159, 216, .35);
+        margin: 6px 0 4px;
+      }
+      h2 { font-weight: 800; letter-spacing: .02em; }
+      .lead { color: var(--muted); }
+      .panel {
+        background: linear-gradient(180deg, #132139 0%, #0d1728 100%);
+        border: 1px solid var(--line);
+        border-top: 3px solid #22385c;
+        box-shadow: var(--shadow), inset 0 1px 0 rgba(160, 200, 240, .07);
+      }
+      .wire-strip {
+        height: 12px; border-radius: 3px; margin: 12px 0 4px;
+        background: var(--hazard);
+        border: 1px solid #000;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .55);
+      }
+      /* ---- inputs ---- */
+      input[type="text"], select {
+        background: #081222; border: 1.5px solid var(--line); color: var(--ink);
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55);
+      }
+      input[type="text"]:focus, select:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+      input.code-input {
+        font-family: var(--led-font); font-size: 1.7rem; font-weight: 400; letter-spacing: .35em;
+        background: #0d0503; border: 2px solid #3a3f47; border-radius: 8px;
+        color: #ff4a33; text-shadow: 0 0 6px rgba(255, 62, 32, .9), 0 0 18px rgba(255, 62, 32, .45);
+        box-shadow: inset 0 0 18px rgba(0, 0, 0, .9), inset 0 0 4px rgba(255, 62, 32, .25);
+      }
+      input.code-input::placeholder { color: #6e2a20; text-shadow: none; }
+      /* ---- chunky 3D buttons ---- */
+      button.btn {
+        background: linear-gradient(180deg, #2b3c58, #1a2942);
+        border: 1.5px solid #0a101d; color: var(--ink);
+        box-shadow: 0 4px 0 #05090f, 0 6px 12px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(190, 220, 250, .18);
+      }
+      button.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #05090f, 0 3px 6px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(190, 220, 250, .18); }
+      button.btn.primary {
+        background: linear-gradient(180deg, #ff6a3d, #e8402f 55%, #c22a18);
+        border-color: #5f0f06; color: #fff; text-shadow: 0 1px 2px rgba(90, 10, 0, .6);
+        box-shadow: 0 4px 0 #5f0f06, 0 6px 14px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 200, 170, .55);
+      }
+      button.btn.primary:active { box-shadow: 0 1px 0 #5f0f06, 0 3px 6px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 200, 170, .55); }
+      button.btn.yellow {
+        background: linear-gradient(180deg, #ffd94d, #ffc81f 55%, #e0a800);
+        border-color: #6b4e00; color: var(--yellow-ink);
+        box-shadow: 0 4px 0 #6b4e00, 0 6px 12px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 220, .6);
+      }
+      button.btn.yellow:active { box-shadow: 0 1px 0 #6b4e00, 0 3px 6px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 220, .6); }
+      button.btn.danger {
+        background: linear-gradient(180deg, #f0563f, #d92c1a 55%, #a81c0d);
+        border-color: #4d0a03; color: #fff; text-shadow: 0 1px 2px rgba(80, 8, 0, .6);
+        box-shadow: 0 4px 0 #4d0a03, 0 6px 14px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 190, 170, .5);
+      }
+      button.btn.danger:active { box-shadow: 0 1px 0 #4d0a03, 0 3px 6px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 190, 170, .5); }
+      button.btn.ghost { background: rgba(20, 34, 56, .55); box-shadow: 0 3px 0 #05090f; }
+      button.btn.big {
+        font-family: var(--head-font); font-size: 1.2rem; letter-spacing: .04em; padding: 16px;
+        border-radius: 12px;
+      }
+      .seg button {
+        background: linear-gradient(180deg, #22334f, #16233a);
+        border: 1.5px solid #0a101d; color: var(--ink);
+        box-shadow: 0 3px 0 #05090f, inset 0 1px 0 rgba(190, 220, 250, .14);
+        font-family: var(--head-font);
+      }
+      .seg button:active { transform: translateY(2px); box-shadow: 0 1px 0 #05090f; }
+      .seg button[aria-pressed="true"] {
+        background: linear-gradient(180deg, #57b6ec, #2b83c4 55%, #1d6ea8);
+        border-color: #0b2f4a; color: #fff;
+        box-shadow: 0 3px 0 #0b2f4a, 0 0 14px rgba(63, 159, 216, .45), inset 0 1px 0 rgba(220, 245, 255, .5);
+      }
+      .seg button.captain-on {
+        background: linear-gradient(180deg, #ffd94d, #ffc81f 55%, #e0a800);
+        border-color: #6b4e00; color: var(--yellow-ink);
+        box-shadow: 0 3px 0 #6b4e00, 0 0 14px rgba(255, 200, 31, .4), inset 0 1px 0 rgba(255, 255, 220, .6);
+      }
+      .stepper button {
+        background: linear-gradient(180deg, #2b3c58, #1a2942);
+        border: 1.5px solid #0a101d; color: #fff;
+        box-shadow: 0 3px 0 #05090f, inset 0 1px 0 rgba(190, 220, 250, .18);
+      }
+      .stepper button:active { transform: translateY(2px); box-shadow: 0 1px 0 #05090f; }
+      .stepper .val { font-family: var(--led-font); color: #ffb03a; text-shadow: 0 0 8px rgba(255, 150, 40, .5); }
+      .mini-btn {
+        background: linear-gradient(180deg, #2b3c58, #1a2942);
+        border: 1.5px solid #0a101d; color: var(--ink);
+        box-shadow: 0 3px 0 #05090f;
+      }
+      .mini-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #05090f; }
+      /* ---- mission cards ---- */
+      .mission-card {
+        background: linear-gradient(180deg, #182941, #101c30);
+        border: 1.5px solid var(--line); color: var(--ink);
+        box-shadow: 0 3px 0 #05090f, inset 0 1px 0 rgba(160, 200, 240, .08);
+      }
+      .mission-card:active { transform: translateY(2px); box-shadow: 0 1px 0 #05090f; }
+      .mission-card[aria-pressed="true"] {
+        border-color: var(--blue); background: linear-gradient(180deg, #1d3857, #16324e);
+        box-shadow: inset 0 0 0 1px var(--blue), 0 0 16px rgba(63, 159, 216, .35);
+      }
+      .mission-card .m-desc { color: var(--muted); }
+      /* ---- status bar ---- */
+      .statusbar {
+        position: sticky; top: 0; z-index: 30;
+        background: linear-gradient(180deg, #16263f, #0c1626);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .statusbar::before {
+        content: ""; display: block; height: 9px; margin: -12px -14px 10px;
+        background: var(--hazard); border-bottom: 1px solid #000;
+      }
+      .status-code {
+        font-family: var(--led-font); letter-spacing: .22em; font-weight: 400;
+        background: #0d0503; border: 1.5px solid #3a3f47; border-radius: 6px; padding: 1px 10px;
+        color: #ff4a33; text-shadow: 0 0 6px rgba(255, 62, 32, .9);
+        box-shadow: inset 0 0 10px rgba(0, 0, 0, .85);
+      }
+      .turn-line { font-weight: 800; font-size: 1.12rem; }
+      .badge { background: var(--yellow); color: var(--yellow-ink); border: 1px solid #6b4e00; box-shadow: 0 2px 0 #6b4e00; }
+      .badge.blue { background: var(--blue); color: #fff; border-color: #0b2f4a; box-shadow: 0 2px 0 #0b2f4a; }
+      .badge.gray { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); box-shadow: none; }
+      .badge.green { background: var(--green); color: #fff; border-color: #0b3d2f; box-shadow: 0 2px 0 #0b3d2f; }
+      /* ---- detonator gauge: yellow -> orange -> red, skull at the end ---- */
+      .detonator strong { font-family: var(--head-font); }
+      .gauge { display: inline-flex; align-items: center; gap: 3px; }
+      .g-seg {
+        width: 24px; height: 17px; border-radius: 3px; transform: skewX(-14deg);
+        background: #1b2942; border: 1px solid #05090f;
+        box-shadow: inset 0 1px 0 rgba(160, 200, 240, .12);
+      }
+      .g-seg.on {
+        background: hsl(calc(52 - var(--gf) * 52) 100% 52%);
+        box-shadow: 0 0 9px hsla(calc(52 - var(--gf) * 52), 100%, 52%, .6), inset 0 1px 0 rgba(255, 255, 255, .45);
+      }
+      .g-skull { font-size: 1.3rem; line-height: 1; margin-left: 5px; color: #7e93b5; }
+      .g-skull.boom { color: #ff4438; text-shadow: 0 0 12px rgba(255, 60, 40, .9); }
+      @media (max-width: 480px) { .g-seg { width: 19px; height: 15px; } }
+      /* ---- chips ---- */
+      .chip { background: var(--panel-2); border-color: var(--line); color: var(--ink); }
+      .chip.red { background: linear-gradient(180deg, #f0563f, #c22a18); border-color: #4d0a03; color: #fff; }
+      .chip.yellow { background: linear-gradient(180deg, #ffd94d, #e0a800); border-color: #6b4e00; color: var(--yellow-ink); }
+      .chip.red.cand { color: #ff8a7a; }
+      .chip.yellow.cand { color: var(--yellow); }
+      /* ============================================================
+         CODE TILES — faithful to the physical game:
+         tall black tile, white bold number top & upside-down bottom,
+         wavy light-blue wire / yellow switch / red button in the middle
+         ============================================================ */
+      .tiles { gap: 8px; flex-wrap: nowrap; }
+      .tile,
+      .tile.blue, .tile.yellow, .tile.red, .tile.back, .tile.back.known {
+        flex: 1 1 0; min-width: 0; max-width: 76px;
+        width: 58px; min-height: 108px; padding: 7px 3px 8px;
+        flex-direction: column; align-items: center; justify-content: flex-start; gap: 0;
+        background: linear-gradient(180deg, #333a45 0%, #171b21 22%, #0b0d11 60%, #05070a 100%);
+        border: 1.5px solid #000; border-radius: 9px; color: #fff;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .65), 0 4px 9px rgba(0, 0, 0, .55);
+        font-family: var(--head-font);
+      }
+      .tile:active { transform: translateY(2px); }
+      .tile .t-pos { top: 3px; left: 5px; font-size: .58rem; color: rgba(255, 255, 255, .5); font-family: var(--led-font); opacity: 1; }
+      .tile .t-num {
+        font-weight: 800; font-size: 1.32rem; line-height: 1.05; color: #fff;
+        text-shadow: 0 2px 3px rgba(0, 0, 0, .8); letter-spacing: .01em;
+      }
+      .tile .t-num.sm { font-size: .98rem; }
+      .tile .t-num.u { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+      .tile .t-top { margin-top: 2px; }
+      .tile .t-bot { transform: rotate(180deg); margin-bottom: 1px; }
+      .tile .t-mid { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 0; }
+      .tile .t-wire { width: 21px; height: 52px; display: block; filter: drop-shadow(0 0 3px rgba(95, 188, 211, .45)); }
+      .tile .t-mid.full .t-wire { height: 82px; width: 23px; }
+      .tile .t-switch {
+        width: 27px; height: 27px; border-radius: 5px; display: block;
+        background: linear-gradient(180deg, #ffe873, #ffc81f 55%, #dd9f00);
+        border: 2px solid #6e5200;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 235, .75), inset 0 -3px 0 rgba(120, 82, 0, .45), 0 2px 5px rgba(0, 0, 0, .6);
+      }
+      .tile .t-button {
+        width: 29px; height: 29px; border-radius: 50%; display: block;
+        background: radial-gradient(circle at 35% 30%, #ff9a86 0%, #f03a24 38%, #c21608 68%, #7e0c03 100%);
+        border: 2px solid #4d0801;
+        box-shadow: inset 0 -3px 5px rgba(60, 4, 0, .55), inset 0 2px 3px rgba(255, 200, 180, .5), 0 2px 5px rgba(0, 0, 0, .6);
+      }
+      .tile.is-cut { opacity: .42; filter: grayscale(.55) brightness(.75); }
+      .tile.is-cut::after { content: "✂"; color: #fff; text-shadow: 0 1px 3px #000; }
+      .tile.is-safe { outline: 3px solid var(--green); outline-offset: -1px; box-shadow: 0 0 14px rgba(47, 191, 151, .5); }
+      .tile .info-flag { background: var(--green); border: 1px solid #0b3d2f; box-shadow: 0 2px 0 #0b3d2f; }
+      .tile .not-flag { background: #0d1728; border-color: var(--red); color: #ff8a7a; }
+      .hand-hidden .tile .t-num, .hand-hidden .tile .t-mid { visibility: hidden; }
+      .stand-label { color: var(--muted); font-family: var(--head-font); font-weight: 700; }
+      /* ---- progress track: mini black tiles ---- */
+      .track-cell {
+        background: linear-gradient(180deg, #262c36 0%, #12161d 55%, #07090d 100%);
+        border: 1.5px solid #000; border-radius: 9px; color: #fff;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 3px 7px rgba(0, 0, 0, .5);
+      }
+      .track-cell .v { font-family: var(--head-font); font-weight: 800; font-size: 1.3rem; color: #fff; text-shadow: 0 2px 3px rgba(0, 0, 0, .8); }
+      .track-cell .dots { color: #5fbcd3; }
+      .track-cell.done {
+        background: linear-gradient(180deg, #14503e, #0c3527);
+        border-color: #06231a;
+        box-shadow: 0 0 12px rgba(47, 191, 151, .4), inset 0 1px 0 rgba(180, 255, 225, .25);
+      }
+      .track-cell.done .dots { color: #7ce8c3; }
+      /* ---- equipment cards: orange, like the physical cards ---- */
+      .equip-card {
+        background: linear-gradient(180deg, #ffa63d 0%, #f68b1f 55%, #e56f00 100%);
+        border: 2px solid #7a3c00; border-radius: 12px; color: #331b00;
+        box-shadow: 0 4px 0 #7a3c00, 0 7px 14px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 240, 210, .6);
+      }
+      .equip-card .hint { color: #6e3c00; }
+      .equip-card.unlocked { border-color: #0b3d2f; box-shadow: 0 4px 0 #0b3d2f, 0 0 16px rgba(47, 191, 151, .45), inset 0 1px 0 rgba(255, 240, 210, .6); }
+      .equip-card .e-val {
+        background: #14161a; color: #ffb03a; border: 2px solid #000;
+        font-family: var(--head-font); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+      }
+      .equip-card .btn { margin-left: auto; }
+      /* ---- banners ---- */
+      .banner.win { background: linear-gradient(180deg, #124534, #0c2f24); border: 2px solid var(--green); color: #d9fff1; box-shadow: 0 0 18px rgba(47, 191, 151, .3); font-family: var(--head-font); }
+      .banner.boom {
+        background: linear-gradient(180deg, #571a10, #380f08); border: 2px solid var(--red); color: #ffe3dc;
+        box-shadow: 0 0 20px rgba(232, 64, 47, .4); font-family: var(--head-font);
+      }
+      .banner.note { background: var(--blue-soft); border: 1.5px solid var(--blue); color: var(--ink); }
+      /* ---- modal sheet ---- */
+      .sheet {
+        background: linear-gradient(180deg, #16263f, #0c1626); color: var(--ink);
+        border-top: 10px solid transparent;
+        border-image: var(--hazard) 10;
+      }
+      .sheet .btn.active { background: linear-gradient(180deg, #35cf9f, #1d9c74); border-color: #0b3d2f; color: #fff; box-shadow: 0 3px 0 #0b3d2f; }
+      .num-pad button {
+        background: linear-gradient(180deg, #22334f, #16233a); border: 1.5px solid #0a101d; color: var(--ink);
+        box-shadow: 0 3px 0 #05090f; font-family: var(--head-font);
+      }
+      .num-pad button:active { transform: translateY(2px); box-shadow: 0 1px 0 #05090f; }
+      .num-pad button[aria-pressed="true"] { background: linear-gradient(180deg, #57b6ec, #1d6ea8); border-color: #0b2f4a; color: #fff; }
+      .num-pad button.yel[aria-pressed="true"] { background: linear-gradient(180deg, #ffd94d, #e0a800); color: var(--yellow-ink); border-color: #6b4e00; }
+      .num-pad button.red[aria-pressed="true"] { background: linear-gradient(180deg, #f0563f, #a81c0d); color: #fff; border-color: #4d0a03; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- ================= SETUP ================= -->
+      <section id="setupView">
+        <h1>ボムバスターズ進行サポート</h1>
+        <p class="lead">参加者全員がこのページを開き、<strong>同じゲームコード・同じ設定</strong>を入力して自分のプレイヤー番号を選ぶと、全員の端末で同じ配布が再現され、切断・公開・ミス・手番などの公開状態がリアルタイムで同期されます。見えるのは自分のタイルだけ。他人のタイルは裏向きです（公開されたものは全員に見えます）。</p>
+        <div class="wire-strip" aria-hidden="true"></div>
+
+        <div class="panel">
+          <label class="field" for="codeInput">ゲームコード（全員で同じものを入力）</label>
+          <div class="row">
+            <input type="text" id="codeInput" class="code-input" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例: BOMB" />
+            <button type="button" class="btn" id="randomCodeBtn" style="flex:0 0 auto;">ランダム生成</button>
+          </div>
+          <p class="hint">コードが1文字でも違うと別の配布になります。通話で読み合わせてから開始してください。</p>
+
+          <label class="field">プレイヤー人数</label>
+          <div class="seg" id="playerCountSeg" role="group" aria-label="プレイヤー人数"></div>
+          <p class="hint" id="standHint"></p>
+
+          <label class="field">隊長の決め方</label>
+          <div class="seg" id="captainModeSeg" role="group" aria-label="隊長の決め方"></div>
+
+          <label class="field">隊長（キャプテン）</label>
+          <div class="seg" id="captainSeg" role="group" aria-label="隊長"></div>
+          <p class="hint" id="captainRandomInfo"></p>
+          <p class="hint">隊長から時計回りが手番順です。3人プレイでは隊長だけスタンド2台持ちになります。</p>
+
+          <label class="field">プレイヤー名（任意・自分の端末だけの表示）</label>
+          <div class="names-grid" id="namesGrid"></div>
+
+          <label class="field">ミッション</label>
+          <div class="mission-grid" id="missionGrid"></div>
+
+          <div id="customPanel" class="hidden">
+            <h3>カスタム設定</h3>
+            <label class="field">青コードの範囲</label>
+            <div class="seg" id="customBlueSeg" role="group" aria-label="青コードの範囲"></div>
+            <div class="row" style="margin-top:12px;">
+              <div>
+                <label class="field" for="customRedDraw">赤：引く本数</label>
+                <div class="stepper"><button type="button" data-step="customRedDraw,-1" aria-label="赤を引く本数を減らす">−</button><span class="val" id="customRedDrawVal">1</span><button type="button" data-step="customRedDraw,1" aria-label="赤を引く本数を増やす">＋</button></div>
+              </div>
+              <div>
+                <label class="field" for="customRedUse">赤：投入する本数</label>
+                <div class="stepper"><button type="button" data-step="customRedUse,-1" aria-label="赤の投入本数を減らす">−</button><span class="val" id="customRedUseVal">1</span><button type="button" data-step="customRedUse,1" aria-label="赤の投入本数を増やす">＋</button></div>
+              </div>
+            </div>
+            <div class="row" style="margin-top:12px;">
+              <div>
+                <label class="field" for="customYellowDraw">黄：引く本数</label>
+                <div class="stepper"><button type="button" data-step="customYellowDraw,-1" aria-label="黄を引く本数を減らす">−</button><span class="val" id="customYellowDrawVal">2</span><button type="button" data-step="customYellowDraw,1" aria-label="黄を引く本数を増やす">＋</button></div>
+              </div>
+              <div>
+                <label class="field" for="customYellowUse">黄：投入する本数</label>
+                <div class="stepper"><button type="button" data-step="customYellowUse,-1" aria-label="黄の投入本数を減らす">−</button><span class="val" id="customYellowUseVal">2</span><button type="button" data-step="customYellowUse,1" aria-label="黄の投入本数を増やす">＋</button></div>
+              </div>
+            </div>
+            <p class="hint">「引く本数 ＞ 投入本数」にすると、引いた値は候補（？）として公開され、どれが入っているかは分かりません。装備カードはカスタムでも使用します。</p>
+          </div>
+
+          <label class="field">ミス上限（起爆ダイヤルの最後のスペース）</label>
+          <div class="stepper">
+            <button type="button" data-step="missMax,-1" aria-label="ミス上限を減らす">−</button>
+            <span class="val" id="missMaxVal">5</span>
+            <button type="button" data-step="missMax,1" aria-label="ミス上限を増やす">＋</button>
+            <span class="hint" style="margin:0;">回ミスしたら爆発。デフォルトはプレイヤー数＋1（人数を選ぶと自動で連動）。実物ボードの開始位置に合わせて手動変更もでき、全員で同じ値に。</span>
+          </div>
+
+          <label class="field">わたしは</label>
+          <div class="seg" id="meSeg" role="group" aria-label="自分のプレイヤー番号"></div>
+          <p class="hint">自分に配られたタイルだけが数字で見えます。他の人の番号を選ぶと、その人の手札が見えてしまうので必ず自分の番号を。</p>
+
+          <button type="button" class="btn primary big" id="startBtn">この設定で配布して開始</button>
+        </div>
+
+        <div class="panel">
+          <details class="rules">
+            <summary>遊び方・ルール要約（公式ルール）</summary>
+            <ul>
+              <li><strong>目的：</strong>全員のスタンドのコードをすべて切断すればミッション成功。赤コードを誤って指定するか、起爆ダイヤルが最後のスペース（ドクロ）に達すると爆発して失敗。ミスは人数＋1回まで（ボードの開始位置基準）。</li>
+              <li><strong>タイル：</strong>青は1〜12が各4本。黄（1.1〜11.1）と赤（1.5〜11.5）の小数値は並び替え専用で、ゲーム中は黄は「黄」、赤は「赤」という値として扱います。</li>
+              <li><strong>情報トークン：</strong>配布後、隊長から順に全員が自分の青コード1本を指して、その値を全員に公開します（この時点では黄は選べません）。</li>
+              <li><strong>デュオカット：</strong>手番に仲間のタイル1本を指して値を宣言（自分が持っている値だけ宣言可。黄は「黄」とだけ宣言し、自分も黄を持っている時だけ可）。当たれば両方のタイルを切断。外れたら起爆ダイヤル+1し、そのタイルの本当の値を公開。赤だったら即爆発。</li>
+              <li><strong>ソロカット：</strong>ある値の青4本全部を自分が持っている、または2本が切断済みで残り2本を自分が持っている場合、その値のタイルをまとめて切断できます。</li>
+              <li><strong>赤の安全化（M3以降）：</strong>自分の残りタイルが全部赤だけになったら、すべて公開して安全化できます。</li>
+              <li><strong>手番：</strong>成功・失敗に関わらず次の人へ。手札が空の人はスキップ。</li>
+              <li><strong>装備（M3以降）：</strong>装備カードの値のコードが2本切れると使用可能に（ミッション中1回だけ）。ダブル探知機は全員が1回ずつ、デュオカットで同じスタンドの2本を同時に指せます（黄は対象外）。スタビライザーを使うとダイヤルが進まず爆発もしません（宣言前に使用）。</li>
+              <li><strong>会話の制限：</strong>自分の手札の値や、自分の推理・結論を口に出すのは禁止です。話せるのは特殊ルールや装備の使い方などの相談だけ。</li>
+              <li><strong>失敗したら：</strong>隊長を次の人に移して、同じミッションを最初からやり直します。</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================= PLAY ================= -->
+      <section id="playView" class="hidden">
+        <div class="statusbar">
+          <div class="status-top">
+            <span>コード <span class="status-code" id="stCode"></span></span>
+            <span id="stMission" class="badge gray"></span>
+            <span id="stTotal"></span>
+          </div>
+          <div id="syncStatus" style="font-size:.78rem; font-weight:700; color:var(--muted); margin-top:4px;">同期：未接続</div>
+          <div id="syncWarn"></div>
+          <div class="turn-line" id="stTurn"></div>
+          <div id="stCaptain" style="font-weight:700; margin-top:2px;"></div>
+          <div class="detonator">
+            <strong>起爆ダイヤル</strong>
+            <span class="pips" id="stPips"></span>
+            <span id="stMissText"></span>
+            <button type="button" class="mini-btn" id="missMinus" aria-label="ミスを減らす">−</button>
+            <button type="button" class="mini-btn" id="missPlus" aria-label="ミスを増やす（ダイヤルを進める）">＋ミス</button>
+            <button type="button" class="btn" id="nextTurnBtn" style="margin-left:auto;">手番を次へ →</button>
+          </div>
+          <div id="stColors"></div>
+        </div>
+
+        <div id="outcomeArea"></div>
+        <div id="soloHintArea"></div>
+
+        <div class="panel" id="myHandPanel">
+          <h2>自分の手札 <span class="badge blue" id="myBadge"></span>
+            <button type="button" class="btn ghost" id="hideHandBtn" style="margin-left:auto; padding:6px 12px;">手札を隠す</button>
+          </h2>
+          <p class="hint" style="margin-top:0;">タイルをタップすると「情報公開」「切断済み」「赤の安全化」を切り替えられます。左上の数字はスタンド内の位置（左から何番目か）です。</p>
+          <div id="myStands"></div>
+        </div>
+
+        <div class="panel">
+          <h2>他のプレイヤー</h2>
+          <p class="hint" style="margin-top:0;">他のプレイヤーが切断・公開したタイルは、同期で自動的にこの画面にも反映されます。位置番号は相手のスタンドの左からの順番です。</p>
+          <div id="otherPlayers"></div>
+        </div>
+
+        <div class="panel">
+          <h2>切断の進捗（値ごと）</h2>
+          <div class="track-grid" id="trackGrid"></div>
+          <div class="chips" id="trackExtra" style="margin-top:10px;"></div>
+          <p class="hint">全員の切断済みタイル（同期された公開状態）から自動で数えています。ある値の青4本がそろうと確定（緑）になります。</p>
+        </div>
+
+        <div class="panel" id="equipPanel">
+          <h2>装備カード</h2>
+          <div id="equipList"></div>
+          <h3>ダブル探知機（全員1回ずつ）</h3>
+          <div id="detectorList"></div>
+          <p class="hint">装備は、その値のコードが2本切れると使用可能（✓）になります。使用はミッション中1回だけ。効果の相談は通話で。スタビライザーを使うと起爆ダイヤルが進まず、爆発もしません（宣言の前に使うこと）。</p>
+        </div>
+
+        <div class="panel">
+          <h2>ミッションの終わり方</h2>
+          <div class="row">
+            <button type="button" class="btn primary" id="winBtn">全て切断できた（成功）</button>
+            <button type="button" class="btn danger" id="boomBtn">爆発した（失敗）</button>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button type="button" class="btn" id="retryBtn">新しいコードで再挑戦（隊長を次へ）</button>
+            <button type="button" class="btn ghost" id="backBtn">設定に戻る</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <details class="rules">
+            <summary>ルール要約</summary>
+            <ul>
+              <li><strong>デュオカット：</strong>自分が持っている値だけ宣言可。当たり→両方切断／外れ（青・黄）→ダイヤル+1＋本当の値を公開／外れ（赤）→即爆発。黄は「黄」とだけ宣言。</li>
+              <li><strong>ソロカット：</strong>青4本全部を所持、または2本切断済み＋残り2本を所持のとき、まとめて切断。</li>
+              <li><strong>赤の安全化：</strong>残りが全部赤だけになったら公開して安全化（M3以降）。</li>
+              <li><strong>会話制限：</strong>自分の手札の値や推理を口に出すのは禁止。</li>
+              <li><strong>勝敗：</strong>全員のスタンドが空→成功。赤を誤指定／ダイヤルが最後に到達→失敗。ミスは人数＋1回まで（ボードの開始位置基準）。失敗時は隊長を次へ移して最初から。</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= SHEET ================= -->
+    <div class="sheet-backdrop" id="sheetBackdrop">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <h3 id="sheetTitle"></h3>
+        <div id="sheetBody"></div>
+        <button type="button" class="btn" id="sheetClose" style="margin-top:12px;">閉じる</button>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <script>
+    "use strict";
+    /* ---------- seeded RNG ---------- */
+    function hashSeed(str) {
+      var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (var i = 0; i < str.length; i++) {
+        var ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (h2 >>> 0) * 4294967296 + (h1 >>> 0);
+    }
+    function mulberry32(a) {
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function makeRng(seedStr) {
+      var h = hashSeed(seedStr);
+      var rng = mulberry32(Math.floor(h % 4294967296));
+      var rng2 = mulberry32(Math.floor(h / 4294967296) + 97);
+      return function () { return (rng() + rng2()) / 2; };
+    }
+    function shuffled(arr, rng) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(rng() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+    function fmtSort(v) { return (Math.round(v * 10) / 10).toString(); }
+
+    /* ---------- missions ---------- */
+    // red/yellow spec: {draw, use, pool:[values]}
+    function poolRed(maxInt) { var p = []; for (var i = 1; i <= maxInt; i++) p.push(i + 0.5); return p; }
+    function poolYellow(maxInt) { var p = []; for (var i = 1; i <= maxInt; i++) p.push(i + 0.1); return p; }
+    var MISSIONS = [
+      { id: "M1", name: "M1 訓練1日目", equip: false,
+        cfg: function () { return { blueMax: 6, red: null, yellow: null, note: "" }; },
+        desc: "青1〜6のみ24本。赤・黄なし、装備なし。" },
+      { id: "M2", name: "M2 訓練2日目", equip: false,
+        cfg: function () { return { blueMax: 8, red: null, yellow: { draw: 2, use: 2, pool: poolYellow(7) }, note: "" }; },
+        desc: "青1〜8の32本＋黄2本（1.1〜7.1から抽選）。" },
+      { id: "M3", name: "M3 訓練3日目", equip: true,
+        cfg: function () { return { blueMax: 10, red: { draw: 1, use: 1, pool: poolRed(9) }, yellow: null, note: "" }; },
+        desc: "青1〜10の40本＋赤1本（1.5〜9.5から抽選）。装備解禁。" },
+      { id: "M4", name: "M4", equip: true,
+        cfg: function (n) { return { blueMax: 12, red: { draw: 1, use: 1, pool: poolRed(11) }, yellow: { draw: n === 2 ? 4 : 2, use: n === 2 ? 4 : 2, pool: poolYellow(11) }, note: n === 2 ? "2人時：黄4本" : "" }; },
+        desc: "青48本＋赤1＋黄2（2人時は黄4）。" },
+      { id: "M5", name: "M5", equip: true,
+        cfg: function (n) { return { blueMax: 12, red: { draw: n === 2 ? 2 : 1, use: n === 2 ? 2 : 1, pool: poolRed(11) }, yellow: { draw: 3, use: 2, pool: poolYellow(11) }, note: n === 2 ? "2人時：赤2本" : "" }; },
+        desc: "青48本＋赤1＋黄「3本中2本」（2人時は赤2）。" },
+      { id: "M6", name: "M6", equip: true,
+        cfg: function (n) { return { blueMax: 12, red: { draw: n === 2 ? 2 : 1, use: n === 2 ? 2 : 1, pool: poolRed(11) }, yellow: { draw: 4, use: 4, pool: poolYellow(11) }, note: "黄は必ず切らなければならない" + (n === 2 ? "／2人時：赤2本" : "") }; },
+        desc: "青48本＋赤1＋黄4（黄は必ず切る）。2人時は赤2。" },
+      { id: "M7", name: "M7", equip: true,
+        cfg: function (n) { return { blueMax: 12, red: { draw: n === 2 ? 3 : 2, use: 1, pool: poolRed(11) }, yellow: null, note: n === 2 ? "2人時：赤「3本中1本」" : "" }; },
+        desc: "青48本＋赤「2本中1本」（2人時は「3本中1本」）。" },
+      { id: "M8", name: "M8 最終試験", equip: true,
+        cfg: function (n) { return { blueMax: 12, red: { draw: n === 2 ? 3 : 2, use: 1, pool: poolRed(11) }, yellow: n === 2 ? { draw: 4, use: 4, pool: poolYellow(11) } : { draw: 3, use: 2, pool: poolYellow(11) }, note: n === 2 ? "2人時：赤「3本中1本」＋黄4本" : "" }; },
+        desc: "青48本＋赤「2本中1本」＋黄「3本中2本」（2人時は別構成）。" },
+      { id: "CUSTOM", name: "カスタム", equip: true, cfg: null, desc: "青の範囲・赤・黄の本数を手動で指定。" }
+    ];
+    function missionById(id) { for (var i = 0; i < MISSIONS.length; i++) if (MISSIONS[i].id === id) return MISSIONS[i]; return MISSIONS[0]; }
+
+    /* ---------- setup state ---------- */
+    var setup = {
+      code: "", players: 4, captain: 0, captainMode: "manual", me: 0, mission: "M1", missMax: 5,
+      names: ["", "", "", "", ""],
+      custom: { blueMax: 12, redDraw: 1, redUse: 1, yellowDraw: 2, yellowUse: 2 }
+    };
+    var $ = function (id) { return document.getElementById(id); };
+
+    // Deterministic random captain: derived only from the game code + player
+    // count, so every terminal with the same code & settings picks the same captain.
+    function randomCaptain(code, players) {
+      var rng = makeRng("BB1-CAPTAIN|" + (code || "").trim().toUpperCase() + "|" + players);
+      return Math.floor(rng() * players);
+    }
+    function playerLabel(i) {
+      var n = setup.names[i] && setup.names[i].trim();
+      return n ? n : "プレイヤー" + (i + 1);
+    }
+    function standsPerPlayer(players, captain) {
+      var arr = [];
+      for (var i = 0; i < players; i++) arr.push(1);
+      if (players === 2) { arr = [2, 2]; }
+      else if (players === 3) { arr[captain] = 2; }
+      return arr;
+    }
+
+    function renderSetup() {
+      // player count seg
+      var seg = $("playerCountSeg"); seg.innerHTML = "";
+      [2, 3, 4, 5].forEach(function (n) {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = n + "人";
+        b.setAttribute("aria-pressed", setup.players === n ? "true" : "false");
+        b.addEventListener("click", function () {
+          setup.players = n;
+          setup.missMax = n + 1;
+          if (setup.captain >= n) setup.captain = 0;
+          if (setup.me >= n) setup.me = 0;
+          renderSetup();
+        });
+        seg.appendChild(b);
+      });
+      // In random mode the captain is derived deterministically from the
+      // current game code + player count, so keep setup.captain in sync.
+      if (setup.captainMode === "random") {
+        setup.captain = randomCaptain($("codeInput").value, setup.players);
+      }
+      var sp = standsPerPlayer(setup.players, setup.captain);
+      var totalStands = sp.reduce(function (a, b) { return a + b; }, 0);
+      $("standHint").textContent = "スタンド配分：" + sp.map(function (s, i) { return "P" + (i + 1) + "＝" + s + "台"; }).join("・") + "（合計" + totalStands + "台に均等配布）";
+      // captain mode seg (manual / random)
+      var cms = $("captainModeSeg"); cms.innerHTML = "";
+      [["manual", "手動で選ぶ"], ["random", "ランダム"]].forEach(function (opt) {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = opt[1];
+        b.setAttribute("aria-pressed", setup.captainMode === opt[0] ? "true" : "false");
+        b.addEventListener("click", function () { setup.captainMode = opt[0]; renderSetup(); });
+        cms.appendChild(b);
+      });
+      $("captainRandomInfo").textContent = setup.captainMode === "random"
+        ? "ランダム：ゲームコードと人数から決まるので、同じコード・同じ人数なら全員の端末で同じ人が隊長になります。このコードでは隊長は P" + (setup.captain + 1) + "（" + playerLabel(setup.captain) + "）です。"
+        : "";
+      // captain seg
+      var cs = $("captainSeg"); cs.innerHTML = "";
+      var ms = $("meSeg"); ms.innerHTML = "";
+      for (var i = 0; i < setup.players; i++) {
+        (function (idx) {
+          var b = document.createElement("button");
+          b.type = "button"; b.textContent = "P" + (idx + 1);
+          b.className = setup.captain === idx ? "captain-on" : "";
+          b.setAttribute("aria-pressed", setup.captain === idx ? "true" : "false");
+          if (setup.captainMode === "random") { b.disabled = true; b.style.opacity = ".55"; b.style.cursor = "default"; }
+          b.addEventListener("click", function () { setup.captain = idx; renderSetup(); });
+          cs.appendChild(b);
+          var m = document.createElement("button");
+          m.type = "button"; m.textContent = "P" + (idx + 1);
+          m.setAttribute("aria-pressed", setup.me === idx ? "true" : "false");
+          m.addEventListener("click", function () { setup.me = idx; renderSetup(); });
+          ms.appendChild(m);
+        })(i);
+      }
+      // names
+      var ng = $("namesGrid"); ng.innerHTML = "";
+      for (var j = 0; j < setup.players; j++) {
+        (function (idx) {
+          var inp = document.createElement("input");
+          inp.type = "text"; inp.placeholder = "P" + (idx + 1) + " の名前（空欄ならP" + (idx + 1) + "）";
+          inp.value = setup.names[idx] || ""; inp.maxLength = 12;
+          inp.addEventListener("input", function () { setup.names[idx] = inp.value; });
+          ng.appendChild(inp);
+        })(j);
+      }
+      // missions
+      var mg = $("missionGrid"); mg.innerHTML = "";
+      MISSIONS.forEach(function (m) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "mission-card";
+        b.setAttribute("aria-pressed", setup.mission === m.id ? "true" : "false");
+        var nm = document.createElement("div"); nm.className = "m-name"; nm.textContent = m.name;
+        var ds = document.createElement("div"); ds.className = "m-desc"; ds.textContent = m.desc;
+        b.appendChild(nm); b.appendChild(ds);
+        b.addEventListener("click", function () { setup.mission = m.id; renderSetup(); });
+        mg.appendChild(b);
+      });
+      $("customPanel").classList.toggle("hidden", setup.mission !== "CUSTOM");
+      // custom blue seg
+      var cb = $("customBlueSeg"); cb.innerHTML = "";
+      [6, 8, 10, 12].forEach(function (v) {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = "1〜" + v;
+        b.setAttribute("aria-pressed", setup.custom.blueMax === v ? "true" : "false");
+        b.addEventListener("click", function () { setup.custom.blueMax = v; renderSetup(); });
+        cb.appendChild(b);
+      });
+      $("customRedDrawVal").textContent = setup.custom.redDraw;
+      $("customRedUseVal").textContent = setup.custom.redUse;
+      $("customYellowDrawVal").textContent = setup.custom.yellowDraw;
+      $("customYellowUseVal").textContent = setup.custom.yellowUse;
+      $("missMaxVal").textContent = setup.missMax;
+    }
+
+    document.querySelectorAll("[data-step]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var parts = btn.getAttribute("data-step").split(",");
+        var key = parts[0], d = parseInt(parts[1], 10);
+        if (key === "missMax") {
+          setup.missMax = Math.min(10, Math.max(1, setup.missMax + d));
+        } else {
+          setup.custom[key] = Math.min(11, Math.max(0, setup.custom[key] + d));
+          if (setup.custom.redUse > setup.custom.redDraw) setup.custom.redUse = setup.custom.redDraw;
+          if (setup.custom.yellowUse > setup.custom.yellowDraw) setup.custom.yellowUse = setup.custom.yellowDraw;
+        }
+        renderSetup();
+      });
+    });
+    $("randomCodeBtn").addEventListener("click", function () {
+      var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
+      for (var i = 0; i < 4; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+      $("codeInput").value = s;
+      if (setup.captainMode === "random") renderSetup();
+    });
+    $("codeInput").addEventListener("input", function () {
+      if (setup.captainMode === "random") renderSetup();
+    });
+
+    /* ---------- game generation ---------- */
+    function effectiveConfig() {
+      var m = missionById(setup.mission);
+      if (m.id === "CUSTOM") {
+        return {
+          blueMax: setup.custom.blueMax,
+          red: setup.custom.redDraw > 0 ? { draw: setup.custom.redDraw, use: setup.custom.redUse, pool: poolRed(11) } : null,
+          yellow: setup.custom.yellowDraw > 0 ? { draw: setup.custom.yellowDraw, use: setup.custom.yellowUse, pool: poolYellow(11) } : null,
+          note: "", equip: true
+        };
+      }
+      var c = m.cfg(setup.players);
+      c.equip = m.equip;
+      return c;
+    }
+
+    function generateGame() {
+      var cfg = effectiveConfig();
+      var customKey = setup.mission === "CUSTOM" ? JSON.stringify(setup.custom) : "";
+      var seedStr = "BB1|" + setup.code + "|" + setup.mission + "|" + setup.players + "|" + setup.captain + "|" + customKey;
+      var rng = makeRng(seedStr);
+
+      function drawColor(spec) {
+        if (!spec) return { candidates: [], used: [], uncertain: false };
+        var drawn = shuffled(spec.pool, rng).slice(0, spec.draw);
+        var used = shuffled(drawn, rng).slice(0, spec.use);
+        return { candidates: drawn.slice().sort(function (a, b) { return a - b; }), used: used, uncertain: spec.draw > spec.use };
+      }
+      var redInfo = drawColor(cfg.red);
+      var yellowInfo = drawColor(cfg.yellow);
+
+      var deck = [];
+      for (var v = 1; v <= cfg.blueMax; v++) for (var k = 0; k < 4; k++) deck.push({ type: "blue", sort: v, value: v });
+      yellowInfo.used.forEach(function (sv) { deck.push({ type: "yellow", sort: sv, value: "Y" }); });
+      redInfo.used.forEach(function (sv) { deck.push({ type: "red", sort: sv, value: "R" }); });
+      deck = shuffled(deck, rng);
+
+      // stands in turn order starting from captain
+      var sp = standsPerPlayer(setup.players, setup.captain);
+      var stands = [];
+      for (var step = 0; step < setup.players; step++) {
+        var p = (setup.captain + step) % setup.players;
+        for (var s = 0; s < sp[p]; s++) stands.push({ player: p, standIdx: s, tiles: [] });
+      }
+      deck.forEach(function (tile, i) { stands[i % stands.length].tiles.push(tile); });
+      stands.forEach(function (st) { st.tiles.sort(function (a, b) { return a.sort - b.sort; }); });
+
+      // equipment: one card per player, values drawn from 1..12
+      var equip = [];
+      if (cfg.equip) {
+        var vals = shuffled([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], rng);
+        for (var e = 0; e < setup.players; e++) equip.push({ value: vals[e], used: false });
+      }
+      return {
+        cfg: cfg, stands: stands, redInfo: redInfo, yellowInfo: yellowInfo,
+        equip: equip, totalTiles: deck.length, blueMax: cfg.blueMax,
+        yellowUsed: yellowInfo.used.length, redUsed: redInfo.used.length
+      };
+    }
+
+    /* ---------- play state ---------- */
+    var game = null;
+    var play = null;
+    function freshPlay() {
+      return {
+        turn: setup.captain, miss: 0, outcome: null, handHidden: false,
+        own: {},        // SHARED public state for ALL tiles: key -> {cut, info, safe} (synced via MQTT)
+        detectorUsed: setup.names.map(function () { return false; })
+      };
+    }
+    function tileKey(si, ti) { return si + ":" + ti; }
+    function ownState(key) {
+      if (!play.own[key]) play.own[key] = { cut: false, info: false, safe: false };
+      return play.own[key];
+    }
+    function isMine(stand) { return stand.player === setup.me; }
+    function myStands() { return game.stands.map(function (st, si) { return { st: st, si: si }; }).filter(function (x) { return isMine(x.st); }); }
+    function playerStands(p) { return game.stands.map(function (st, si) { return { st: st, si: si }; }).filter(function (x) { return x.st.player === p; }); }
+    function playerRemaining(p) {
+      var n = 0;
+      playerStands(p).forEach(function (x) {
+        x.st.tiles.forEach(function (t, ti) {
+          var key = tileKey(x.si, ti);
+          var o = play.own[key]; if (!o || (!o.cut && !o.safe)) n++;
+        });
+      });
+      return n;
+    }
+    function progress() {
+      var blue = {}; for (var v = 1; v <= 12; v++) blue[v] = 0;
+      var yellowCut = 0, redSafe = 0, resolved = 0, unknownCut = 0;
+      game.stands.forEach(function (st, si) {
+        st.tiles.forEach(function (t, ti) {
+          var key = tileKey(si, ti);
+          var o = play.own[key];
+          if (o && o.cut) { resolved++; if (t.type === "blue") blue[t.value]++; else if (t.type === "yellow") yellowCut++; else if (t.type === "red") redSafe++; }
+          else if (o && o.safe) { resolved++; redSafe++; }
+        });
+      });
+      return { blue: blue, yellowCut: yellowCut, redSafe: redSafe, resolved: resolved, unknownCut: unknownCut };
+    }
+
+    /* ---------- play rendering ---------- */
+    function wireSvg() {
+      return '<svg class="t-wire" viewBox="0 0 24 96" preserveAspectRatio="none" aria-hidden="true"><path d="M12 -2 C4 14 20 30 12 48 C4 66 20 82 12 98" fill="none" stroke="#5fbcd3" stroke-width="8" stroke-linecap="round"/><path d="M12 -2 C4 14 20 30 12 48 C4 66 20 82 12 98" fill="none" stroke="#dff6fc" stroke-width="1.7" stroke-dasharray="4 5"/></svg>';
+    }
+    function tileFace(b, numText, midHtml, underline) {
+      var sm = numText.length > 2 ? " sm" : "";
+      var top = document.createElement("span"); top.className = "t-num t-top" + sm + (underline ? " u" : ""); top.textContent = numText;
+      var mid = document.createElement("span"); mid.className = "t-mid"; mid.innerHTML = midHtml;
+      var bot = document.createElement("span"); bot.className = "t-num t-bot" + sm + (underline ? " u" : ""); bot.textContent = numText;
+      b.appendChild(top); b.appendChild(mid); b.appendChild(bot);
+    }
+    function tileEl(tile, si, ti, mine) {
+      var key = tileKey(si, ti);
+      var b = document.createElement("button");
+      b.type = "button";
+      var pos = document.createElement("span"); pos.className = "t-pos"; pos.textContent = (ti + 1);
+      b.appendChild(pos);
+      if (mine) {
+        var o = play.own[key] || { cut: false, info: false, safe: false };
+        b.className = "tile " + tile.type + (o.cut ? " is-cut" : "") + (o.safe ? " is-safe" : "");
+        var numText, midHtml, labelText;
+        if (tile.type === "blue") { numText = String(tile.value); midHtml = wireSvg(); labelText = "青コード " + tile.value; }
+        else if (tile.type === "yellow") { numText = fmtSort(tile.sort); midHtml = '<span class="t-switch" aria-hidden="true"></span>'; labelText = "黄コード（並び値 " + numText + "）"; }
+        else { numText = fmtSort(tile.sort); midHtml = '<span class="t-button" aria-hidden="true"></span>'; labelText = "赤コード（並び値 " + numText + "）"; }
+        tileFace(b, numText, midHtml, tile.type === "blue" && (tile.value === 6 || tile.value === 9));
+        if (o.info) { var f = document.createElement("span"); f.className = "info-flag"; f.textContent = "公開中"; b.appendChild(f); }
+        b.setAttribute("aria-label", "自分のタイル " + (ti + 1) + "番 " + labelText);
+        b.addEventListener("click", function () { openOwnSheet(si, ti); });
+      } else {
+        var sh = play.own[key] || { cut: false, info: false, safe: false };
+        var cls2 = "tile back";
+        if (sh.info) cls2 += " known";
+        if (sh.cut) cls2 += " is-cut";
+        if (sh.safe) cls2 += " is-safe";
+        b.className = cls2;
+        b.style.cursor = "default";
+        if (!sh.info) {
+          var midOnly = document.createElement("span"); midOnly.className = "t-mid full"; midOnly.innerHTML = wireSvg();
+          b.appendChild(midOnly);
+        } else {
+          var nText2, mHtml2;
+          if (tile.type === "yellow") { nText2 = fmtSort(tile.sort); mHtml2 = '<span class="t-switch" aria-hidden="true"></span>'; }
+          else if (tile.type === "red") { nText2 = fmtSort(tile.sort); mHtml2 = '<span class="t-button" aria-hidden="true"></span>'; }
+          else { nText2 = String(tile.value); mHtml2 = wireSvg(); }
+          tileFace(b, nText2, mHtml2, tile.type === "blue" && (tile.value === 6 || tile.value === 9));
+          var f2 = document.createElement("span"); f2.className = "info-flag"; f2.textContent = "公開中"; b.appendChild(f2);
+        }
+        b.setAttribute("aria-label", "他人のタイル " + (ti + 1) + "番" + (sh.info ? "（公開中）" : "") + (sh.cut ? "（切断済み）" : ""));
+      }
+      return b;
+    }
+    function standBlock(x, mine) {
+      var wrap = document.createElement("div"); wrap.className = "stand-block";
+      var lab = document.createElement("div"); lab.className = "stand-label";
+      var sp = standsPerPlayer(setup.players, setup.captain);
+      lab.textContent = (sp[x.st.player] > 1 ? "スタンド" + (x.st.standIdx === 0 ? "A" : "B") + "（" : "スタンド（") + x.st.tiles.length + "本）";
+      wrap.appendChild(lab);
+      var tiles = document.createElement("div"); tiles.className = "tiles";
+      x.st.tiles.forEach(function (t, ti) { tiles.appendChild(tileEl(t, x.si, ti, mine)); });
+      wrap.appendChild(tiles);
+      return wrap;
+    }
+    function colorChips() {
+      var html = "";
+      function chipsFor(info, label, cls) {
+        if (!info || info.candidates.length === 0) return "";
+        var s = "<div class='chips'><strong style='font-size:.85rem;'>" + label + "</strong>";
+        info.candidates.forEach(function (v) {
+          s += "<span class='chip " + cls + (info.uncertain ? " cand" : "") + "'>" + fmtSort(v) + (info.uncertain ? " ?" : "") + "</span>";
+        });
+        s += info.uncertain ? "<span class='hint' style='margin:0;'>候補" + info.candidates.length + "本中" + "一部が投入（どれかは不明）</span>" : "<span class='hint' style='margin:0;'>使用中 " + info.used.length + "本</span>";
+        return s + "</div>";
+      }
+      html += chipsFor(game.redInfo, "赤コード：", "red");
+      html += chipsFor(game.yellowInfo, "黄コード：", "yellow");
+      return html;
+    }
+    function renderPlay() {
+      $("stCode").textContent = setup.code;
+      var m = missionById(setup.mission);
+      $("stMission").textContent = m.name + (game.cfg.note ? "（" + game.cfg.note + "）" : "");
+      $("stTotal").textContent = "全" + game.totalTiles + "本";
+      // turn
+      var turnP = play.turn;
+      var turnHtml = "手番： " + playerLabel(turnP) + "（P" + (turnP + 1) + "）";
+      if (turnP === setup.captain) turnHtml += " <span class='badge'>隊長</span>";
+      if (turnP === setup.me) turnHtml += " <span class='badge blue'>あなた</span>";
+      if (playerRemaining(turnP) === 0) turnHtml += " <span class='badge gray'>手札なし→スキップ</span>";
+      $("stTurn").innerHTML = turnHtml;
+      $("stCaptain").innerHTML = "隊長： " + playerLabel(setup.captain) + "（P" + (setup.captain + 1) + "）" +
+        (setup.captainMode === "random" ? " <span class='badge gray'>ランダムで決定</span>" : "") +
+        (setup.captain === setup.me ? " <span class='badge blue'>あなた</span>" : "");
+      $("retryBtn").textContent = setup.captainMode === "random"
+        ? "新しいコードで再挑戦（隊長は新しいコードでランダム）"
+        : "新しいコードで再挑戦（隊長を次へ）";
+      // detonator
+      var pips = "<span class='gauge' role='img' aria-label='起爆ダイヤル " + play.miss + " / " + setup.missMax + "'>";
+      for (var i = 1; i <= setup.missMax; i++) {
+        var gf = setup.missMax <= 1 ? 1 : (i - 1) / (setup.missMax - 1);
+        pips += "<span class='g-seg" + (play.miss >= i ? " on" : "") + "' style='--gf:" + gf.toFixed(2) + "'></span>";
+      }
+      pips += "<span class='g-skull" + (play.miss >= setup.missMax ? " boom" : "") + "'>☠</span></span>";
+      $("stPips").innerHTML = pips;
+      $("stMissText").textContent = "ミス " + play.miss + " / " + setup.missMax;
+      $("stColors").innerHTML = colorChips();
+      // outcome
+      var oa = $("outcomeArea"); oa.innerHTML = "";
+      if (play.outcome === "win") oa.innerHTML = "<div class='banner win'>ミッション成功！ 全コード切断おつかれさま。次のミッションへ進めます。</div>";
+      else if (play.outcome === "boom") oa.innerHTML = "<div class='banner boom'>爆発…ミッション失敗。隊長を次の人に移して、同じミッションを最初からやり直そう。</div>";
+      else if (play.miss >= setup.missMax) oa.innerHTML = "<div class='banner boom'>起爆ダイヤルが最後のスペースに到達…爆発・ミッション失敗。</div>";
+      // solo hint
+      var sh = $("soloHintArea"); sh.innerHTML = "";
+      var prog = progress();
+      var hints = [];
+      var myBlueCount = {};
+      myStands().forEach(function (x) {
+        x.st.tiles.forEach(function (t, ti) {
+          var o = play.own[tileKey(x.si, ti)];
+          if (t.type === "blue" && (!o || !o.cut)) myBlueCount[t.value] = (myBlueCount[t.value] || 0) + 1;
+        });
+      });
+      Object.keys(myBlueCount).forEach(function (v) {
+        var k = myBlueCount[v];
+        if (k === 4) hints.push("「" + v + "」を4本持っています → ソロカットできます");
+        else if (k === 2 && prog.blue[v] >= 2) hints.push("「" + v + "」は2本切断済み＋あなたが2本所持 → ソロカットできます");
+      });
+      var myTilesLeft = [];
+      myStands().forEach(function (x) { x.st.tiles.forEach(function (t, ti) { var o = play.own[tileKey(x.si, ti)]; if (!o || (!o.cut && !o.safe)) myTilesLeft.push(t); }); });
+      if (game.cfg.equip && myTilesLeft.length > 0 && myTilesLeft.every(function (t) { return t.type === "red"; })) {
+        hints.push("残りは赤コードだけです → 「赤コードの安全化」ができます（自分のタイルをタップ）");
+      }
+      if (hints.length) sh.innerHTML = "<div class='banner note'>あなたへのヒント（自分の手札から自動判定）：<br>" + hints.join("<br>") + "</div>";
+      // my hand
+      $("myBadge").textContent = "P" + (setup.me + 1) + " " + playerLabel(setup.me) + (setup.me === setup.captain ? "・隊長" : "");
+      $("hideHandBtn").textContent = play.handHidden ? "手札を表示する" : "手札を隠す";
+      var mh = $("myStands"); mh.innerHTML = "";
+      mh.className = play.handHidden ? "hand-hidden" : "";
+      myStands().forEach(function (x) { mh.appendChild(standBlock(x, true)); });
+      // others
+      var op = $("otherPlayers"); op.innerHTML = "";
+      for (var step = 1; step < setup.players; step++) {
+        var p = (setup.me + step) % setup.players;
+        var head = document.createElement("div"); head.className = "player-head";
+        var nm = document.createElement("span"); nm.className = "p-name"; nm.textContent = playerLabel(p) + "（P" + (p + 1) + "）";
+        head.appendChild(nm);
+        if (p === setup.captain) { var bd = document.createElement("span"); bd.className = "badge"; bd.textContent = "隊長"; head.appendChild(bd); }
+        if (p === play.turn) { var bt = document.createElement("span"); bt.className = "badge blue"; bt.textContent = "手番"; head.appendChild(bt); }
+        var rem = document.createElement("span"); rem.className = "hint"; rem.style.margin = "0"; rem.textContent = "残り" + playerRemaining(p) + "本";
+        head.appendChild(rem);
+        op.appendChild(head);
+        playerStands(p).forEach(function (x) { op.appendChild(standBlock(x, false)); });
+      }
+      // track
+      var tg = $("trackGrid"); tg.innerHTML = "";
+      for (var v = 1; v <= 12; v++) {
+        var cell = document.createElement("div");
+        var c = v <= game.blueMax ? prog.blue[v] : 0;
+        cell.className = "track-cell" + (v <= game.blueMax && c >= 4 ? " done" : "");
+        if (v > game.blueMax) cell.style.opacity = ".35";
+        var dots = "";
+        for (var d = 0; d < 4; d++) dots += d < c ? "●" : "○";
+        cell.innerHTML = "<div class='v'>" + v + "</div><div class='dots'>" + dots + "</div><div class='hint' style='margin:0;'>" + (v > game.blueMax ? "不使用" : c >= 4 ? "確定 ✓" : c + " / 4 本") + "</div>";
+        tg.appendChild(cell);
+      }
+      var extra = "";
+      if (game.yellowUsed > 0) extra += "<span class='chip yellow'>黄 切断 " + prog.yellowCut + " / " + game.yellowUsed + "</span>";
+      if (game.redUsed > 0) extra += "<span class='chip red'>赤 安全化 " + prog.redSafe + " / " + game.redUsed + "</span>";
+      extra += "<span class='chip'>解決済み " + prog.resolved + " / " + game.totalTiles + "</span>";
+      $("trackExtra").innerHTML = extra;
+      if (!play.outcome && prog.resolved + prog.unknownCut >= game.totalTiles) {
+        oa.innerHTML = "<div class='banner win'>全タイル解決済みです。ミッション成功のはず！（端末の記録基準）</div>";
+      }
+      // equipment
+      var ep = $("equipPanel");
+      if (!game.cfg.equip || game.equip.length === 0) { ep.classList.add("hidden"); }
+      else {
+        ep.classList.remove("hidden");
+        var el = $("equipList"); el.innerHTML = "";
+        game.equip.forEach(function (eq, idx) {
+          var unlocked = prog.blue[eq.value] >= 2;
+          var card = document.createElement("div");
+          card.className = "equip-card" + (unlocked && !eq.used ? " unlocked" : "") + (eq.used ? " used" : "");
+          var val = document.createElement("span"); val.className = "e-val"; val.textContent = eq.value;
+          var txt = document.createElement("span");
+          txt.innerHTML = "<strong>装備カード " + (idx + 1) + "</strong>（値 " + eq.value + "）<br><span class='hint' style='margin:0;'>" +
+            (eq.used ? "使用済み" : unlocked ? "使用可能 ✓（値" + eq.value + "が2本切断済み）" : "未解禁（値" + eq.value + "の切断 " + prog.blue[eq.value] + " / 2 本）") + "</span>";
+          var btn = document.createElement("button");
+          btn.type = "button"; btn.className = "btn" + (eq.used ? "" : " primary");
+          btn.textContent = eq.used ? "未使用に戻す" : "使ったことにする";
+          btn.disabled = !eq.used && !unlocked;
+          btn.style.marginLeft = "auto";
+          btn.addEventListener("click", function () { eq.used = !eq.used; publishAndRender(); });
+          card.appendChild(val); card.appendChild(txt); card.appendChild(btn);
+          el.appendChild(card);
+        });
+        var dl = $("detectorList"); dl.innerHTML = "";
+        for (var dp = 0; dp < setup.players; dp++) {
+          (function (p) {
+            var row = document.createElement("div"); row.className = "equip-card" + (play.detectorUsed[p] ? " used" : "");
+            var t = document.createElement("span");
+            t.innerHTML = "<strong>" + playerLabel(p) + "（P" + (p + 1) + "）</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='hint' style='margin:0;'>" + (play.detectorUsed[p] ? "使用済み" : "未使用（デュオカットで2本同時指し可・黄は対象外）") + "</span>";
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "btn" + (play.detectorUsed[p] ? "" : " primary");
+            b.textContent = play.detectorUsed[p] ? "未使用に戻す" : "使ったことにする";
+            b.style.marginLeft = "auto";
+            b.addEventListener("click", function () { play.detectorUsed[p] = !play.detectorUsed[p]; publishAndRender(); });
+            row.appendChild(t); row.appendChild(b);
+            dl.appendChild(row);
+          })(dp);
+        }
+      }
+    }
+
+    /* ---------- sheets ---------- */
+    var sheetCleanup = null;
+    function openSheet(title, buildFn) {
+      $("sheetTitle").textContent = title;
+      var body = $("sheetBody"); body.innerHTML = "";
+      buildFn(body);
+      $("sheetBackdrop").classList.add("open");
+    }
+    function closeSheet() { $("sheetBackdrop").classList.remove("open"); if (sheetCleanup) { sheetCleanup(); sheetCleanup = null; } }
+    $("sheetClose").addEventListener("click", closeSheet);
+    $("sheetBackdrop").addEventListener("click", function (e) { if (e.target === this) closeSheet(); });
+
+    function openOwnSheet(si, ti) {
+      var tile = game.stands[si].tiles[ti];
+      var key = tileKey(si, ti);
+      var o = ownState(key);
+      var label = tile.type === "blue" ? "青コード " + tile.value : tile.type === "yellow" ? "黄コード（並び値 " + fmtSort(tile.sort) + "）" : "赤コード（並び値 " + fmtSort(tile.sort) + "）";
+      openSheet("自分のタイル " + (ti + 1) + "番：" + label, function (body) {
+        function mkBtn(text, active, fn) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "btn" + (active ? " active" : "");
+          b.textContent = text;
+          b.addEventListener("click", function () { fn(); closeSheet(); publishAndRender(); });
+          body.appendChild(b);
+        }
+        if (tile.type === "blue") {
+          mkBtn(o.info ? "情報公開を取り消す" : "情報トークンで公開する（値 " + tile.value + " を全員に伝える）", o.info, function () { o.info = !o.info; });
+        } else {
+          var p = document.createElement("p"); p.className = "hint";
+          p.textContent = tile.type === "yellow" ? "黄コードはセットアップ時の情報トークンでは公開できません（失敗時の公開などは通話で伝えてください）。" : "赤コードは情報トークンで公開しません。";
+          body.appendChild(p);
+        }
+        mkBtn(o.cut ? "切断済みを取り消す" : "切断済みにする（デュオ／ソロカットで切った）", o.cut, function () { o.cut = !o.cut; if (o.cut) o.safe = false; });
+        if (tile.type === "blue") {
+          var prog = progress();
+          var mineCount = 0;
+          myStands().forEach(function (x) { x.st.tiles.forEach(function (t2, ti2) { var oo = play.own[tileKey(x.si, ti2)]; if (t2.type === "blue" && t2.value === tile.value && (!oo || !oo.cut)) mineCount++; }); });
+          if ((mineCount === 4) || (mineCount === 2 && prog.blue[tile.value] >= 2)) {
+            mkBtn("ソロカット：値 " + tile.value + " の自分のタイルを全部まとめて切断", false, function () {
+              myStands().forEach(function (x) { x.st.tiles.forEach(function (t2, ti2) { if (t2.type === "blue" && t2.value === tile.value) { var oo = ownState(tileKey(x.si, ti2)); oo.cut = true; } }); });
+            });
+          }
+        }
+        if (tile.type === "red" && game.cfg.equip) {
+          mkBtn(o.safe ? "安全化を取り消す" : "赤コードを安全化する（残りが全部赤の時だけ）", o.safe, function () { o.safe = !o.safe; if (o.safe) o.cut = false; });
+        }
+        var note = document.createElement("p"); note.className = "hint";
+        note.textContent = "公開・切断は同期で全員の端末に自動で反映されます。宣言などの声かけは通話でどうぞ。";
+        body.appendChild(note);
+      });
+    }
+
+    /* ---------- realtime sync (MQTT over WSS, public broker) ----------
+       Only PUBLIC state is synced: tile cut/info/safe flags, miss count,
+       current turn, equipment & detector use, outcome. The deal itself is
+       reproduced locally from the seed on every terminal, never sent. */
+    var SYNC_BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081"];
+    var syncClient = null, syncBrokerIdx = 0, syncTopic = null, syncConfig = "";
+    var syncSenderId = "u" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    var syncSeq = 0, syncLastSeq = {}, syncConnected = false, syncConnectCount = 0, syncGotRemote = false, syncWarnedConfig = "";
+    function setSyncStatus(txt) { var el = $("syncStatus"); if (el) el.textContent = "同期：" + txt; }
+    function syncConfigStr() {
+      return [setup.code, setup.mission, setup.players, setup.captain, setup.captainMode, setup.missMax, setup.mission === "CUSTOM" ? JSON.stringify(setup.custom) : ""].join("|");
+    }
+    function publishState() {
+      if (!game || !play) return;
+      syncSeq++;
+      var msg = {
+        v: 1, sender: syncSenderId, seq: syncSeq, config: syncConfig,
+        turn: play.turn, miss: play.miss, outcome: play.outcome,
+        tiles: play.own,
+        equipUsed: game.equip.map(function (e) { return !!e.used; }),
+        detectorUsed: play.detectorUsed.slice()
+      };
+      if (syncClient && syncConnected && syncTopic) {
+        try { syncClient.publish(syncTopic, JSON.stringify(msg), { retain: true, qos: 1 }); } catch (e) {}
+      }
+    }
+    function publishAndRender() { publishState(); renderPlay(); }
+    function showSyncWarn(msg) {
+      var w = $("syncWarn"); if (!w) return;
+      w.innerHTML = msg ? "<div class='banner boom' style='font-size:.9rem; padding:10px 12px;'>" + msg + "</div>" : "";
+    }
+    function applyRemoteState(msg) {
+      play.turn = msg.turn; play.miss = msg.miss; play.outcome = msg.outcome || null;
+      play.own = (msg.tiles && typeof msg.tiles === "object") ? msg.tiles : {};
+      if (Array.isArray(msg.equipUsed)) game.equip.forEach(function (e, i) { if (i < msg.equipUsed.length) e.used = !!msg.equipUsed[i]; });
+      if (Array.isArray(msg.detectorUsed)) play.detectorUsed = msg.detectorUsed.slice();
+      renderPlay();
+    }
+    function onSyncMessage(topic, payload) {
+      var msg; try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
+      if (!msg || msg.sender === syncSenderId) return; // ignore own echo
+      if (syncLastSeq[msg.sender] && typeof msg.seq === "number" && msg.seq <= syncLastSeq[msg.sender]) return; // stale
+      if (typeof msg.seq === "number") syncLastSeq[msg.sender] = msg.seq;
+      syncGotRemote = true;
+      if (msg.config !== syncConfig) {
+        if (syncWarnedConfig !== msg.config) {
+          syncWarnedConfig = msg.config;
+          showSyncWarn("警告：同じゲームコードで、設定（ミッション・人数・隊長・ミス上限など）が違う端末が接続しています。その端末の状態は反映しません。全員で設定をそろえてください。");
+        }
+        return;
+      }
+      if (syncWarnedConfig) { syncWarnedConfig = ""; showSyncWarn(""); }
+      applyRemoteState(msg);
+    }
+    function syncConnect() {
+      syncDisconnect();
+      syncConfig = syncConfigStr();
+      syncTopic = "teremi-bombbusters/v1/" + encodeURIComponent(setup.code) + "/state";
+      syncSeq = 0; syncLastSeq = {}; syncGotRemote = false; syncWarnedConfig = ""; showSyncWarn("");
+      if (typeof mqtt === "undefined") { setSyncStatus("ライブラリ読み込み失敗（この端末のみで動作）"); return; }
+      syncBrokerIdx = 0;
+      syncTryBroker();
+    }
+    function syncTryBroker() {
+      if (syncBrokerIdx >= SYNC_BROKERS.length) { setSyncStatus("接続できませんでした（この端末のみで動作）"); return; }
+      var url = SYNC_BROKERS[syncBrokerIdx];
+      var everConnected = false;
+      setSyncStatus("接続中…");
+      var client;
+      try {
+        client = mqtt.connect(url, { reconnectPeriod: 3000, connectTimeout: 9000, clientId: "teremi-bb-" + syncSenderId + "-" + Math.random().toString(36).slice(2, 6) });
+      } catch (e) { syncBrokerIdx++; syncTryBroker(); return; }
+      syncClient = client;
+      client.on("connect", function () {
+        everConnected = true; syncConnected = true; syncConnectCount++;
+        setSyncStatus("同期中（" + (syncBrokerIdx === 0 ? "EMQX" : "Mosquitto") + "）");
+        client.subscribe(syncTopic, { qos: 1 });
+        if (syncConnectCount > 1) { publishState(); } // resend latest after reconnect
+        else { setTimeout(function () { if (!syncGotRemote) publishState(); }, 900); } // let retained state arrive first
+      });
+      client.on("message", onSyncMessage);
+      client.on("offline", function () { syncConnected = false; setSyncStatus("切断・再接続中…（操作はこの端末で続けられます）"); });
+      client.on("close", function () { syncConnected = false; });
+      client.on("error", function () {
+        if (!everConnected && syncClient === client) {
+          try { client.end(true); } catch (e) {}
+          syncClient = null; syncBrokerIdx++; syncTryBroker();
+        }
+      });
+    }
+    function syncDisconnect() {
+      if (syncClient) { try { syncClient.end(true); } catch (e) {} syncClient = null; }
+      syncConnected = false;
+    }
+
+    /* ---------- play controls ---------- */
+    function nextTurn() {
+      for (var step = 1; step <= setup.players; step++) {
+        var p = (play.turn + step) % setup.players;
+        if (playerRemaining(p) > 0 || step === setup.players) { play.turn = p; break; }
+      }
+      publishAndRender();
+    }
+    $("nextTurnBtn").addEventListener("click", nextTurn);
+    $("missPlus").addEventListener("click", function () { if (play.miss < setup.missMax) play.miss++; publishAndRender(); });
+    $("missMinus").addEventListener("click", function () { if (play.miss > 0) play.miss--; publishAndRender(); });
+    $("hideHandBtn").addEventListener("click", function () { play.handHidden = !play.handHidden; renderPlay(); });
+    $("winBtn").addEventListener("click", function () { play.outcome = "win"; publishAndRender(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    $("boomBtn").addEventListener("click", function () { play.outcome = "boom"; publishAndRender(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    $("backBtn").addEventListener("click", function () {
+      syncDisconnect(); setSyncStatus("未接続");
+      $("playView").classList.add("hidden");
+      $("setupView").classList.remove("hidden");
+      window.scrollTo({ top: 0 });
+    });
+    $("retryBtn").addEventListener("click", function () {
+      var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
+      for (var i = 0; i < 4; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+      setup.code = s;
+      $("codeInput").value = s;
+      if (setup.captainMode === "random") setup.captain = randomCaptain(s, setup.players);
+      else setup.captain = (setup.captain + 1) % setup.players;
+      if (setup.me >= setup.players) setup.me = 0;
+      startGame();
+    });
+
+    function startGame() {
+      setup.code = ($("codeInput").value || "").trim().toUpperCase();
+      if (!setup.code) {
+        var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
+        for (var i = 0; i < 4; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+        setup.code = s;
+        $("codeInput").value = s;
+      }
+      if (setup.captainMode === "random") setup.captain = randomCaptain(setup.code, setup.players);
+      game = generateGame();
+      play = freshPlay();
+      $("setupView").classList.add("hidden");
+      $("playView").classList.remove("hidden");
+      renderPlay();
+      syncConnect();
+      window.scrollTo({ top: 0 });
+    }
+    $("startBtn").addEventListener("click", startGame);
+
+    renderSetup();
+    </script>
+  </body>
+</html>
