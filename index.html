@@ -1051,7 +1051,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日02:59</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日03:51</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -1129,7 +1129,7 @@
         <div class="statusbar">
           <div class="status-top">
             <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">コード <span class="status-code" id="stCode"></span><span id="syncStatus" style="font-size:.78rem; font-weight:700; color:var(--muted);">同期：未接続</span><button type="button" class="mini-btn copy-invite-play" id="copyInviteBtnPlay">招待リンクをコピー</button></span>
-            <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;"><span id="stMission" class="badge gray"></span><span id="stTotal"></span></span>
+            <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;"><span id="stMission" class="badge gray"></span><span id="stAttempt" class="badge blue"></span><span id="stTotal"></span></span>
           </div>
           <div id="syncWarn"></div>
           <div class="turn-row"><div class="turn-line" id="stTurn"></div></div>
@@ -1367,6 +1367,14 @@
       myName: "",
       custom: { blueMax: 12, redDraw: 1, redUse: 1, yellowDraw: 2, yellowUse: 2 }
     };
+    /* 挑戦回数（「やり直し」で全員そろって次へ進む仕組み）:
+       setup.captain はコードから決まる「基準の隊長」のまま保持し、
+       実際の隊長は挑戦回数ぶんローテーションした effectiveCaptain()。
+       activeAttempt は現在この端末が遊んでいる挑戦回数（初期値1）で、
+       配布シードに混ぜる（1回目は従来シードと同一、2回目以降で配布が
+       変わる）。同期メッセージには play.attempt / play.attemptStamp
+       として載せ、回数の違う端末同士の状態は混ぜない。 */
+    var activeAttempt = 1;
     var $ = function (id) { return document.getElementById(id); };
 
     /* ---------- 自分の名前を覚える（localStorage） ----------
@@ -1421,6 +1429,44 @@
       } catch (e) {}
     }
     loadGameCode();
+
+    /* ---------- セットアップの選択を覚える（localStorage） ----------
+       名前・ゲームコードと同じ仕組み：プレイヤー人数ボタン、
+       「わたしは」（自分のプレイヤー番号）ボタン、選択中の
+       ミッションを押すたびに保存し、次に開いたときに復元して
+       選択状態にする。招待リンクの ?players= / ?mission= が
+       ある場合はそちらを優先する（applyUrlParams が読み込み後に
+       上書きするので、保存値では上書きしない）。 */
+    var SETUP_CHOICE_KEY = "bombusters-setupChoice";
+    function loadSetupChoice() {
+      try {
+        var v = window.localStorage.getItem(SETUP_CHOICE_KEY);
+        if (!v) return;
+        var o = JSON.parse(v);
+        if (!o || typeof o !== "object") return;
+        var n = parseInt(o.players, 10);
+        if (!isNaN(n) && n >= 2 && n <= 8) {
+          setup.players = n;
+          setup.missMax = n + 1;
+          setup.missMaxManual = false;
+        }
+        var me = parseInt(o.me, 10);
+        if (!isNaN(me) && me >= 0 && me < setup.players) setup.me = me;
+        if (typeof o.mission === "string" && o.mission) {
+          for (var i = 0; i < MISSIONS.length; i++) {
+            if (MISSIONS[i].id === o.mission) { setup.mission = o.mission; break; }
+          }
+        }
+      } catch (e) {}
+    }
+    function saveSetupChoice() {
+      try {
+        window.localStorage.setItem(SETUP_CHOICE_KEY, JSON.stringify({
+          players: setup.players, me: setup.me, mission: setup.mission
+        }));
+      } catch (e) {}
+    }
+    loadSetupChoice();
 
     /* ---------- invite link (?code= / players / mission) ---------- */
     var inviteToastTimer = null;
@@ -1587,6 +1633,12 @@
       var rng = makeRng("BB1-CAPTAIN|" + (code || "").trim().toUpperCase() + "|" + players);
       return Math.floor(rng() * players);
     }
+    // 本家の「失敗したら隊長は次の人へ」: 挑戦 n 回目の隊長は、
+    // 基準の隊長 (setup.captain) から (n-1) 人分進めたプレイヤー。
+    function captainForAttempt(n) {
+      return (setup.captain + Math.max(0, (n || 1) - 1)) % setup.players;
+    }
+    function effectiveCaptain() { return captainForAttempt(activeAttempt); }
     // Names announced by other players' own terminals via sync (playerIndex -> name).
     // Only your own name is ever typed in; everyone else defaults to P-numbers.
     var remoteNames = {};
@@ -1635,6 +1687,7 @@
           setup.missMaxManual = false;
           if (setup.captain >= n) setup.captain = 0;
           if (setup.me >= n) setup.me = 0;
+          saveSetupChoice();
           renderSetup();
         });
         seg.appendChild(b);
@@ -1651,7 +1704,7 @@
           var m = document.createElement("button");
           m.type = "button"; m.textContent = (idx + 1) + "P";
           m.setAttribute("aria-pressed", setup.me === idx ? "true" : "false");
-          m.addEventListener("click", function () { setup.me = idx; renderSetup(); });
+          m.addEventListener("click", function () { setup.me = idx; saveSetupChoice(); renderSetup(); });
           ms.appendChild(m);
         })(i);
       }
@@ -1671,7 +1724,7 @@
         var nm = document.createElement("div"); nm.className = "m-name"; nm.textContent = m.name;
         var ds = document.createElement("div"); ds.className = "m-desc"; ds.textContent = m.data ? dataDesc(m, setup.players) : m.desc;
         b.appendChild(nm); b.appendChild(ds);
-        b.addEventListener("click", function () { setup.mission = m.id; renderSetup(); });
+        b.addEventListener("click", function () { setup.mission = m.id; saveSetupChoice(); renderSetup(); });
         if (isLateMission(m)) {
           if (!lateWrap) {
             lateWrap = document.createElement("div");
@@ -1833,7 +1886,12 @@
     function generateGame() {
       var cfg = effectiveConfig();
       var customKey = setup.mission === "CUSTOM" ? JSON.stringify(setup.custom) : "";
+      // 配布シード: 挑戦1回目は従来と全く同じ文字列（=今まで通りの
+      // 配布）。2回目以降は "|TRY<回数>" を足して配布を変える。
+      // 隊長のローテーションはシードではなく下のスタンド割り当てで
+      // 反映するので、シード側の captain は基準の隊長のまま。
       var seedStr = "BB1|" + setup.code + "|" + setup.mission + "|" + setup.players + "|" + setup.captain + "|" + customKey;
+      if (activeAttempt > 1) seedStr += "|TRY" + activeAttempt;
       var rng = makeRng(seedStr);
 
       function drawColor(spec) {
@@ -1851,11 +1909,12 @@
       redInfo.used.forEach(function (sv) { deck.push({ type: "red", sort: sv, value: "R" }); });
       deck = shuffled(deck, rng);
 
-      // stands in turn order starting from captain
-      var sp = standsPerPlayer(setup.players, setup.captain);
+      // stands in turn order starting from the (rotated) captain
+      var capNow = effectiveCaptain();
+      var sp = standsPerPlayer(setup.players, capNow);
       var stands = [];
       for (var step = 0; step < setup.players; step++) {
-        var p = (setup.captain + step) % setup.players;
+        var p = (capNow + step) % setup.players;
         for (var s = 0; s < sp[p]; s++) stands.push({ player: p, standIdx: s, tiles: [] });
       }
       deck.forEach(function (tile, i) { stands[i % stands.length].tiles.push(tile); });
@@ -1937,8 +1996,10 @@
     var play = null;
     function freshPlay() {
       return {
-        turn: setup.captain, miss: 0, missStamp: 0, outcome: null,
+        turn: effectiveCaptain(), miss: 0, missStamp: 0, outcome: null,
+        attempt: activeAttempt, attemptStamp: 0, // 挑戦回数とその変更スタンプ（同期用。下の attempt 参照）
         turnCooldownUntil: 0, // auto-advance cooldown deadline (ms epoch, synced): no auto-advance before this time
+        lastCut: null, lastCutStamp: 0, // 直前の切断 {player, key} (key: "B<値>" / 黄は全て "Y") — 2人での切断のペア判定用に同期する。ペア成立・他の操作で null に戻る
         hintExempt: false, hintExemptStamp: 0, // ヒント付箋: while true, the NEXT 公開 (info false->true) is exempt from the auto-miss and consumes the flag (synced, stamp-aware like safe)
         own: {},        // SHARED public state for ALL tiles: tileId -> {cut, info, safe} (synced via MQTT)
         swaps: [],      // イレカエレシーバー: exchanged tile-ID pairs, applied over the seeded deal (synced)
@@ -1959,6 +2020,21 @@
     function stampEquip(i) { while (play.equipStamp.length <= i) play.equipStamp.push(0); play.equipStamp[i] = nextStamp(play.equipStamp[i]); }
     function stampDetector(p) { play.detectorStamp[p] = nextStamp(play.detectorStamp[p]); }
     function stampSafe(tileId) { if (!play.safeStamp) play.safeStamp = {}; play.safeStamp[tileId] = nextStamp(play.safeStamp[tileId]); }
+    function stampLastCut() { play.lastCutStamp = nextStamp(play.lastCutStamp); }
+    function clearLastCut() { if (play.lastCut) { play.lastCut = null; stampLastCut(); } }
+    /* 安全化（赤コード専用）: safe フラグの付け外し「だけ」を行う、
+       切断とは完全に分離した経路。cut / miss / outcome / 自動ミスには
+       一切触れないので、安全化が「赤を切断した」扱いになって
+       爆発判定（切る側の miss = missMax）を通ることは絶対にない。
+       表向きへの切り替えは safe フラグだけで行う（tileEl /
+       progress が safe を見て表向き・解決済みとして扱う）。 */
+    function applySafeToggle(tile) {
+      var o = ownState(tile.id);
+      o.safe = !o.safe;
+      stampSafe(tile.id);
+      if (o.safe) o.cut = false; // safe と cut は排他（merge 側と同じ規則）
+      clearLastCut();
+    }
     // Miss-count change stamp (same scheme as equip/detector/safe):
     // bumped on EVERY local miss change — ミス＋, ミス− (including the
     // 失敗帳消し機's legitimate −1) and a red cut driving the count to
@@ -1968,6 +2044,33 @@
     // the broker's retained message) can never roll the count back.
     function stampMiss() { play.missStamp = nextStamp(play.missStamp); }
     function stampHintExempt() { play.hintExemptStamp = nextStamp(play.hintExemptStamp); }
+    /* ---------- 挑戦回数（やり直し） ----------
+       「やり直し」を押した端末は attempt を +1 し、スタンプを
+       更新してから applyAttemptReset() で新しい配布に作り直し、
+       その状態（新しい attempt と空のタイル状態）を同期で送る。
+       受け取った端末は mergeRemoteState() の先頭で回数を比べ:
+       ・相手が大きい → その回数の新しいゲームとして丸ごと
+         受け直す（applyAttemptReset で全状態リセットしてから
+         そのメッセージの分をマージするので、前回の切断・公開
+         フラグが union マージで復活することはない）
+       ・相手が小さい → タイル状態は一切取り込まない
+       ・同じ → 通常マージ。スタンプは大きい方にそろえる。
+       二人が同時に押した場合: 両方とも同じ「次の回数」(+1) と
+       なるので、互いのメッセージを受けても回数はそれ以上
+       増えず、+1 に潰れる。 */
+    function applyAttemptReset(n, stamp) {
+      activeAttempt = n;
+      equipMode = null;
+      prevEquipUnlocked = null;
+      gameStartedAt = Date.now();
+      resetEquipUnlockPopup();
+      game = generateGame();
+      game.baseStands = JSON.parse(JSON.stringify(game.stands));
+      play = freshPlay();
+      play.attempt = n;
+      play.attemptStamp = stamp || 0;
+      rebuildStands();
+    }
     // How many of player p's tiles currently carry an info token
     // (公開済み). Derived purely from the shared tile state, so every
     // terminal agrees on the count.
@@ -1981,7 +2084,9 @@
       return n;
     }
     // Auto-miss on 公開 (option A): called ONLY on the acting terminal,
-    // right after a tile's info flag flipped false -> true (the tile is
+    // right after a tile's info flag flipped false -> true, and NEVER
+    // for a red tile — revealing the red is the 安全化 finish, not a
+    // failed guess, so it must not move the detonator dial (the tile is
     // already marked, so revealedCountForPlayer includes it). A reveal
     // normally means a failed guess, so the miss count goes up by 1 —
     // EXCEPT each player's very first reveal (their count reaching 1),
@@ -2344,7 +2449,7 @@
     function standBlock(x, mine) {
       var wrap = document.createElement("div"); wrap.className = "stand-block";
       var lab = document.createElement("div"); lab.className = "stand-label";
-      var sp = standsPerPlayer(setup.players, setup.captain);
+      var sp = standsPerPlayer(setup.players, effectiveCaptain());
       lab.textContent = (sp[x.st.player] > 1 ? (x.st.standIdx === 0 ? "左のスタンド（" : "右のスタンド（") : "スタンド（") + x.st.tiles.length + "本）";
       wrap.appendChild(lab);
       var tiles = document.createElement("div"); tiles.className = "tiles";
@@ -2431,6 +2536,7 @@
       $("stCode").textContent = setup.code;
       var m = missionById(setup.mission);
       $("stMission").textContent = m.name + (game.cfg.note ? "（" + game.cfg.note + "）" : "");
+      $("stAttempt").textContent = "挑戦" + (play.attempt || 1) + "回目";
       var progTop = progress();
       $("stTotal").textContent = (game.totalTiles - progTop.resolved) + "本";
       // turn
@@ -2440,7 +2546,7 @@
       // 「プレイヤー3 隊長 の番です」 (no badge at all for non-captains).
       // On MY OWN turn the red banner stays plain — 「あなたの番です！」
       // only, no captain badge even when I am the captain.
-      var captainBadge = turnP === setup.captain ? " <span class='badge'>隊長</span>" : "";
+      var captainBadge = turnP === effectiveCaptain() ? " <span class='badge'>隊長</span>" : "";
       var turnHtml = isMyTurn
         ? "あなたの番です！"
         : "<span class='t-name'>" + escHtml(playerLabel(turnP)) + "</span>" + captainBadge + " の番です";
@@ -2517,7 +2623,7 @@
       // my hand
       $("myBadge").textContent = "自分の手札";
       $("myNameDisplay").textContent = playerLabel(setup.me);
-      $("myCaptainBadge").classList.toggle("hidden", setup.me !== setup.captain);
+      $("myCaptainBadge").classList.toggle("hidden", setup.me !== effectiveCaptain());
       var mh = $("myStands"); mh.innerHTML = "";
       mh.className = "stands-row";
       myStands().forEach(function (x) { mh.appendChild(standBlock(x, true)); });
@@ -2530,7 +2636,7 @@
         if (p === play.turn) { var bt = document.createElement("span"); bt.className = "badge turn-now"; bt.textContent = "この人の番"; head.appendChild(bt); }
         var nm = document.createElement("span"); nm.className = "p-name"; nm.textContent = playerLabel(p);
         head.appendChild(nm);
-        if (p === setup.captain) { var bd = document.createElement("span"); bd.className = "badge"; bd.textContent = "隊長"; head.appendChild(bd); }
+        if (p === effectiveCaptain()) { var bd = document.createElement("span"); bd.className = "badge"; bd.textContent = "隊長"; head.appendChild(bd); }
         block.appendChild(head);
         var srow = document.createElement("div"); srow.className = "stands-row";
         playerStands(p).forEach(function (x) { srow.appendChild(standBlock(x, false)); });
@@ -2667,8 +2773,13 @@
           (parent || body).appendChild(b);
         }
         var actionRow = document.createElement("div"); actionRow.className = "action-row";
-        mkBtn(o.cut ? "切断済みを<br>取り消す" : "切る", o.cut, function () { var wasCut = o.cut; o.cut = !o.cut; if (o.cut) { if (o.safe) stampSafe(tile.id); o.safe = false; if (tile.type === "red" && play.miss !== setup.missMax) { play.miss = setup.missMax; stampMiss(); } } if (!wasCut && o.cut) autoAdvanceAfterAction(); }, true, actionRow, "danger", true);
-        mkBtn(o.info ? "情報公開を<br>取り消す" : "公開", o.info, function () { var wasInfo = o.info; o.info = !o.info; if (!wasInfo && o.info) { autoMissOnReveal(game.stands[si].player); autoAdvanceAfterAction(); } }, true, actionRow, "success", true);
+        mkBtn(o.cut ? "切断済みを<br>取り消す" : "切る", o.cut, function () { var wasCut = o.cut; o.cut = !o.cut; if (o.cut) { if (o.safe) stampSafe(tile.id); o.safe = false; if (tile.type === "red" && play.miss !== setup.missMax) { play.miss = setup.missMax; stampMiss(); } } if (!wasCut && o.cut) handleCutAdvance(tile, game.stands[si].player); else if (wasCut && !o.cut) clearLastCut(); }, true, actionRow, "danger", true);
+        // 公開: 赤コードの公開は「安全化」の仕上げ（ルール要約の
+        // 「赤を公開して終わり」）であって失敗した予想ではないので、
+        // 自動ミス (autoMissOnReveal) の対象にしない。赤を公開した
+        // だけで起爆ダイヤルが進み、最後のスペースに届いて
+        // 爆発表示になることは絶対にないようにする。
+        mkBtn(o.info ? "情報公開を<br>取り消す" : "公開", o.info, function () { var wasInfo = o.info; o.info = !o.info; if (!wasInfo && o.info) { if (tile.type !== "red") autoMissOnReveal(game.stands[si].player); clearLastCut(); autoAdvanceAfterAction(); } else if (wasInfo && !o.info) clearLastCut(); }, true, actionRow, "success", true);
         if (tile.type === "yellow") {
           var yellowNote = document.createElement("p");
           yellowNote.className = "yellow-first-note";
@@ -2677,7 +2788,7 @@
         }
         body.appendChild(actionRow);
         if (tile.type === "red" && game.cfg.equip) {
-          mkBtn(o.safe ? "安全化を取り消す" : "安全化", o.safe, function () { o.safe = !o.safe; stampSafe(tile.id); if (o.safe) o.cut = false; }, true, actionRow);
+          mkBtn(o.safe ? "安全化を取り消す" : "安全化", o.safe, function () { applySafeToggle(tile); }, true, actionRow);
         }
       });
     }
@@ -2738,8 +2849,11 @@
       var msg = {
         v: 1, sender: syncSenderId, seq: syncSeq, config: syncConfig,
         nameFrom: setup.me, name: setup.myName,
+        attempt: play.attempt || 1, attemptStamp: play.attemptStamp || 0,
         turn: play.turn, miss: play.miss, missStamp: play.missStamp || 0, outcome: play.outcome,
         turnCooldownUntil: play.turnCooldownUntil || 0,
+        lastCut: play.lastCut ? { player: play.lastCut.player, key: play.lastCut.key } : null,
+        lastCutStamp: play.lastCutStamp || 0,
         hintExempt: !!play.hintExempt, hintExemptStamp: play.hintExemptStamp || 0,
         tiles: play.own,
         swaps: play.swaps.map(function (p) { return p.slice(); }),
@@ -2767,6 +2881,29 @@
     // remote snapshot: flags and pair lists only ever gain entries.
     function mergeRemoteState(msg) {
       if (!game || !play || !msg) return;
+      /* ---- 挑戦回数ゲート: 回数の違う端末同士の状態は混ぜない ----
+         attempt フィールドの無い旧メッセージは挑戦1回目として扱う。 */
+      var rAttempt = (typeof msg.attempt === "number" && msg.attempt >= 1) ? Math.floor(msg.attempt) : 1;
+      var rAttemptStamp = (typeof msg.attemptStamp === "number") ? msg.attemptStamp : 0;
+      var lAttempt = play.attempt || 1;
+      if (rAttempt < lAttempt) {
+        // 古い挑戦の状態: 切断・公開・ミスなど一切取り込まない
+        // （取り込むと union マージで前回のフラグが復活してしまう）。
+        return;
+      }
+      if (rAttempt > lAttempt) {
+        // 新しい挑戦が始まっている: その回数の配布で丸ごと受け直し、
+        // 全状態をリセットしてから、このメッセージの分を下の通常
+        // マージで取り込む（新しい挑戦で既に進んだ手があれば拾う）。
+        // syncBase を捨てることで、この後のスカラーは firstSync と
+        // してそのまま採用される。
+        applyAttemptReset(rAttempt, rAttemptStamp);
+        syncBase = null;
+        syncRemoteTurnSeen = {};
+      } else if (rAttemptStamp > (play.attemptStamp || 0)) {
+        // 同じ回数: スタンプだけ大きい方にそろえる（同時押しの収束用）。
+        play.attemptStamp = rAttemptStamp;
+      }
       var firstSync = !syncBase;
       mergeWasFirstSync = firstSync;
       var base = syncBase || { turn: play.turn, miss: play.miss, outcome: play.outcome };
@@ -2860,6 +2997,20 @@
         var hls = play.hintExemptStamp || 0;
         if (hrs > hls) { play.hintExempt = !!msg.hintExempt; play.hintExemptStamp = hrs; }
         else if (hrs === hls && msg.hintExempt) play.hintExempt = true;
+      }
+      // 直前の切断 (ペア判定用): stamp merge, same scheme as above —
+      // ペア成立による null へのリセットも含め、新しいスタンプの
+      // 状態がそのまま勝つ（OR マージではリセットを伝播できない）。
+      // Equal stamps (legacy stamp-less messages, both 0) only fill
+      // an empty local slot, so a first sync can pick up a pair in
+      // progress without ever resurrecting a cleared one.
+      if (typeof msg.lastCutStamp === "number" || msg.lastCut) {
+        var lrs = typeof msg.lastCutStamp === "number" ? msg.lastCutStamp : 0;
+        var lls = play.lastCutStamp || 0;
+        var rLastCut = (msg.lastCut && typeof msg.lastCut.player === "number" && typeof msg.lastCut.key === "string")
+          ? { player: msg.lastCut.player, key: msg.lastCut.key } : null;
+        if (lrs > lls) { play.lastCut = rLastCut; play.lastCutStamp = lrs; }
+        else if (lrs === lls && lrs === 0 && rLastCut && !play.lastCut) play.lastCut = rLastCut;
       }
       // scalars
       if (firstSync) {
@@ -2999,6 +3150,7 @@
       }
     }
     function nextTurn() {
+      clearLastCut(); // 手動で手番を送ったらペア判定はリセット
       advanceTurn();
       publishAndRender();
     }
@@ -3011,21 +3163,55 @@
        never auto-advances. The advance happens inside the action
        itself, before publishAndRender(), so the new turn goes out
        in the same synced publish as the action.
-       COOLDOWN (6s): in a 2人での切断 the partner cuts their own
+       COOLDOWN (8s): in a 2人での切断 the partner cuts their own
        tile right after the first player's cut; without a guard that
        second cut would advance the turn a second time, skipping a
-       player. So every auto-advance starts a 6-second cooldown:
+       player. So every auto-advance starts an 8-second cooldown:
        while it runs, NO auto-advance fires on any terminal. The
        deadline (turnCooldownUntil, ms epoch) is part of the synced
        state and merges by max, so the cooldown the first player's
        terminal started also blocks the partner's terminal. The
        manual 次の人へ button (nextTurn above) ignores the cooldown
-       and works exactly as before. */
-    var AUTO_ADVANCE_COOLDOWN_MS = 6000;
+       and works exactly as before.
+       PAIR CUT (2人での切断): the cooldown alone cannot tell a
+       pair's second cut apart from an unrelated later action once
+       it expires, so cuts also record play.lastCut — {player, key}
+       of the most recent cut, synced by stamp (lastCutStamp) so
+       every terminal shares the same "previous cut". When a cut's
+       key matches lastCut's key AND the tile belongs to a
+       DIFFERENT player, it is the pair's second cut: the turn does
+       NOT auto-advance for it (the first cut already advanced it),
+       and lastCut is cleared so the next pair — even of the same
+       value — is judged fresh. Any other operation in between
+       (公開, 切断の取り消し, 安全化, manual 次の人へ) clears
+       lastCut, so a match only counts for two cuts in a row.
+       Yellow wires all share the key "Y" (黄コード同士は同じ値
+       として扱う); red wires have no key and never pair. */
+    var AUTO_ADVANCE_COOLDOWN_MS = 8000;
     function autoAdvanceAfterAction() {
       if (Date.now() < (play.turnCooldownUntil || 0)) return;
       advanceTurn();
       play.turnCooldownUntil = Date.now() + AUTO_ADVANCE_COOLDOWN_MS;
+    }
+    function cutPairKey(tile) {
+      if (tile.type === "blue") return "B" + tile.value;
+      if (tile.type === "yellow") return "Y";
+      return null;
+    }
+    // Called on the acting terminal right after a tile flips
+    // cut false -> true (owner = the player who owns the tile).
+    function handleCutAdvance(tile, owner) {
+      var key = cutPairKey(tile);
+      var lc = play.lastCut;
+      if (key && lc && lc.key === key && lc.player !== owner) {
+        // ペアの2枚目: 手番は進めない（1枚目で進んでいる）。
+        // 判定はリセットし、次のペアを正しく判定できるようにする。
+        play.lastCut = null; stampLastCut();
+        return;
+      }
+      if (key) { play.lastCut = { player: owner, key: key }; stampLastCut(); }
+      else clearLastCut();
+      autoAdvanceAfterAction();
     }
     $("nextTurnBtn").addEventListener("click", nextTurn);
     $("missPlus").addEventListener("click", function () { if (play.miss < setup.missMax) { play.miss++; stampMiss(); } publishAndRender(); });
@@ -3039,15 +3225,25 @@
       $("setupView").classList.remove("hidden");
       window.scrollTo({ top: 0 });
     });
+    /* 「やり直し」= 次の挑戦へ: コード・ミッション・人数はそのまま、
+       挑戦回数を +1 して全員そろって新しい配布で最初からにする。
+       回数とスタンプは同期で送られ、受け取った端末は
+       mergeRemoteState() の挑戦回数ゲートで丸ごと受け直す。
+       二人が同時に押しても、両方とも同じ次の回数になるので
+       +1 に潰れる（スタンプは大きい方に収束する）。 */
     $("retryBtn").addEventListener("click", function () {
-      var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
-      for (var i = 0; i < 4; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
-      setup.code = s;
-      $("codeInput").value = s;
-      saveGameCode();
-      setup.captain = randomCaptain(s, setup.players);
-      if (setup.me >= setup.players) setup.me = 0;
-      startGame();
+      if (!game || !play) return;
+      var nextAttempt = (play.attempt || 1) + 1;
+      var nextAttemptStamp = nextStamp(play.attemptStamp || 0);
+      applyAttemptReset(nextAttempt, nextAttemptStamp);
+      // 旧挑戦の受信分はもう fold しない（ゲートでも弾かれるが、
+      // ベースラインも捨てて新しい挑戦の状態だけを送る）。
+      lastRemoteMsg = null;
+      syncBase = null;
+      syncRemoteTurnSeen = {};
+      renderPlay();
+      publishState();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     function startGame() {
@@ -3063,6 +3259,7 @@
       }
       saveGameCode();
       setup.captain = randomCaptain(setup.code, setup.players);
+      activeAttempt = 1; // セットアップからの開始は常に挑戦1回目から
       remoteNames = {};
       equipMode = null;
       prevEquipUnlocked = null;
