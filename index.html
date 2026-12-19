@@ -111,6 +111,7 @@
       .outcome-row { display: flex; gap: 8px; flex-wrap: nowrap; }
       .outcome-row .btn { flex: 1 1 0; min-width: 0; padding: 10px 6px; white-space: nowrap; }
       button.btn.ghost { background: transparent; }
+      #backBtn { border: 2px solid #5fbcd3; }
       button.btn:disabled { opacity: .45; cursor: not-allowed; }
       button.btn.big { width: 100%; font-size: 1.1rem; padding: 14px; margin-top: 16px; }
       .mission-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -1044,14 +1045,67 @@
         .rule-row { flex-direction: column; gap: 8px; }
         .rule-chip { flex: none; justify-content: flex-start; text-align: left; padding: 5px 10px; }
       }
+      /* ============================================================
+         Lightweight one-shot animations — transform / opacity ONLY,
+         no filters, nothing loops or runs continuously (performance
+         rule). The .anim-cut / .anim-drop classes are added by
+         tileEl() ONLY to tiles whose cut / info flag flipped in the
+         render that created them (diffed against the previous
+         render in renderPlay), so each plays exactly once, on the
+         one tile that changed — never on a plain re-render, on
+         page open, or for every tile on a sync receive.
+         ============================================================ */
+      /* 切る: the red slash (::before on .is-cut) draws itself in
+         fast, like a quick "ピッ" stroke from the left edge */
+      .tile.is-cut.anim-cut::before { transform-origin: left center; animation: cut-line-in .22s ease-out; }
+      @keyframes cut-line-in {
+        from { transform: rotate(-16deg) scaleX(0); opacity: .35; }
+        to { transform: rotate(-16deg) scaleX(1); opacity: 1; }
+      }
+      /* 公開: the info chip floats down softly from just above its
+         resting spot and fades in as it lands */
+      .tile .info-token.anim-drop { animation: token-drop .32s ease-out; }
+      @keyframes token-drop {
+        from { transform: translateX(-50%) translateY(-9px); opacity: 0; }
+        to { transform: translateX(-50%) translateY(0); opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tile.is-cut.anim-cut::before, .tile .info-token.anim-drop { animation: none; }
+      }
+      /* ---- tile hover lift: a slight rise on hover, settling back
+         when the pointer leaves. Hover-capable pointers only, so
+         touch devices never see it. transform + a short transition,
+         nothing else. ---- */
+      @media (hover: hover) and (pointer: fine) {
+        .tile { transition: transform .15s ease-out; }
+        .tile:hover { transform: translateY(-3px); }
+        .tile:active { transform: translateY(0); }
+        @media (prefers-reduced-motion: reduce) {
+          .tile { transition: none; }
+          .tile:hover { transform: none; }
+        }
+      }
+      /* ---- danger vignette: shown ONLY when the miss count is
+         exactly one below the limit (爆発1歩手前). A static, faint
+         red glow around the screen edges — inset box-shadow only
+         (no filter), no blinking or pulsing, and pointer-events:
+         none so it can never block a tap. ---- */
+      #dangerVignette {
+        position: fixed; inset: 0; z-index: 40; pointer-events: none;
+        opacity: 0; transition: opacity .45s ease;
+        box-shadow: inset 0 0 110px rgba(232, 64, 47, .30), inset 0 0 34px rgba(232, 64, 47, .16);
+      }
+      #dangerVignette.on { opacity: 1; }
+      @media (prefers-reduced-motion: reduce) { #dangerVignette { transition: none; } }
     </style>
   </head>
   <body>
+    <div id="dangerVignette" aria-hidden="true"></div>
     <main>
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月19日04:13</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日02:49</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -2013,13 +2067,17 @@
         // still held by other terminals or the broker's retained message.
         equipStamp: [],
         detectorStamp: (function () { var a = []; for (var i = 0; i < setup.players; i++) a.push(0); return a; })(),
-        safeStamp: {}   // tileId -> stamp for 赤の安全化 (safe) only: stamp-aware so 安全化の取り消し also syncs (plain OR merge could never clear safe)
+        safeStamp: {},  // tileId -> stamp for 赤の安全化 (safe) only: stamp-aware so 安全化の取り消し also syncs (plain OR merge could never clear safe)
+        cutStamp: {},   // tileId -> stamp for 切断 (cut): stamp-aware so 切断済みの取り消し also syncs (plain OR merge could never clear cut — the undo button folded the retained/remote "cut" state back in on publish and appeared dead)
+        infoStamp: {}   // tileId -> stamp for 情報公開 (info): stamp-aware so 公開の取り消し also syncs, same reason as cut
       };
     }
     function nextStamp(prev) { var n = Date.now(); return n > (prev || 0) ? n : (prev || 0) + 1; }
     function stampEquip(i) { while (play.equipStamp.length <= i) play.equipStamp.push(0); play.equipStamp[i] = nextStamp(play.equipStamp[i]); }
     function stampDetector(p) { play.detectorStamp[p] = nextStamp(play.detectorStamp[p]); }
     function stampSafe(tileId) { if (!play.safeStamp) play.safeStamp = {}; play.safeStamp[tileId] = nextStamp(play.safeStamp[tileId]); }
+    function stampCut(tileId) { if (!play.cutStamp) play.cutStamp = {}; play.cutStamp[tileId] = nextStamp(play.cutStamp[tileId]); }
+    function stampInfo(tileId) { if (!play.infoStamp) play.infoStamp = {}; play.infoStamp[tileId] = nextStamp(play.infoStamp[tileId]); }
     function stampLastCut() { play.lastCutStamp = nextStamp(play.lastCutStamp); }
     function clearLastCut() { if (play.lastCut) { play.lastCut = null; stampLastCut(); } }
     /* 安全化（赤コード専用）: safe フラグの付け外し「だけ」を行う、
@@ -2032,7 +2090,7 @@
       var o = ownState(tile.id);
       o.safe = !o.safe;
       stampSafe(tile.id);
-      if (o.safe) o.cut = false; // safe と cut は排他（merge 側と同じ規則）
+      if (o.safe && o.cut) { o.cut = false; stampCut(tile.id); } // safe と cut は排他（merge 側と同じ規則）。cut を消す側もスタンプを打たないと、古い cut 状態のマージで復活してしまう
       clearLastCut();
     }
     // Miss-count change stamp (same scheme as equip/detector/safe):
@@ -2062,6 +2120,7 @@
       activeAttempt = n;
       equipMode = null;
       prevEquipUnlocked = null;
+      prevTileAnimState = null;
       gameStartedAt = Date.now();
       resetEquipUnlockPopup();
       game = generateGame();
@@ -2180,6 +2239,18 @@
        once they are shown one after another (duplicate copies of the
        same value announce only once). */
     var prevEquipUnlocked = null; // per-slot unlocked flags at the last render; null = no baseline yet
+    /* One-shot tile animations (切る slash / 公開 chip drop): the
+       cut/info flags of every tile at the last render. renderPlay()
+       diffs the current flags against this map and fills animCutIds
+       / animInfoIds with ONLY the tiles that flipped false -> true
+       in this render; tileEl() turns those into the .anim-cut /
+       .anim-drop classes. null = no baseline yet (first render after
+       start / retry only sets the baseline, as does the first sync
+       of a mid-game join), so nothing animates on page open or when
+       a retained state first arrives. */
+    var prevTileAnimState = null; // tileId -> {cut, info} at the last render
+    var animCutIds = {};          // tileIds whose cut flipped in the current render
+    var animInfoIds = {};         // tileIds whose info flipped in the current render
     var equipUnlockQueue = [];
     var equipUnlockShowing = false;
     var equipUnlockTimer = null;
@@ -2385,13 +2456,13 @@
       b.appendChild(pos);
       if (mine) {
         var o = tileState(tile);
-        b.className = "tile " + tile.type + (o.cut ? " is-cut" : "") + (o.safe ? " is-safe" : "") + modeCls;
+        b.className = "tile " + tile.type + (o.cut ? " is-cut" : "") + (o.cut && animCutIds[tile.id] ? " anim-cut" : "") + (o.safe ? " is-safe" : "") + modeCls;
         var numText, midHtml, labelText;
         if (tile.type === "blue") { numText = String(tile.value); midHtml = wireSvg(); labelText = "青コード " + tile.value; }
         else if (tile.type === "yellow") { numText = fmtSort(tile.sort); midHtml = wireYellowSvg(); labelText = "黄コード（並び値 " + numText + "）"; }
         else { numText = fmtSort(tile.sort); midHtml = wireRedSvg(); labelText = "赤コード（並び値 " + numText + "）"; }
         tileFace(b, numText, midHtml, tile.type === "blue" && (tile.value === 6 || tile.value === 9));
-        if (o.info) b.appendChild(infoTokenEl(tile, numText));
+        if (o.info) { var tokMine = infoTokenEl(tile, numText); if (animInfoIds[tile.id]) tokMine.classList.add("anim-drop"); b.appendChild(tokMine); }
         b.setAttribute("aria-label", "自分のタイル " + String.fromCharCode(65 + ti) + " " + labelText);
         b.addEventListener("click", function () {
           if (equipMode) { handleEquipTileClick(si, ti, true); return; }
@@ -2415,7 +2486,7 @@
         // extra class, no colour change: the tile keeps its exact
         // face-down back appearance and only the info chip is placed
         // on top of it (appended below).
-        if (sh.cut) cls2 += " is-cut";
+        if (sh.cut) { cls2 += " is-cut"; if (animCutIds[tile.id]) cls2 += " anim-cut"; }
         if (sh.safe) cls2 += " is-safe";
         cls2 += modeCls;
         b.className = cls2;
@@ -2433,7 +2504,7 @@
           var midOnly = document.createElement("span"); midOnly.className = "t-mid full back-mid"; midOnly.innerHTML = wireBackSvg();
           b.appendChild(midOnly);
         }
-        if (sh.info) b.appendChild(infoTokenEl(tile, nText2));
+        if (sh.info) { var tokOther = infoTokenEl(tile, nText2); if (animInfoIds[tile.id]) tokOther.classList.add("anim-drop"); b.appendChild(tokOther); }
         b.setAttribute("aria-label", "他人のタイル " + String.fromCharCode(65 + ti) + (sh.info ? "（チップで公開中）" : "") + (sh.cut ? "（切断済み・公開中）" : "") + (!sh.cut && tile.type === "red" && sh.safe ? "（安全化・公開中）" : ""));
       }
       if (neqFlagHere(tile, si, ti)) {
@@ -2576,6 +2647,11 @@
         $("stMissText").style.textShadow = "0 0 9px hsla(" + missHue.toFixed(1) + ", 100%, 52%, .55)";
       }
       $("stColors").innerHTML = colorChips(progTop);
+      // danger vignette: only while the miss count sits exactly one
+      // below the limit (and the game is still live) — static faint
+      // red edges, toggled here, styled in CSS (#dangerVignette).
+      var dv = $("dangerVignette");
+      if (dv) dv.classList.toggle("on", !play.outcome && play.miss === setup.missMax - 1);
       // outcome
       var oa = $("outcomeArea"); oa.innerHTML = "";
       if (play.outcome === "win") oa.innerHTML = "<div class='banner win'>ミッション成功！ 全コード切断おつかれさま。次のミッションへ進めます。</div>";
@@ -2619,6 +2695,26 @@
         mrb.innerHTML = mrHtml;
       }
       var prog = progress();
+      // one-shot tile animations: diff every tile's cut/info flags
+      // against the previous render BEFORE checkEquipUnlocks()
+      // consumes mergeWasFirstSync. Only tiles that flipped in this
+      // render animate; the first render and the first sync only
+      // set the baseline.
+      var suppressTileAnim = prevTileAnimState === null || mergeWasFirstSync;
+      animCutIds = {}; animInfoIds = {};
+      var curTileAnim = {};
+      game.stands.forEach(function (st) {
+        st.tiles.forEach(function (t) {
+          var o = play.own[t.id] || { cut: false, info: false };
+          curTileAnim[t.id] = { cut: !!o.cut, info: !!o.info };
+          if (!suppressTileAnim) {
+            var pv = prevTileAnimState[t.id];
+            if (o.cut && !(pv && pv.cut)) animCutIds[t.id] = true;
+            if (o.info && !(pv && pv.info)) animInfoIds[t.id] = true;
+          }
+        });
+      });
+      prevTileAnimState = curTileAnim;
       checkEquipUnlocks(prog);
       // my hand
       $("myBadge").textContent = "自分の手札";
@@ -2773,13 +2869,13 @@
           (parent || body).appendChild(b);
         }
         var actionRow = document.createElement("div"); actionRow.className = "action-row";
-        mkBtn(o.cut ? "切断済みを<br>取り消す" : "切る", o.cut, function () { var wasCut = o.cut; o.cut = !o.cut; if (o.cut) { if (o.safe) stampSafe(tile.id); o.safe = false; if (tile.type === "red" && play.miss !== setup.missMax) { play.miss = setup.missMax; stampMiss(); } } if (!wasCut && o.cut) handleCutAdvance(tile, game.stands[si].player); else if (wasCut && !o.cut) clearLastCut(); }, true, actionRow, "danger", true);
+        mkBtn(o.cut ? "切断済みを<br>取り消す" : "切る", o.cut, function () { var wasCut = o.cut; o.cut = !o.cut; stampCut(tile.id); if (o.cut) { if (o.safe) stampSafe(tile.id); o.safe = false; if (tile.type === "red" && play.miss !== setup.missMax) { play.miss = setup.missMax; stampMiss(); } } if (!wasCut && o.cut) handleCutAdvance(tile, game.stands[si].player); else if (wasCut && !o.cut) clearLastCut(); }, true, actionRow, "danger", true);
         // 公開: 赤コードの公開は「安全化」の仕上げ（ルール要約の
         // 「赤を公開して終わり」）であって失敗した予想ではないので、
         // 自動ミス (autoMissOnReveal) の対象にしない。赤を公開した
         // だけで起爆ダイヤルが進み、最後のスペースに届いて
         // 爆発表示になることは絶対にないようにする。
-        mkBtn(o.info ? "情報公開を<br>取り消す" : "公開", o.info, function () { var wasInfo = o.info; o.info = !o.info; if (!wasInfo && o.info) { if (tile.type !== "red") autoMissOnReveal(game.stands[si].player); clearLastCut(); autoAdvanceAfterAction(); } else if (wasInfo && !o.info) clearLastCut(); }, true, actionRow, "success", true);
+        mkBtn(o.info ? "情報公開を<br>取り消す" : "公開", o.info, function () { var wasInfo = o.info; o.info = !o.info; stampInfo(tile.id); if (!wasInfo && o.info) { if (tile.type !== "red") autoMissOnReveal(game.stands[si].player); clearLastCut(); autoAdvanceAfterAction(); } else if (wasInfo && !o.info) clearLastCut(); }, true, actionRow, "success", true);
         if (tile.type === "yellow") {
           var yellowNote = document.createElement("p");
           yellowNote.className = "yellow-first-note";
@@ -2800,10 +2896,11 @@
        MERGE, NEVER OVERWRITE: with several players acting at the same
        moment, a whole-state snapshot from one terminal used to erase
        another terminal's just-made move. Received state is now merged
-       into the local state instead of replacing it — set-like data
-       (tile cut/info/safe flags, swaps, ≠/= pairs) is unioned,
-       equipment & detector use merges per slot by change stamp (so
-       a reset to unused can win over older "used" states), the miss
+       into the local state instead of replacing it — swaps and
+       ≠/= pairs are unioned, tile cut/info/safe flags and
+       equipment & detector use merge per tile/slot by change stamp
+       (so a 取り消し or a reset to unused, which bumps the stamp,
+       can win over older "set" states), the miss
        count merges by its own change stamp (missStamp: a remote count
        is adopted only when its stamp is newer, so a legitimate
        decrease via 失敗帳消し機 propagates while a stale snapshot
@@ -2863,7 +2960,9 @@
         equipStamp: game.equip.map(function (e, i) { return play.equipStamp[i] || 0; }),
         detectorUsed: play.detectorUsed.slice(),
         detectorStamp: play.detectorStamp.slice(),
-        safeStamp: Object.assign({}, play.safeStamp || {})
+        safeStamp: Object.assign({}, play.safeStamp || {}),
+        cutStamp: Object.assign({}, play.cutStamp || {}),
+        infoStamp: Object.assign({}, play.infoStamp || {})
       };
       syncBase = { turn: play.turn, miss: play.miss, outcome: play.outcome };
       if (syncClient && syncConnected && syncTopic) {
@@ -2876,9 +2975,12 @@
       w.innerHTML = msg ? "<div class='banner boom' style='font-size:.9rem; padding:10px 12px;'>" + msg + "</div>" : "";
     }
     function pairKey(a, b) { return a < b ? a + "|" + b : b + "|" + a; }
-    // Union-merge a received state into the local state (no rendering).
-    // Nothing the local terminal already has is ever removed by a
-    // remote snapshot: flags and pair lists only ever gain entries.
+    // Merge a received state into the local state (no rendering).
+    // Pair lists only ever gain entries; tile flags and other
+    // stamp-carrying slots follow the NEWER stamp in either
+    // direction, so a remote snapshot can clear a flag only when
+    // that clearing is genuinely newer than the local state — a
+    // stale snapshot can never remove anything.
     function mergeRemoteState(msg) {
       if (!game || !play || !msg) return;
       /* ---- 挑戦回数ゲート: 回数の違う端末同士の状態は混ぜない ----
@@ -2907,21 +3009,37 @@
       var firstSync = !syncBase;
       mergeWasFirstSync = firstSync;
       var base = syncBase || { turn: play.turn, miss: play.miss, outcome: play.outcome };
-      // tiles: OR each public flag in; cut and safe stay exclusive (cut wins).
-      // Exception — safe is stamp-aware: 安全化 and its cancellation both
-      // bump safeStamp, so a newer stamp overwrites safe in either
-      // direction (true shows the red tile face-up to everyone, false
-      // returns it to face-down). Equal/legacy stamps (both 0) fall
-      // back to OR so first sync still picks up a safe already set.
-      // A stale retained message with an older stamp cannot resurrect
-      // a cancelled 安全化 when publishState folds it back in.
+      // tiles: cut / info / safe are each stamp-aware, with their own
+      // per-tile stamp (cutStamp / infoStamp / safeStamp): setting a
+      // flag AND taking it back both bump that flag's stamp, so a
+      // newer stamp overwrites the flag in either direction (cut true
+      // shows the tile face-up to everyone, false returns it to
+      // uncut; info true places the chip, false removes it; safe true
+      // shows the red tile face-up, false returns it to face-down).
+      // Equal/legacy stamps (both 0, e.g. a stamp-less old message)
+      // fall back to OR so first sync still picks up flags already
+      // set. A stale retained message with an older stamp cannot
+      // resurrect a cancelled 切断/公開/安全化 when publishState
+      // folds it back in — that OR-only fold-in was exactly why the
+      // 切断済みを取り消す / 情報公開を取り消す buttons did nothing:
+      // the undo set the flag false locally, then publishState merged
+      // the last remote snapshot (still true) straight back in before
+      // anything was sent. cut and safe stay exclusive (cut wins).
       if (msg.tiles && typeof msg.tiles === "object") {
         if (!play.safeStamp) play.safeStamp = {};
+        if (!play.cutStamp) play.cutStamp = {};
+        if (!play.infoStamp) play.infoStamp = {};
         Object.keys(msg.tiles).forEach(function (id) {
           var r = msg.tiles[id]; if (!r) return;
           var o = ownState(id);
-          if (r.info) o.info = true;
-          if (r.cut) o.cut = true;
+          var rCutStamp = (msg.cutStamp && typeof msg.cutStamp[id] === "number") ? msg.cutStamp[id] : 0;
+          var lCutStamp = play.cutStamp[id] || 0;
+          if (rCutStamp > lCutStamp) { o.cut = !!r.cut; play.cutStamp[id] = rCutStamp; }
+          else if (rCutStamp === lCutStamp && r.cut) o.cut = true;
+          var rInfoStamp = (msg.infoStamp && typeof msg.infoStamp[id] === "number") ? msg.infoStamp[id] : 0;
+          var lInfoStamp = play.infoStamp[id] || 0;
+          if (rInfoStamp > lInfoStamp) { o.info = !!r.info; play.infoStamp[id] = rInfoStamp; }
+          else if (rInfoStamp === lInfoStamp && r.info) o.info = true;
           var rSafeStamp = (msg.safeStamp && typeof msg.safeStamp[id] === "number") ? msg.safeStamp[id] : 0;
           var lSafeStamp = play.safeStamp[id] || 0;
           if (rSafeStamp > lSafeStamp) { o.safe = !!r.safe; play.safeStamp[id] = rSafeStamp; }
@@ -3220,6 +3338,7 @@
     $("boomBtn").addEventListener("click", function () { play.outcome = "boom"; publishAndRender(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     $("backBtn").addEventListener("click", function () {
       resetEquipUnlockPopup();
+      var dvBack = $("dangerVignette"); if (dvBack) dvBack.classList.remove("on");
       syncDisconnect(); setSyncStatus("未接続");
       $("playView").classList.add("hidden");
       $("setupView").classList.remove("hidden");
@@ -3263,6 +3382,7 @@
       remoteNames = {};
       equipMode = null;
       prevEquipUnlocked = null;
+      prevTileAnimState = null;
       gameStartedAt = Date.now();
       resetEquipUnlockPopup();
       game = generateGame();
