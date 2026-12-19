@@ -304,6 +304,24 @@
       .mission-detail p { margin: 6px 0 0; }
       .mission-detail .md-conf { color: var(--yellow); font-weight: 700; font-size: .82rem; }
       .rules-text { font-size: .92rem; white-space: pre-wrap; }
+      /* ---- M9 priority cards ---- */
+      .priority-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .priority-card { flex: 1 1 0; min-width: 92px; text-align: center; padding: 10px 6px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--panel-2); }
+      .priority-card .pc-order { font-size: .78rem; color: var(--muted); font-weight: 700; }
+      .priority-card .pc-val { font-size: 2rem; font-weight: 800; line-height: 1.15; }
+      .priority-card .pc-count { font-size: .85rem; font-weight: 700; }
+      .priority-card .pc-state { font-size: .8rem; font-weight: 800; margin-top: 2px; }
+      .priority-card.active { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+      .priority-card.active .pc-state { color: var(--blue); }
+      .priority-card.locked { opacity: .55; }
+      .priority-card.done { opacity: .75; }
+      .priority-card.done .pc-val { text-decoration: line-through; }
+      .priority-card.done .pc-state { color: var(--green); }
+      /* ---- M10 countdown timer ---- */
+      .timer-clock { font-family: "Share Tech Mono", monospace; font-size: 2.6rem; font-weight: 700; text-align: center; letter-spacing: .04em; line-height: 1.1; }
+      .timer-clock.expired { color: var(--red); }
+      .timer-state { text-align: center; font-weight: 800; margin-top: 2px; }
+      .timer-btns { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
     </style>
     <style>
       /* ============================================================
@@ -1126,7 +1144,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日03:30</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日04:38</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -1167,21 +1185,21 @@
             <div class="row" style="margin-top:12px;">
               <div>
                 <label class="field" for="customRedDraw">赤：引く本数</label>
-                <div class="stepper"><button type="button" data-step="customRedDraw,-1" aria-label="赤を引く本数を減らす">−</button><span class="val" id="customRedDrawVal">1</span><button type="button" data-step="customRedDraw,1" aria-label="赤を引く本数を増やす">＋</button></div>
+                <div class="stepper"><button type="button" data-step="redDraw,-1" aria-label="赤を引く本数を減らす">−</button><span class="val" id="customRedDrawVal">1</span><button type="button" data-step="redDraw,1" aria-label="赤を引く本数を増やす">＋</button></div>
               </div>
               <div>
                 <label class="field" for="customRedUse">赤：投入する本数</label>
-                <div class="stepper"><button type="button" data-step="customRedUse,-1" aria-label="赤の投入本数を減らす">−</button><span class="val" id="customRedUseVal">1</span><button type="button" data-step="customRedUse,1" aria-label="赤の投入本数を増やす">＋</button></div>
+                <div class="stepper"><button type="button" data-step="redUse,-1" aria-label="赤の投入本数を減らす">−</button><span class="val" id="customRedUseVal">1</span><button type="button" data-step="redUse,1" aria-label="赤の投入本数を増やす">＋</button></div>
               </div>
             </div>
             <div class="row" style="margin-top:12px;">
               <div>
                 <label class="field" for="customYellowDraw">黄：引く本数</label>
-                <div class="stepper"><button type="button" data-step="customYellowDraw,-1" aria-label="黄を引く本数を減らす">−</button><span class="val" id="customYellowDrawVal">2</span><button type="button" data-step="customYellowDraw,1" aria-label="黄を引く本数を増やす">＋</button></div>
+                <div class="stepper"><button type="button" data-step="yellowDraw,-1" aria-label="黄を引く本数を減らす">−</button><span class="val" id="customYellowDrawVal">2</span><button type="button" data-step="yellowDraw,1" aria-label="黄を引く本数を増やす">＋</button></div>
               </div>
               <div>
                 <label class="field" for="customYellowUse">黄：投入する本数</label>
-                <div class="stepper"><button type="button" data-step="customYellowUse,-1" aria-label="黄の投入本数を減らす">−</button><span class="val" id="customYellowUseVal">2</span><button type="button" data-step="customYellowUse,1" aria-label="黄の投入本数を増やす">＋</button></div>
+                <div class="stepper"><button type="button" data-step="yellowUse,-1" aria-label="黄の投入本数を減らす">−</button><span class="val" id="customYellowUseVal">2</span><button type="button" data-step="yellowUse,1" aria-label="黄の投入本数を増やす">＋</button></div>
               </div>
             </div>
             <p class="hint">「引く本数 ＞ 投入本数」にすると、引いた値は候補（？）として公開され、どれが入っているかは分かりません。装備カードはカスタムでも使用します。</p>
@@ -1227,8 +1245,18 @@
           <div id="missionRulesBody"></div>
         </div>
 
+        <div class="panel hidden" id="priorityPanel">
+          <h2>優先順位（Numberカード）</h2>
+          <div id="priorityBody"></div>
+        </div>
+
+        <div class="panel hidden" id="timerPanel">
+          <h2>制限時間</h2>
+          <div id="timerBody"></div>
+        </div>
+
         <div class="panel" id="myHandPanel">
-          <h2><span class="my-name" id="myNameDisplay"></span><span class="badge blue" id="myBadge"></span><span class="badge hidden" id="myCaptainBadge">隊長</span><span class="my-stand-label" id="myStandLabel"></span></h2>
+          <h2><span class="my-name" id="myNameDisplay"></span><span class="badge blue" id="myBadge"></span><span class="badge hidden" id="myCaptainBadge">隊長</span><span class="my-stand-label" id="myStandLabel"></span><button type="button" class="mini-btn hidden" id="myTurnBtn">自分の番にする</button></h2>
           <div id="myStands"></div>
           <div id="otherPlayers"></div>
         </div>
@@ -1360,8 +1388,8 @@
     ];
     /* ---------- missions 9-66 + bonus (extracted from the TTS mod) ---------- */
     var EXTRA_MISSIONS = [
-      { id: "M9", name: "M9 The sense of priorities", equip: true, rules: "セットアップ: Numberカードをシャッフルして3枚引き、表向きに横並びに置き、Sequenceカード（A面）を一番左のカードの上に置く。優先順位ルール: 値aのワイヤーを少なくとも2本切るまで値b・cのワイヤーは切れない。値bを2本切るまで値eは切れない。他の値は自由。aを2本切ったらカードaを裏返してSequenceカードをずらし、bについても同様に進める。", tpText: "赤×2・黄×4", data: {blueMax:12,red:[1,1],yellow:[2,2],tpRed:[2, 2],tpYellow:[4, 4]} },
-      { id: "M10", name: "M10 A bad quarter of an hour", equip: true, rules: "制限時間（15分タイマー）内に爆弾を解体する。手番は時計回りではなく、「Quack!」と言った処理員が手番プレイヤーになる（手番終了まで次の宣言は不可）。同じ処理員が連続で手番を取ることはできない（2人時を除く）。", tpText: "制限時間12分（通常15分）", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} },
+      { id: "M9", name: "M9 The sense of priorities", equip: true, rules: "セットアップ: Numberカードをシャッフルして3枚引き、表向きに横並びに置き、Sequenceカード（A面）を一番左のカードの上に置く。優先順位ルール: 値aのワイヤーを少なくとも2本切るまで値b・cのワイヤーは切れない。値bを2本切るまで値eは切れない。他の値は自由。aを2本切ったらカードaを裏返してSequenceカードをずらし、bについても同様に進める。【ツール内】Numberカード3枚は開始時に自動で引かれ、プレイ画面の「優先順位（Numberカード）」に全員共通で表示されます。", tpText: "赤×2・黄×4", data: {blueMax:12,red:[1,1],yellow:[2,2],tpRed:[2, 2],tpYellow:[4, 4]} },
+      { id: "M10", name: "M10 A bad quarter of an hour", equip: true, rules: "制限時間（15分タイマー）内に爆弾を解体する。手番は時計回りではなく、「Quack!」と言った処理員が手番プレイヤーになる（手番終了まで次の宣言は不可）。同じ処理員が連続で手番を取ることはできない（2人時を除く）。【ツール内】制限時間タイマーはプレイ画面にあります。手番は自動では進まないので、宣言した人が「この人の番にする」ボタンで手番を取ってください。", tpText: "制限時間12分（通常15分）", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} },
       { id: "M11", name: "M11 Blue on red, nothing moves", equip: true, rules: "セットアップでNumberカードを1枚ランダムに引いて表向きに置く。その値の青ワイヤー4本は赤ワイヤーと全く同じ扱いになる: 切ると爆発し、公開するには手番開始時にその値のワイヤーだけが残っている必要がある。", tpText: "黄×4。さらにキャプテンはセットアップ時にInfoトークンを置かない", data: {blueMax:12,red:null,yellow:[2,2],tpRed:null,tpYellow:[4, 4]} },
       { id: "M12", name: "M12 Equipment out of reach", equip: true, rules: "装備の使用条件が厳しくなる: 装備を使うには、その装備の値のワイヤー2本に加え、その上に置かれたNumberカードの値のワイヤー2本も切らなければならない（順序は不問）。装備「Double Bottom」を使うと新しい装備2枚にもNumberカードが載る（既に2本切れていれば即座に取り除ける）。", tpText: "赤×2・黄×4", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:[2, 2],tpYellow:[4, 4]} },
       { id: "M13", name: "M13 Red alert!", equip: true, rules: "特殊アクション「赤ワイヤー3本の同時切断」: まだ切られていないワイヤーの中から赤ワイヤー3本を指名する。1本でも赤でなければ爆発する。4〜5人時は赤を手札に持たない処理員でもこのアクションを実行できる。赤ワイヤーしか残っていない処理員は必ずこのアクションを行わなければならない。", tpText: "キャプテンはセットアップ時にInfoトークンを置かない（配線変更なし）", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null} },
@@ -2026,10 +2054,26 @@
           for (var e = 0; e < setup.players; e++) equip.push({ value: vals[e], used: false });
         }
       }
+      // M9: the mission is built around 3 Number cards drawn at
+      // setup (face up in a row, Sequence card on the leftmost) —
+      // without them there is no priority order and the mission
+      // cannot be played at all. The tool deals them itself: a
+      // SEPARATE rng seeded apart from the tile deal, so the wire
+      // distribution stays exactly as before, and every terminal
+      // derives the same 3 values in the same order from the
+      // shared seed (leftmost = first priority).
+      var priority = null;
+      if (setup.mission === "M9") {
+        var priRng = makeRng(seedStr + "|M9PRI");
+        var priPool = [];
+        for (var pv = 1; pv <= cfg.blueMax; pv++) priPool.push(pv);
+        priority = shuffled(priPool, priRng).slice(0, 3);
+      }
       return {
         cfg: cfg, stands: stands, redInfo: redInfo, yellowInfo: yellowInfo,
         equip: equip, totalTiles: deck.length, blueMax: cfg.blueMax,
-        yellowUsed: yellowInfo.used.length, redUsed: redInfo.used.length
+        yellowUsed: yellowInfo.used.length, redUsed: redInfo.used.length,
+        priority: priority
       };
     }
 
@@ -2044,7 +2088,7 @@
       4:  { name: "ヒント付箋", timing: "いつでも",
             effect: "自分の数字を1つ公開する。" },
       5:  { name: "スーパー探知機", timing: "自分のターン",
-            effect: "「この中のどれかは〇ですか？」など、1人の手札全部を指定できる。(黄は不可)" },
+            effect: "「この中のどれかは〇(数字)ですか？」など、1人の手札全部を指定できる。(黄は不可)" },
       6:  { name: "失敗帳消し機", timing: "いつでも",
             effect: "ミスを1減らす。" },
       7:  { name: "非常電池", timing: "いつでも",
@@ -2071,6 +2115,7 @@
         turnCooldownUntil: 0, // auto-advance cooldown deadline (ms epoch, synced): no auto-advance before this time
         lastCut: null, lastCutStamp: 0, // 直前の切断 {player, key} (key: "B<値>" / 黄は全て "Y") — 2人での切断のペア判定用に同期する。ペア成立・他の操作で null に戻る
         hintExempt: false, hintExemptStamp: 0, // ヒント付箋: while true, the NEXT 公開 (info false->true) is exempt from the auto-miss and consumes the flag (synced, stamp-aware like safe)
+        timerEndsAt: 0, timerLeftMs: missionTimerMs(), timerRunning: false, timerStamp: 0, // M10制限時間タイマー: endsAt=計測中の終了時刻(epoch ms) / leftMs=停止中の残り / running / timerStamp=変更スタンプ（同期用、stamp方式）
         own: {},        // SHARED public state for ALL tiles: tileId -> {cut, info, safe} (synced via MQTT)
         swaps: [],      // イレカエレシーバー: exchanged tile-ID pairs, applied over the seeded deal (synced)
         neqPairs: [],   // コトナルラベル: [{a, b}] tile-ID pairs carrying a ≠ token (synced)
@@ -2118,6 +2163,19 @@
     // the broker's retained message) can never roll the count back.
     function stampMiss() { play.missStamp = nextStamp(play.missStamp); }
     function stampHintExempt() { play.hintExemptStamp = nextStamp(play.hintExemptStamp); }
+    /* ---------- M10 countdown timer ---------- */
+    function missionTimerMs() { return setup.mission === "M10" ? (setup.players === 2 ? 12 : 15) * 60 * 1000 : 0; }
+    function stampTimer() { play.timerStamp = nextStamp(play.timerStamp); }
+    function timerRemainingMs() {
+      if (!play) return 0;
+      if (play.timerRunning) { var r = (play.timerEndsAt || 0) - Date.now(); return r > 0 ? r : 0; }
+      return play.timerLeftMs || 0;
+    }
+    function fmtTimer(ms) {
+      var s = Math.ceil(ms / 1000);
+      var m = Math.floor(s / 60), ss = s % 60;
+      return m + ":" + (ss < 10 ? "0" : "") + ss;
+    }
     /* ---------- 挑戦回数（やり直し） ----------
        「やり直し」を押した端末は attempt を +1 し、スタンプを
        更新してから applyAttemptReset() で新しい配布に作り直し、
@@ -2715,6 +2773,75 @@
         if (m.conf === "中") mrHtml += "<p style='color:var(--yellow); font-weight:700; font-size:.85rem;'>※このミッションの情報は確からしさ「中」です（カード読み取りに不確かな部分があります）。</p>";
         mrb.innerHTML = mrHtml;
       }
+      // M9 priority panel: the 3 Number cards dealt by the tool
+      // (game.priority, same order on every terminal). A value is
+      // 完了 once 2+ of its wires are cut; the next value stays
+      // ロック中 until every value before it is 完了 — the
+      // Sequence card moving along the row. Cut counts come from
+      // the shared tile state, so all terminals show the same
+      // lock state. Values outside the 3 cards are always free.
+      var pp = $("priorityPanel");
+      if (game.priority && game.priority.length) {
+        pp.classList.remove("hidden");
+        var gateOpen = true;
+        var pHtml = "<div class='priority-row'>";
+        game.priority.forEach(function (v, i) {
+          var c = progTop.blue[v] || 0;
+          var doneStage = c >= 2;
+          var state = doneStage ? "done" : (gateOpen ? "active" : "locked");
+          if (!doneStage) gateOpen = false;
+          var stTxt = doneStage ? "完了" : state === "active" ? "切断OK" : "ロック中";
+          pHtml += "<div class='priority-card " + state + "'><div class='pc-order'>" + (i + 1) + "番目</div>" +
+            "<div class='pc-val'>" + v + "</div>" +
+            "<div class='pc-count'>切断 " + Math.min(c, 2) + " / 2</div>" +
+            "<div class='pc-state'>" + stTxt + "</div></div>";
+        });
+        pHtml += "</div><p class='hint' style='margin:8px 0 0;'>左の値から順に進めます。ロック中の値はまだ切れません（前の値を2本切ると開きます）。この3つ以外の値は自由に切れます。</p>";
+        $("priorityBody").innerHTML = pHtml;
+      } else { pp.classList.add("hidden"); }
+      // M10 timer panel: shared countdown (15 min, 12 min for 2
+      // players), stamp-synced like the other shared state, so a
+      // start / pause / reset on any terminal reaches everyone.
+      // Expiry is a display state only — the outcome buttons stay
+      // manual, as elsewhere in this tool.
+      var tp = $("timerPanel");
+      if (setup.mission === "M10") {
+        tp.classList.remove("hidden");
+        var dur = missionTimerMs();
+        var rem = timerRemainingMs();
+        var running = !!play.timerRunning;
+        var expired = running && rem <= 0;
+        var stateTxt = expired ? "時間切れ！" : running ? "計測中" : (rem < dur ? "一時停止中" : "未開始（制限時間 " + (dur / 60000) + "分）");
+        var tHtml = "<div class='timer-clock" + (expired ? " expired" : "") + "' id='timerClock'>" + fmtTimer(rem) + "</div>" +
+          "<div class='timer-state' id='timerState'>" + stateTxt + "</div><div class='timer-btns'>";
+        if (running && !expired) tHtml += "<button type='button' class='btn' id='timerPauseBtn'>一時停止</button>";
+        if (!running) tHtml += "<button type='button' class='btn primary' id='timerStartBtn'>" + (rem < dur ? "再開" : "スタート") + "</button>";
+        tHtml += "<button type='button' class='btn' id='timerResetBtn'>リセット</button></div>";
+        $("timerBody").innerHTML = tHtml;
+        var tsb = $("timerStartBtn");
+        if (tsb) tsb.addEventListener("click", function () {
+          play.timerLeftMs = play.timerLeftMs > 0 ? play.timerLeftMs : missionTimerMs();
+          play.timerEndsAt = Date.now() + play.timerLeftMs;
+          play.timerRunning = true;
+          play._expShown = false;
+          stampTimer(); publishAndRender();
+        });
+        var tpb = $("timerPauseBtn");
+        if (tpb) tpb.addEventListener("click", function () {
+          play.timerLeftMs = timerRemainingMs();
+          play.timerEndsAt = 0;
+          play.timerRunning = false;
+          stampTimer(); publishAndRender();
+        });
+        var trb = $("timerResetBtn");
+        if (trb) trb.addEventListener("click", function () {
+          play.timerRunning = false;
+          play.timerEndsAt = 0;
+          play.timerLeftMs = missionTimerMs();
+          play._expShown = false;
+          stampTimer(); publishAndRender();
+        });
+      } else { tp.classList.add("hidden"); }
       var prog = progress();
       // one-shot tile animations: diff every tile's cut/info flags
       // against the previous render BEFORE checkEquipUnlocks()
@@ -2745,6 +2872,10 @@
       mh.className = "stands-row";
       var mineList = myStands();
       $("myStandLabel").textContent = mineList.map(function (x) { return standLabelText(x); }).join("・");
+      // M10 free turn order: show a "take the turn" button on my
+      // own header whenever someone else holds the turn marker.
+      var mtb = $("myTurnBtn");
+      if (mtb) mtb.classList.toggle("hidden", !(setup.mission === "M10" && play.turn !== setup.me));
       mineList.forEach(function (x) { mh.appendChild(standBlock(x, true)); });
       // others
       var op = $("otherPlayers"); op.innerHTML = "";
@@ -2753,6 +2884,15 @@
         var block = document.createElement("div"); block.className = "other-player";
         var head = document.createElement("div"); head.className = "player-head";
         if (p === play.turn) { var bt = document.createElement("span"); bt.className = "badge turn-now"; bt.textContent = "この人の番"; head.appendChild(bt); }
+        // M10 free turn order: any player can take the turn by
+        // declaring, so every other player's header carries a
+        // "make this the turn player" button (M10 only).
+        if (setup.mission === "M10" && p !== play.turn) {
+          var tb = document.createElement("button");
+          tb.type = "button"; tb.className = "mini-btn"; tb.textContent = "この人の番にする";
+          (function (pp2) { tb.addEventListener("click", function () { play.turn = pp2; clearLastCut(); publishAndRender(); }); })(p);
+          head.appendChild(tb);
+        }
         var nm = document.createElement("span"); nm.className = "p-name"; nm.textContent = playerLabel(p);
         head.appendChild(nm);
         if (p === effectiveCaptain()) { var bd = document.createElement("span"); bd.className = "badge"; bd.textContent = "隊長"; head.appendChild(bd); }
@@ -2981,6 +3121,7 @@
         lastCut: play.lastCut ? { player: play.lastCut.player, key: play.lastCut.key } : null,
         lastCutStamp: play.lastCutStamp || 0,
         hintExempt: !!play.hintExempt, hintExemptStamp: play.hintExemptStamp || 0,
+        timer: { endsAt: play.timerEndsAt || 0, leftMs: play.timerLeftMs || 0, running: !!play.timerRunning, stamp: play.timerStamp || 0 },
         tiles: play.own,
         swaps: play.swaps.map(function (p) { return p.slice(); }),
         neqPairs: play.neqPairs.map(function (p) { return { a: p.a, b: p.b }; }),
@@ -3144,6 +3285,20 @@
         var hls = play.hintExemptStamp || 0;
         if (hrs > hls) { play.hintExempt = !!msg.hintExempt; play.hintExemptStamp = hrs; }
         else if (hrs === hls && msg.hintExempt) play.hintExempt = true;
+      }
+      // M10タイマー: stamp merge, same scheme as hintExempt —
+      // スタート/一時停止/リセットのたびにスタンプが進むので、
+      // 新しいスタンプの状態がそのまま勝ち、古いスナップショット
+      // が計測中のタイマーを巻き戻すことはない。
+      if (msg.timer && typeof msg.timer === "object") {
+        var trs = typeof msg.timer.stamp === "number" ? msg.timer.stamp : 0;
+        var tls = play.timerStamp || 0;
+        if (trs > tls) {
+          play.timerEndsAt = typeof msg.timer.endsAt === "number" ? msg.timer.endsAt : 0;
+          play.timerLeftMs = typeof msg.timer.leftMs === "number" ? msg.timer.leftMs : 0;
+          play.timerRunning = !!msg.timer.running;
+          play.timerStamp = trs;
+        }
       }
       // 直前の切断 (ペア判定用): stamp merge, same scheme as above —
       // ペア成立による null へのリセットも含め、新しいスタンプの
@@ -3336,6 +3491,10 @@
        として扱う); red wires have no key and never pair. */
     var AUTO_ADVANCE_COOLDOWN_MS = 8000;
     function autoAdvanceAfterAction() {
+      // M10 is free turn order (whoever declares "Quack!" takes
+      // the turn), NOT clockwise: never auto-advance there. The
+      // turn marker moves only via 次の人へ / この人の番にする.
+      if (setup.mission === "M10") return;
       if (Date.now() < (play.turnCooldownUntil || 0)) return;
       advanceTurn();
       play.turnCooldownUntil = Date.now() + AUTO_ADVANCE_COOLDOWN_MS;
@@ -3361,6 +3520,21 @@
       autoAdvanceAfterAction();
     }
     $("nextTurnBtn").addEventListener("click", nextTurn);
+    $("myTurnBtn").addEventListener("click", function () { play.turn = setup.me; clearLastCut(); publishAndRender(); });
+    /* M10 timer tick: while the countdown runs, refresh only the
+       clock readout (a full renderPlay every second would rebuild
+       the whole board); when it reaches zero, render once so the
+       panel flips to its 時間切れ state. */
+    function tickMissionTimer() {
+      if (!game || !play || setup.mission !== "M10" || !play.timerRunning) return;
+      var pv = $("playView"); if (!pv || pv.classList.contains("hidden")) return;
+      var el = $("timerClock"); if (!el) return;
+      var r = timerRemainingMs();
+      el.textContent = fmtTimer(r);
+      el.classList.toggle("expired", r <= 0);
+      if (r <= 0 && !play._expShown) { play._expShown = true; renderPlay(); }
+    }
+    setInterval(tickMissionTimer, 500);
     $("missPlus").addEventListener("click", function () { if (play.miss < setup.missMax) { play.miss++; stampMiss(); } publishAndRender(); });
     $("missMinus").addEventListener("click", function () { if (play.miss > 0) { play.miss--; stampMiss(); } publishAndRender(); });
     $("winBtn").addEventListener("click", function () { play.outcome = "win"; publishAndRender(); window.scrollTo({ top: 0, behavior: "smooth" }); });
