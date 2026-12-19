@@ -319,7 +319,6 @@
       .mission-detail .md-name { font-weight: 800; font-size: 1rem; }
       .mission-detail .md-comp { font-weight: 700; margin-top: 2px; }
       .mission-detail p { margin: 6px 0 0; }
-      .mission-detail .md-conf { color: var(--yellow); font-weight: 700; font-size: .82rem; }
       .rules-text { font-size: .92rem; white-space: pre-wrap; }
       /* ---- M9 priority cards ---- */
       .priority-row { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -620,9 +619,42 @@
         box-shadow: inset 0 0 0 1px var(--blue), 0 0 16px rgba(63, 159, 216, .35);
       }
       .mission-card .m-desc { color: var(--muted); }
+      /* M66 ビッグボス (final stage): dread styling — near-black
+         red card, warning hazard stripe along the top edge, blood-red
+         rim. Colours/shadows only: no filters, no animation. */
+      .mission-card.m66-boss {
+        background:
+          repeating-linear-gradient(45deg, #e8402f 0 10px, #101010 10px 20px) top / 100% 6px no-repeat,
+          linear-gradient(180deg, #2e0603, #140208 60%, #050505);
+        border-color: #a32318; color: #ffd9d4;
+        box-shadow: 0 3px 0 #2b0200, 0 0 14px rgba(232, 64, 47, .35), inset 0 1px 0 rgba(255, 120, 100, .22);
+      }
+      .mission-card.m66-boss .m-name { color: #ff8d80; }
+      .mission-card.m66-boss .m-desc { color: #cf9a92; }
+      .mission-card.m66-boss[aria-pressed="true"] {
+        border-color: #ff5142;
+        background:
+          repeating-linear-gradient(45deg, #e8402f 0 10px, #101010 10px 20px) top / 100% 6px no-repeat,
+          linear-gradient(180deg, #4a0d06, #1c0308);
+        box-shadow: inset 0 0 0 1px #ff5142, 0 0 18px rgba(232, 64, 47, .55);
+      }
       /* ---- mission picker paging buttons (8 missions per page) ---- */
       #missionPageBtn { width: 100%; margin-top: 10px; font-family: var(--head-font); letter-spacing: .03em; }
       #missionPagePrevBtn { width: 100%; margin-bottom: 10px; font-family: var(--head-font); letter-spacing: .03em; }
+      /* the mission grid keeps ONE fixed height on every page:
+         4 equal rows (8 cards in 2 columns) whose height never
+         depends on how long a mission name/description is, so
+         the 前の8件 / 次の8件 buttons never move up or down
+         between pages. Card text that would overflow is clipped
+         inside its own card instead of stretching the row. */
+      .mission-grid {
+        grid-template-rows: repeat(4, minmax(0, 1fr));
+        height: 520px;
+      }
+      .mission-grid .mission-card { min-height: 0; height: 100%; overflow: hidden; }
+      @media (max-width: 480px) {
+        .mission-grid { grid-template-rows: repeat(8, minmax(0, 1fr)); height: 1040px; }
+      }
       /* ---- status bar ---- */
       .statusbar {
         background: linear-gradient(180deg, #16263f, #0c1626);
@@ -641,6 +673,18 @@
         grid-column: 1 / -1; grid-row: 1;
       }
       .statusbar .status-top { grid-column: 1 / -1; grid-row: 2; }
+      /* header row: mission name + attempt pack to the TOP-left,
+         the game code (e.g. FHRB) is pushed to the far RIGHT —
+         nothing stretches the row downward */
+      .statusbar .status-top {
+        display: flex; align-items: flex-start; justify-content: flex-start;
+        gap: 4px 10px; flex-wrap: wrap; line-height: 1.3;
+      }
+      .status-top .status-left {
+        display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        min-width: 0;
+      }
+      .status-top .status-code { margin-left: auto; flex: 0 0 auto; align-self: flex-start; }
       .statusbar #syncWarn { grid-column: 1 / -1; grid-row: 3; }
       .statusbar #syncWarn:empty { display: none; }
       .status-code {
@@ -1205,7 +1249,10 @@
         border-radius: 10px;
         font-size: 1rem; font-weight: 600; line-height: 1.7;
       }
-      .howto .act.solo { --ac: #ff9a3d; --ac-deep: #5a2d00; }
+      /* solo (単独解除): the light orange made white text unreadable —
+         deepened orange + near-black text for strong contrast */
+      .howto .act.solo { --ac: #e56f00; --ac-deep: #4a2400; }
+      .howto .act.solo .act-head { color: #241100; text-shadow: none; }
       .howto .act .act-head {
         display: inline-block; margin-bottom: 7px;
         font-family: var(--head-font); font-weight: 800; font-size: 1.12rem; letter-spacing: .02em;
@@ -1219,7 +1266,7 @@
         background: rgba(63, 159, 216, .18); border: 1px dashed var(--blue);
         border-radius: 6px; padding: 1px 7px; white-space: nowrap;
       }
-      .howto .act.solo .say { background: rgba(255, 154, 61, .15); border-color: #ff9a3d; }
+      .howto .act.solo .say { background: rgba(229, 111, 0, .18); border-color: #e56f00; }
       .howto .hl-win { color: var(--green); font-weight: 800; font-size: 1.06em; }
       .howto .hl-miss { color: #ff7a6e; font-weight: 800; }
       /* explosion warning: full danger frame */
@@ -1293,12 +1340,25 @@
       .howto .fig .fig-branch .b-tag { font-family: var(--head-font); font-weight: 800; font-size: .88rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
       .howto .fig .fig-branch.ok .b-tag { background: var(--green); color: #fff; }
       .howto .fig .fig-branch.ng .b-tag { background: var(--red); color: #fff; }
-      /* ascending-order figure */
+      /* ascending-order figure: 1〜6 tiles, then a thick curved
+         arrow bending up to the right (no ＜ separators) */
       .howto .fig .fig-lt { font-weight: 900; color: #7cc4f5; font-size: 1rem; flex: 0 0 auto; }
+      .howto .fig .fig-curve-arrow { width: 64px; height: 52px; flex: 0 0 auto; overflow: visible; margin-left: 2px; }
+      @media (max-width: 480px) { .howto .fig .fig-curve-arrow { width: 52px; height: 43px; } }
       /* 66-stage progress figure */
       .howto .fig .fig-stages { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; }
       .howto .fig .fig-stage { font-family: var(--led-font); font-size: .82rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: var(--panel-2); border: 1.5px solid var(--line); color: var(--ink); white-space: nowrap; }
-      .howto .fig .fig-stage.last { background: linear-gradient(180deg, #ffd94d, #e0a800); color: var(--yellow-ink); border-color: #6b4e00; }
+      /* M66 (final stage): dread styling — black/dark-red, warning
+         red rim and a hazard stripe, no gold. Colours/shadows only,
+         no filters and no animation (performance rule). */
+      .howto .fig .fig-stage.last {
+        background:
+          repeating-linear-gradient(45deg, #e8402f 0 8px, #101010 8px 16px) top / 100% 4px no-repeat,
+          linear-gradient(180deg, #3d0a06, #170203 60%, #000000);
+        color: #ff8d80; border-color: #a32318; letter-spacing: .05em;
+        box-shadow: 0 0 12px rgba(232, 64, 47, .5), inset 0 -2px 0 rgba(0, 0, 0, .7);
+        padding-top: 6px;
+      }
       .howto .fig .fig-dots { color: var(--muted); font-weight: 900; letter-spacing: .15em; }
       @media (max-width: 480px) {
         .howto .mtile { width: 33px; height: 47px; }
@@ -1321,7 +1381,8 @@
         border-radius: 10px; padding: 10px 12px 10px 10px;
         box-shadow: inset 0 1px 0 rgba(160, 200, 240, .07), 0 2px 6px rgba(0, 0, 0, .35);
       }
-      .rule-row.solo { --rc: #ff9a3d; --rc-deep: #5a2d00; }
+      .rule-row.solo { --rc: #e56f00; --rc-deep: #4a2400; }
+      .rule-row.solo .rule-chip { color: #241100; text-shadow: none; }
       .rule-row.redsafe { --rc: #ff5347; --rc-deep: #4d0a03; }
       .rule-row.talk { --rc: #ffc81f; --rc-deep: #6b4e00; }
       .rule-row.result { --rc: #2fbf97; --rc-deep: #073d2b; }
@@ -1436,26 +1497,18 @@
         background: #101216; color: #fff; border-radius: 8px; padding: 5px 12px;
         font-weight: 800; font-size: .8rem; letter-spacing: .08em;
       }
-      /* ---- personal equipment (フツーノ探知機): character-card
-         bottom band — solid orange, small 個人装備： label over a
-         big bold black equipment name ---- */
-      #detectorHead {
-        background: linear-gradient(180deg, #ffa63d, #f68b1f);
-        border: 2px solid #7a3c00; border-radius: 10px; color: #1c1200;
-        padding: 9px 14px 11px; font-family: var(--head-font); font-weight: 800;
-        box-shadow: 0 3px 0 #7a3c00, inset 0 1px 0 rgba(255, 240, 210, .6);
-      }
-      #detectorHead::before {
-        content: "個人装備："; display: block;
-        font-size: .68rem; font-weight: 700; letter-spacing: .06em; color: #5a2d00;
-      }
+      /* ---- personal equipment (フツーノ探知機) cards: plain
+         orange body (no watermark) with the detector illustration
+         drawn in saturated colours and bold outlines (.det-art) ---- */
       .equip-card.detector-card {
-        /* faint radar/detector watermark behind the text: an inline
-           SVG of concentric radar rings + sweep, drawn at very low
-           opacity so it never hurts readability (no filters) */
-        background:
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%233a1c00' stroke-opacity='0.14' stroke-width='3'%3E%3Ccircle cx='60' cy='60' r='52'/%3E%3Ccircle cx='60' cy='60' r='36'/%3E%3Ccircle cx='60' cy='60' r='20'/%3E%3Cpath d='M60 60 L96 24'/%3E%3C/g%3E%3Ccircle cx='82' cy='44' r='5' fill='%233a1c00' fill-opacity='0.14'/%3E%3Ccircle cx='60' cy='60' r='4' fill='%233a1c00' fill-opacity='0.16'/%3E%3C/svg%3E") right -34px bottom -34px / 190px 190px no-repeat,
-          linear-gradient(180deg, #ffb03a 0%, #f68b1f 100%);
+        background: linear-gradient(180deg, #ffb03a 0%, #f68b1f 100%);
+      }
+      .equip-card.detector-card .det-art {
+        flex: 0 0 auto; display: flex; justify-content: center; align-items: center;
+        padding: 2px 0;
+      }
+      .equip-card.detector-card .det-art svg {
+        display: block; width: min(72%, 148px); height: auto;
       }
       .equip-card.detector-card::after { content: none; }
       .equip-card.detector-card > span:not(.e-val) {
@@ -1547,15 +1600,37 @@
          effect would otherwise break the uniform size) → use
          button → black band along the bottom.
          ============================================================ */
-      #equipList, #detectorList {
-        display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch;
+      /* ALL equipment cards — personal detectors and shared
+         equipment together — flow through ONE grid: exactly 5
+         cards per row on every device, wrapping onto the next
+         row with no break between the detector cards and the
+         shared cards. The two lists are display:contents so
+         their cards become direct items of #equipGrid. */
+      #equipGrid {
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px; align-items: stretch;
       }
-      #detectorList { margin-bottom: 14px; }
+      #equipList, #detectorList { display: contents; }
       #equipList .equip-card, #detectorList .equip-card {
-        flex: 0 0 min(300px, 100%); width: min(300px, 100%);
-        aspect-ratio: 59 / 86; margin: 0;
+        width: auto; min-width: 0; margin: 0;
+        aspect-ratio: 59 / 86;
         flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px;
         overflow: hidden;
+      }
+      /* narrow screens: still 5 across — shrink the card
+         internals instead of dropping columns */
+      @media (max-width: 700px) {
+        #equipGrid { gap: 6px; }
+        #equipGrid .equip-card { padding: 5px; gap: 4px; border-radius: 10px; }
+        #equipGrid .equip-card .e-val { font-size: .9rem; padding: 1px 7px; }
+        #equipGrid .equip-card > span:not(.e-val) { padding: 4px 5px; font-size: .6rem; line-height: 1.4; }
+        #equipGrid .equip-card .e-effect { padding: 4px 5px; font-size: .6rem; line-height: 1.45; }
+        #equipGrid .equip-card .e-timing { font-size: .55rem; padding: 0 5px; }
+        #equipGrid .equip-card .btn { font-size: .6rem; padding: 5px 2px; min-height: 1.7rem; }
+        #equipGrid .equip-card::after { font-size: .55rem; padding: 3px 5px; }
+        #equipGrid .equip-card.detector-card > span:not(.e-val) strong { font-size: .68rem; }
+        #equipGrid .equip-card.detector-card .det-name { font-size: .78rem; }
+        #equipGrid .equip-card.detector-card .det-art svg { width: 100%; }
       }
       /* --- shared equip cards (numbered 1–12) --- */
       #equipList .equip-card .e-val { order: 1; flex: 0 0 auto; align-self: flex-start; }
@@ -1577,7 +1652,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日08:03</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日08:39</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -1666,7 +1741,7 @@
             </div>
             <div class="hrow">
               <span class="hicon" aria-hidden="true">🙈</span>
-              <span class="htext">自分の数字は自分にしか見えません<span class="hsub">👀 仲間の数字は分かりません</span></span>
+              <span class="htext">自分の数字は自分にしか見えません</span>
             </div>
             <div class="fig" role="img" aria-label="図：自分のタイルは数字が見え、仲間のタイルは裏向きで見えない">
               <span class="fig-group">
@@ -1708,10 +1783,10 @@
                 <span class="fig-label">💡 教えてもらった青い数字＝ヒント</span>
               </span>
             </div>
-            <div class="turn-head"><span class="t-arrow" aria-hidden="true">➡️</span>自分の番になったら</div>
+            <div class="turn-head"><span class="t-arrow" aria-hidden="true">➡️</span>どうやってコードを切るの？</div>
             <div class="act">
               <span class="act-head">✂️ 2人での切断</span><br>
-              自分の持っている数字と同じだと思う仲間の数字を指して <span class="say">「これは〇(数字)ですか？」</span>と🎯宣言　<span class="hl-win">当たれば2本とも切れます！</span>　<span class="hl-miss">⚠️外れたら起爆装置が1進んで　本当の数字が公開されます</span>
+              自分の持っている数字と同じだと思う仲間の数字を指して <span class="say">例：「これは7ですか？」</span>と🎯宣言<br><span class="hl-win">当たれば2本とも切れます！</span>　<span class="hl-miss">⚠️外れたら起爆装置が1進んで　本当の数字が公開されます</span>
               <div class="fig" role="img" aria-label="図：同じ数字を当てれば2本とも切れ、外れると起爆装置が1進んで本当の数字が公開される">
                 <div class="fig-split">
                   <div class="fig-branch ok">
@@ -1775,7 +1850,7 @@
             </div>
             <div class="boom">
               <span class="b-icon" aria-hidden="true">⚠️</span>
-              <span>起爆装置が最後まで進んだら<span class="hl-boom">💥爆発して失敗</span>です…</span>
+              <span>人数＋1回ミスしたら<span class="hl-boom">💥爆発して失敗</span>です…</span>
             </div>
             <div class="fig" role="img" aria-label="図：起爆装置のゲージが最後まで進むと爆発">
               <span class="fig-gauge" aria-hidden="true">
@@ -1788,27 +1863,21 @@
               <span class="hicon" aria-hidden="true">🔢</span>
               <span class="htext">数字は小さい順に並んでいます　その並びもヒントです</span>
             </div>
-            <div class="fig" role="img" aria-label="図：タイルは左から右へ小さい順に並んでいる">
+            <div class="fig" role="img" aria-label="図：タイルは左から右へ1から6の順に並び、右へ行くほど大きくなる">
               <span class="fig-tiles">
+                <span class="mtile"><span class="m-num">1</span><span class="m-wire"></span></span>
                 <span class="mtile"><span class="m-num">2</span><span class="m-wire"></span></span>
-              </span>
-              <span class="fig-lt" aria-hidden="true">＜</span>
-              <span class="fig-tiles">
+                <span class="mtile"><span class="m-num">3</span><span class="m-wire"></span></span>
+                <span class="mtile"><span class="m-num">4</span><span class="m-wire"></span></span>
                 <span class="mtile"><span class="m-num">5</span><span class="m-wire"></span></span>
+                <span class="mtile"><span class="m-num">6</span><span class="m-wire"></span></span>
               </span>
-              <span class="fig-lt" aria-hidden="true">＜</span>
-              <span class="fig-tiles">
-                <span class="mtile"><span class="m-num">9</span><span class="m-wire"></span></span>
-              </span>
-              <span class="fig-lt" aria-hidden="true">＜</span>
-              <span class="fig-tiles">
-                <span class="mtile"><span class="m-num">12</span><span class="m-wire"></span></span>
-              </span>
+              <svg class="fig-curve-arrow" viewBox="0 0 72 56" aria-hidden="true" focusable="false"><path d="M8 48 C28 48 44 40 55 17" fill="none" stroke="#05090f" stroke-width="12" stroke-linecap="round"/><path d="M8 48 C28 48 44 40 55 17" fill="none" stroke="#ffc81f" stroke-width="7.5" stroke-linecap="round"/><polygon points="66,3 45,9 57,25" fill="#ffc81f" stroke="#05090f" stroke-width="3" stroke-linejoin="round"/></svg>
               <span class="fig-label">左 → 右で大きくなる</span>
             </div>
             <p class="finale">
               <span class="f-line1">🗺️ ミッションごとに新たなルールが追加？！</span>
-              <span class="f-line2">🏁 全66ステージをクリアせよ！</span>
+              <span class="f-line2">全66ステージをクリアせよ！</span>
             </p>
             <div class="fig" role="img" aria-label="図：ミッション1から66まで進んでいく">
               <span class="fig-stages">
@@ -1819,7 +1888,7 @@
                 <span class="fig-stage">M3</span>
                 <span class="fig-dots" aria-hidden="true">……</span>
                 <span class="fig-arrow" aria-hidden="true">➜</span>
-                <span class="fig-stage last">🏁 M66</span>
+                <span class="fig-stage last">💀 M66</span>
               </span>
             </div>
           </div>
@@ -1830,7 +1899,7 @@
       <section id="playView" class="hidden">
         <div class="statusbar">
           <div class="status-top">
-            <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;"><span id="stMission" class="badge gray"></span><span id="stAttempt" style="font-size:.78rem; font-weight:700; color:var(--muted);"></span><span class="status-code" id="stCode"></span></span>
+            <span class="status-left"><span id="stMission" class="badge gray"></span><span id="stAttempt" style="font-size:.78rem; font-weight:700; color:var(--muted);"></span></span><span class="status-code" id="stCode"></span>
           </div>
           <div id="syncWarn"></div>
           <div class="turn-row"><div class="turn-line" id="stTurn"></div></div>
@@ -1896,9 +1965,7 @@
 
         <div class="panel" id="equipPanel">
           <h2>装備カード</h2>
-          <h3 id="detectorHead">フツーノ探知機（全員1回ずつ）</h3>
-          <div id="detectorList"></div>
-          <div id="equipList"></div>
+          <div id="equipGrid"><div id="detectorList"></div><div id="equipList"></div></div>
         </div>
 
         <div class="panel">
@@ -2037,10 +2104,10 @@
       { id: "M27", name: "M27 コード遊び", equip: true, rules: "準備: 例外的に、このミッションでは隊長だけを決め、キャラクターカードは配らない。その通り……君たちはこのミッションでは「フツーノ探知機」を持っていない！装備7（非常電池）を引いた場合、別のカードに置き換える。2人ゲームでは、ゲームの準備中、隊長は情報トークンを置かない。ルール: 最初の2本の黄コードが切断されたらすぐに、以下のステップを実行する。1 プレイ人数に等しい枚数の情報トークンをランダムに取り、表向きで横1列に並べて置く。2 各プレイヤーは（隊長から始めて時計回り順に）これらのトークンのうち1枚を選び、手札の外側に正しく置く（その数値のコードを持っていない場合、手札の脇に置く）。", tpText: "2人ゲームでは準備中、隊長は情報トークンを置かない（配線変更なし）", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} },
       { id: "M28", name: "M28 ラジネス隊長", equip: true, rules: "準備: キャラクターカードを配ったあと、隊長（今回は「ラジネス隊長」と呼ばれる）は自分のキャラクターカードを箱に戻す。そのプレイヤーは「フツーノ探知機」を持たない。ルール: ラジネス隊長は装備カードを使うことはできない。また、隊長は個人装備も持っていないことを忘れないように！ラジネス隊長が2人での切断に失敗した場合、爆弾は即座に爆発する。ラジネス隊長は装備2（イレカエレシーバー）と8（なんでもレーダー）の効果に参加することはできる。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[2,2],yellow:[4,4],tpRed:[3, 3],tpYellow:[4, 4]} },
       { id: "M29", name: "M29 間違った数値", equip: true, rules: "準備: Numberカードをよく混ぜ、各プレイヤーに裏向きで2枚ずつ（隊長の右隣のプレイヤーには3枚）配り、残りを裏向きの山札にしてテーブル上に置く。各プレイヤーは自分のカードを秘密裏に見る。2人ゲームでは、ゲームの準備中、隊長は情報トークンを置かない。ルール: 各プレイヤーの手番は以下のように進行する。1 手番プレイヤーの右隣のプレイヤーは、自分のNumberカードのうち1枚を裏向きでテーブル上に置く。2 手番プレイヤーは通常通りに手番を実行する。3 裏向きで置かれたNumberカードを表向きにする。手番プレイヤーがその数値のコードを切断していた場合、起爆ダイヤルが1スペース進む。4 手番プレイヤーはそのNumberカードを得る。同じ数値の4本のコードが切断されたら、対応するNumberカードを捨て札にする。Numberカードが1枚だけになったプレイヤーは、山札から別のカードを1枚得る（その数値のコードがすべて切断されている場合、捨て札にして引き直す）。切断すべきコードの数値が1つだけになったとき、最後のNumberカードを即座に捨て札にする。装備を使って複数のコードを指し示した場合、実際に切断されたコードの数値が公開されたNumberカードと一致したときにのみ、起爆ダイヤルを1スペース進める。自分のコードをすべて切断した人は、持っているNumberカードを山札に戻す。右隣のプレイヤーがNumberカードを持っていない場合、その人を飛ばしてその右隣のプレイヤーが代わりにカードを出す。", tpText: "2人ゲームでは準備中、隊長は情報トークンを置かない（配線変更なし）", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null} },
-      { id: "M30", name: "M30 スピードミッション！", equip: true, rules: "準備: Numberカード12枚をよく混ぜ、裏向きの山札にしてボードの横に置く。ルール: 最初の手番の前に音声ファイルを再生すること。失敗: ドカーン！幸いにも君たちは2回目のチャンスを得た！音声ファイルをもう一度再生し、もっとスピードを上げること！成功: おめでとう！警察は悪い狼に追いついて逮捕し、必要なすべての証拠を入手した。君たちの冒険は続く——「ミッション31-42」のサプライズボックスを開けること。", tpText: "カード表面に2人用ルールの記載なし", data: {blueMax:12,red:[2,1],yellow:[4,4],tpRed:null,tpYellow:null}, conf: "中" },
+      { id: "M30", name: "M30 スピードミッション！", equip: true, rules: "準備: Numberカード12枚をよく混ぜ、裏向きの山札にしてボードの横に置く。ルール: 最初の手番の前に音声ファイルを再生すること。失敗: ドカーン！幸いにも君たちは2回目のチャンスを得た！音声ファイルをもう一度再生し、もっとスピードを上げること！成功: おめでとう！警察は悪い狼に追いついて逮捕し、必要なすべての証拠を入手した。君たちの冒険は続く——「ミッション31-42」のサプライズボックスを開けること。", tpText: "カード表面に2人用ルールの記載なし", data: {blueMax:12,red:[2,1],yellow:[4,4],tpRed:null,tpYellow:null} },
       { id: "M31", name: "M31 誰もが傷ついている", equip: true, rules: "準備: 制約カードAからEの5枚を表向きでテーブル上に置く。情報トークンを置く前に、隊長から始めて時計回り順に、各プレイヤーはカードを1枚選んで表向きで手元に置く。4人以下でプレイしている場合、残った制約カードを捨て札にする。2人ゲームでは、A＋BかC＋Dの組み合わせでは選ばないことを推奨する。ルール: 各プレイヤーは自分の制約を適用しなければならない。自分の手番開始時に自分の制約を適用することができなくなったとき、そのプレイヤーは制約カードを裏返し、以降は通常通りにプレイする。制約カードを裏返したあとで装備2（イレカエレシーバー）によって制約を守れるコードを得たとしても、そのプレイヤーは制約を無視して通常どおりにプレイする。", tpText: "赤はこの3本のうち2本。2人ゲームでは、A＋BかC＋Dの組み合わせでは選ばないことを推奨", data: {blueMax:12,red:[3,2],yellow:null,tpRed:null,tpYellow:null} },
       { id: "M32", name: "M32 いたずら者の攻撃！", equip: true, rules: "準備: 制約カード12枚をよく混ぜ、裏向きの山札にして置く。そのあと、1枚目のカードを表向きにする。ルール: 全プレイヤーは見えている制約を適用しなければならない。隊長の各手番開始時に、隊長は（相談したあとで）見えている制約カードを次のカードに置き換えることができる。制約のために手番プレイヤーがアクションを実行できない場合、手番プレイヤーはそう宣言して手番を飛ばす（起爆ダイヤルは進まない）。制約は赤コードの公開アクションには適用されない。（めったにないが）制約カードの山札が尽きた場合、プレイヤーは制約なしでプレイを続けることができる。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
-      { id: "M33", name: "M33 ベガスで何が起こっているのか……", equip: true, rules: "準備: すべての情報トークンを偶数／奇数トークンに置き換える。情報トークンは箱に戻す。ゲームの準備中、情報トークンの代わりに偶数／奇数トークンを置く。ルール: このミッション中は常に、情報トークンの代わりに偶数／奇数トークンを使う。これは2人での切断に失敗したときと、装備4（ヒント付箋）を使ったときに適用される。赤コードは数値を持たないので、偶数でも奇数でもない。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null}, conf: "中" },
+      { id: "M33", name: "M33 ベガスで何が起こっているのか……", equip: true, rules: "準備: すべての情報トークンを偶数／奇数トークンに置き換える。情報トークンは箱に戻す。ゲームの準備中、情報トークンの代わりに偶数／奇数トークンを置く。ルール: このミッション中は常に、情報トークンの代わりに偶数／奇数トークンを使う。これは2人での切断に失敗したときと、装備4（ヒント付箋）を使ったときに適用される。赤コードは数値を持たないので、偶数でも奇数でもない。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M34", name: "M34 ウィーケスト・リンク", equip: true, rules: "準備: 隊長を決めたあと、キャラクターカード（隊長カードを含む）をよく混ぜ、各プレイヤーに裏向きで1枚ずつ配る。このため、スタートプレイヤーが「隊長」カードを持っているとは限らない。AからEの制約カードをよく混ぜ、各プレイヤーに裏向きで1枚ずつ配る。配られなかったカードは見ないこと。各プレイヤーは自分の2枚のカードを秘密裏に見る。「隊長」カードを持っているプレイヤーは「ウィーケスト・リンク」となる。このプレイヤーは誰にもこのことを知らせず、このプレイヤーだけが自分の制約を適用する（ウィーケスト・リンクが誰か分からないように、他プレイヤーも依然として自分のカードを読む）。ルール: キャラクターカードが隠されているあいだ、プレイヤーは個人装備を持っていない。ウィーケスト・リンクは、自分の制約カードを（その内容について話すことなく）適用しなければならない。制約のため、手番中にアクションを実行することができない場合: 起爆ダイヤルを2スペース進める。全プレイヤーは制約カードとキャラクターカードを捨て札にする。他プレイヤーは制約カードを無視して通常通りにプレイする。自分の手番開始時、プレイヤーは（他プレイヤーと相談せずに）誰がウィーケスト・リンクかを指摘して、その制約を推測して説明することができる。（プレイヤーか制約、またはその両方について）間違った場合: 起爆ダイヤルを1スペース進める。（プレイヤーと制約について）正しかった場合: すべてのキャラクターカードを表向きにして使えるようにする。ウィーケスト・リンクはもう制約を適用する必要はなく、通常通りにゲームを進行する（制約カードは捨て札にする）。", tpText: "2人プレイ不可（ミッション・インポッシブル：このミッションを2人でプレイすることはできない）", data: {blueMax:12,red:[1,1],yellow:null,tpRed:null,tpYellow:null,no2p:true} },
       { id: "M35", name: "M35 つながりのない1本のコード", equip: true, rules: "準備: 赤／黄コードを青コードと共に混ぜる前に、各プレイヤーはタイルスタンドごとに1本の青コードを裏向きで得る。このコードは手札ではなく、その値に関係なくタイルスタンドの右端に置いて、その外側に「X」トークンを置かなければならない。そのあと、プレイヤーは通常通りに他のコードをよく混ぜて配る。装備2（イレカエレシーバー）を引いた場合、別のカードに置き換える。「イレカエレシーバー」を装備しているキャラクターは使わない。ルール: 「X」トークンで示されているコードは通常の方法で（2人での切断か単独での切断で）切断することができるが、4本の黄コードがすべて切断されているときにしか切断できない。装備カードを「X」コードに対して使うことはできない。「X」コードはすべての装備（個人装備、「スーパー探知機（5）」、「なんでもレーダー（8）」を含む）から無視される。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[3,2],yellow:[4,4],tpRed:[3, 3],tpYellow:[4, 4]} },
       { id: "M36", name: "M36 ヤシの木の下の混乱", equip: true, rules: "準備: Numberカードをよく混ぜて5枚引き、横1列に並べて表向きでテーブル上に置く。隊長は（相談せずに）どちらかの端に順番カード（A面）を置き、矢印を列の方に向ける。ルール: 見えているNumberカードの数値を持つコードは、順番カード上の矢印で示されている順番で切断しなければならない。順番カードが向いている1つ目の数値のコードを2本切断するたびに、そのプレイヤーはその数値カードを取り除いて、順番カードをカード列のどちらの端に置くかを（他プレイヤーと相談せずに）選ぶことができる。5枚のNumberカード以外の数値のコードは、任意の順番で切断することができる。", tpText: "赤はこの3本のうち2本・黄×4", data: {blueMax:12,red:[3,1],yellow:[2,2],tpRed:[3, 2],tpYellow:[4, 4]} },
@@ -2049,9 +2116,9 @@
       { id: "M39", name: "M39 4本の高貴なコード", equip: true, rules: "準備: 装備カードをボード上に置かない。Numberカードをランダムに1枚取り、ボード上にある1つ目の装備スペースに表向きで置く。Numberカードをランダムに8枚取り、裏向きの山札にしてボードの横に置く。情報トークンを選ぶ代わりに、各プレイヤーは情報トークンをランダムに1枚得て、対応する手札の外側に置く（その数値のコードを持っていない場合、脇に置く）。「黄」情報トークンを引いた場合、引き直す。ルール: 見えているNumberカードに対応している4本のコードは同時に切断しなければならない。このミッションの特殊アクション: Numberカードの数値のコードを（個人装備を使わずに）4本指し示して切断する。その数値のコードを自分が持っていなくても実行できる。失敗した場合、爆弾は爆発する。特殊アクションが実行されるまで、各ラウンド終了時（隊長の次の手番の前）に、山札内のNumberカードのうち1枚を捨て札にする。特殊アクションが実行されたら、隊長から始めて時計回り順に、山札内に残っているすべてのNumberカードを1枚ずつ裏向きで配る。そのあと、各プレイヤーは受け取ったNumberカードに対応している手札の外側に情報トークンを1枚置く。プレイヤーの手札にないコードの、またはもう持っていないコードのNumberカードを引いた場合、この効果を無視する。その数値の情報トークンがない場合、この効果を無視する。FAQエラッタ: 初期のNumberカードは「任意の1枚」ではなく「ランダムに選んだ1枚」を1つ目の装備スペースに表向きで置く。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[3,2],yellow:[4,4],tpRed:[3, 3],tpYellow:[4, 4]} },
       { id: "M40", name: "M40 ダイ・ハード", equip: true, rules: "準備: すべての情報トークンを×1、×2、×3トークンおよび偶数／奇数トークンに置き換える。情報トークンは箱に戻す。ゲームの準備中、隊長は情報トークンの代わりに×1、×2、×3トークンを1枚置く。そのあと、隊長の左隣のプレイヤーは情報トークンの代わりに偶数／奇数トークンを1枚置く。その次のプレイヤーは再び×1、×2、×3トークンを使い……というように、全プレイヤーが手札の外側にトークンを置くまで交互に置いていく。×1、×2、×3トークンと偶数／奇数トークンを赤コードの外側に置くことはできない。ルール: このミッション中、各プレイヤーは情報トークンの代わりに、2種類のトークンのうち1つを使う。これは2人での切断に失敗したときと、装備4（ヒント付箋）を使ったときに適用される。隊長（および、プレイ人数に応じて3番手と5番手プレイヤー）は×1、×2、×3トークンを使う。これらのトークンは、指し示しているコードの数値がそのタイルスタンド上に（すでに切断されているコードを含めて）1つか2つか3つあるということを示す。×2と×3は、同じ数値を持つ任意のコードの外側に置くことができる。2番手プレイヤー（および、プレイ人数に応じて4番手プレイヤー）は偶数／奇数トークンを使う。装備4（ヒント付箋）を使ったときには、×1、×2、×3トークンを切断されているコードの外側に置くこともできる。×1、×2、×3トークンと偶数／奇数トークンを赤コードの外側に置くことはできない。", tpText: "ゲームの準備中、隊長は情報トークンを置かない。もう1人は偶数／奇数トークンを1枚置く", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null} },
       { id: "M41", name: "M41 ラテンの爆弾", equip: true, rules: "準備: 黄コードを他のコードと一緒にせず、混ぜない。これらはおとりコードであり、各プレイヤーに裏向きで1本ずつ配る。5人ゲームでは、隊長には黄コードを配らない。起爆ダイヤルを実物カードの図のスペースに合わせる。情報トークンを選ぶ代わりに、各プレイヤーは情報トークンをランダムに1枚得て、対応する手札の外側に置く（その数値のコードを持っていない場合、脇に置く）。ヒミツ底の装備を引いた場合、別のカードに置き換える。ルール: 黄コード（おとりコードと呼ばれる）は通常の手段では切断できず、1本ずつ切断する。このミッションの特殊アクション: 自分の手番中、プレイヤーはチームメイトのおとりコード（黄コード）を1本だけ指し示すことができる。成功した場合、指し示した黄コードだけを公開し、起爆ダイヤルを1スペース後退させる。失敗した場合、そこに情報トークンを置き、起爆ダイヤルを1スペース進める。この特殊アクションで指し示したコードが赤コードだった場合、爆弾が爆発する。手札におとりコード（および赤コード）しかない場合、そのプレイヤーは手番を飛ばす。", tpText: "赤はこの3本のうち2本・黄×2", data: {blueMax:12,red:[3,1],yellow:null,tpRed:[3, 2],tpYellow:null,yPer:true} },
-      { id: "M42", name: "M42 これはどういう類のサーカスだ？", equip: true, rules: "音声ミッション。君たちの周囲にいくらかスペースを作り、ショーを始めよう！最初の手番の前に音声ファイルを再生すること。失敗: ショーの反応は冷ややかだった……ふざけるのはやめて、ショーをもう一度始めよう！成功: 君たちはその演目を堂々とやり遂げた！しかし、気をつけるように。次の悪党はユーモアのセンスがないかもしれない……「ミッション43-54」のサプライズボックスを開けること。切断に関する追加ルールはない。", tpText: "カード表面に2人用ルールの記載なし", data: {blueMax:12,red:[3,1],yellow:[4,4],tpRed:null,tpYellow:null}, conf: "中" },
-      { id: "M43", name: "M43 ロボットのナノ", equip: true, rules: "準備: ロボットのナノをボード上のスペース1に置く。コードを配るとき、表面を見ずにコードをナノの上に置く（2人ゲーム：5本、3／4人ゲーム：4本、5人ゲーム：3本）。2人ゲームでは準備中、隊長は自分の情報トークンをランダムに引く。ルール: 各プレイヤーの手番終了時、ナノは1スペース進む。スペース12に到達したとき、ナノは方向転換して次はスペース11に戻る、というように繰り返す。ナノがいるスペースの数値に対応しているコードを切断したとき、手番プレイヤーはナノ上に置かれているコードを1本得て、他プレイヤーに見せずに手札内の適切な位置に置く（スタンド2台持ちのプレイヤーは、どちらのスタンドに置くか選ぶ）。勝利するには、ナノ上にあるものを含めてすべてのコードを切断したうえで赤コードを公開する必要がある。装備11（いつでもコーヒー）を使っても、ナノが前進するのを止めることはできない。", tpText: "2人ゲームでは準備中、隊長は自分の情報トークンをランダムに引く", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null}, conf: "中" },
-      { id: "M44", name: "M44 水中圧力", equip: true, rules: "準備: プレイヤーごとに酸素トークン2枚をリザーブエリアに置く（例：3人ゲームでは6枚）。装備10（ドッチカアタ・レイ）を引いた場合は別のカードに置き換え、「ドッチカアタ・レイ」を装備している新たなキャラクターカードは使わない。ルール: 切断アクションを実行するとき、プレイヤーは最初に、その数値のゾーンに対応する枚数の酸素トークン（コード1〜4：1枚、コード5〜8：2枚、コード9〜12：3枚）をリザーブから取らなければならない。隊長の手番開始時、すべての酸素トークンをリザーブエリアに戻す。充分な酸素トークンがないためにアクションを実行できない場合、手番プレイヤーは手番を飛ばし、起爆ダイヤルを1スペース進める。酸素節約のため手番を実行したくない場合も、手番を飛ばして起爆ダイヤルを1スペース進めることができる（装備9（万能氷）は、その手番スキップ時の起爆ダイヤルの進行を無視するために使うことができる）。意思疎通：水中にいるためプレイヤーは話すことができない。認められているサインは1つだけ（さらなる酸素が必要な場合に親指を立てる）。", tpText: "赤はこの3本のうち1本", data: {blueMax:12,red:[3,1],yellow:null,tpRed:null,tpYellow:null}, conf: "中" },
+      { id: "M42", name: "M42 これはどういう類のサーカスだ？", equip: true, rules: "音声ミッション。君たちの周囲にいくらかスペースを作り、ショーを始めよう！最初の手番の前に音声ファイルを再生すること。失敗: ショーの反応は冷ややかだった……ふざけるのはやめて、ショーをもう一度始めよう！成功: 君たちはその演目を堂々とやり遂げた！しかし、気をつけるように。次の悪党はユーモアのセンスがないかもしれない……「ミッション43-54」のサプライズボックスを開けること。切断に関する追加ルールはない。", tpText: "カード表面に2人用ルールの記載なし", data: {blueMax:12,red:[3,1],yellow:[4,4],tpRed:null,tpYellow:null} },
+      { id: "M43", name: "M43 ロボットのナノ", equip: true, rules: "準備: ロボットのナノをボード上のスペース1に置く。コードを配るとき、表面を見ずにコードをナノの上に置く（2人ゲーム：5本、3／4人ゲーム：4本、5人ゲーム：3本）。2人ゲームでは準備中、隊長は自分の情報トークンをランダムに引く。ルール: 各プレイヤーの手番終了時、ナノは1スペース進む。スペース12に到達したとき、ナノは方向転換して次はスペース11に戻る、というように繰り返す。ナノがいるスペースの数値に対応しているコードを切断したとき、手番プレイヤーはナノ上に置かれているコードを1本得て、他プレイヤーに見せずに手札内の適切な位置に置く（スタンド2台持ちのプレイヤーは、どちらのスタンドに置くか選ぶ）。勝利するには、ナノ上にあるものを含めてすべてのコードを切断したうえで赤コードを公開する必要がある。装備11（いつでもコーヒー）を使っても、ナノが前進するのを止めることはできない。", tpText: "2人ゲームでは準備中、隊長は自分の情報トークンをランダムに引く", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null} },
+      { id: "M44", name: "M44 水中圧力", equip: true, rules: "準備: プレイヤーごとに酸素トークン2枚をリザーブエリアに置く（例：3人ゲームでは6枚）。装備10（ドッチカアタ・レイ）を引いた場合は別のカードに置き換え、「ドッチカアタ・レイ」を装備している新たなキャラクターカードは使わない。ルール: 切断アクションを実行するとき、プレイヤーは最初に、その数値のゾーンに対応する枚数の酸素トークン（コード1〜4：1枚、コード5〜8：2枚、コード9〜12：3枚）をリザーブから取らなければならない。隊長の手番開始時、すべての酸素トークンをリザーブエリアに戻す。充分な酸素トークンがないためにアクションを実行できない場合、手番プレイヤーは手番を飛ばし、起爆ダイヤルを1スペース進める。酸素節約のため手番を実行したくない場合も、手番を飛ばして起爆ダイヤルを1スペース進めることができる（装備9（万能氷）は、その手番スキップ時の起爆ダイヤルの進行を無視するために使うことができる）。意思疎通：水中にいるためプレイヤーは話すことができない。認められているサインは1つだけ（さらなる酸素が必要な場合に親指を立てる）。", tpText: "赤はこの3本のうち1本", data: {blueMax:12,red:[3,1],yellow:null,tpRed:null,tpYellow:null} },
       { id: "M45", name: "M45 我がコード、我が戦い！", equip: true, rules: "準備: Numberカード12枚を裏向きの山札にする。装備10（ドッチカアタ・レイ）と装備11（いつでもコーヒー）を引いた場合は別のカードに置き換え、「ドッチカアタ・レイ」を装備している新たなキャラクターカードは使わない。ルール: プレイヤーは時計回り順ではプレイしない。各手番ごとに隊長はNumberカードを1枚引く。最初に「チョキン！」と言ったプレイヤー（隊長でも可）が、その数値のコードを切断しなければならない。ある数値の4本のコードが切断されたら、対応するNumberカードを捨て札にする。山札が尽きた場合、捨て札を混ぜ直す。「チョキン！」と言ったのに対応する数値のコードを持っていなかったり、手がかりを与える発言（「その数値のコードは切りたくないな」など）があった場合、起爆ダイヤルを1スペース進める。誰も「チョキン！」と言わない場合、隊長が1人選ぶ（自分でも可）。そのプレイヤーがその数値のコードを持っていない場合、そのプレイヤーの任意のコードの外側に情報トークンを1枚置き、起爆ダイヤルを1スペース進める。赤コードしか持っていないプレイヤーはいつでも「チョキン！」と言って赤コードの公開アクションを実行できる。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M46", name: "M46 エージェント007", equip: true, rules: "準備: 黄コードは数値指定の4本（5.1／6.1／7.1／8.1）を使う。装備7（非常電池）を引いた場合は別のカードに置き換える。2人ゲームでは準備中、隊長は情報トークンを置かない。ルール: 4本の（00）7コードは最後に切断しなければならない。特殊アクション: 手番開始時、手札に「7」コードしかないとき、そのプレイヤーは4本すべての「7」コードを同時に切断しなければならない。失敗した場合、爆弾が爆発する。他の数値のコードを切断しようとしているときに「7」コードが早い段階で見つかった場合、それは単に失敗とみなされる（通常どおり処理され、情報トークンを置き、起爆ダイヤルを1スペース進める）。", tpText: "2人ゲームでは準備中、隊長は情報トークンを置かない", data: {blueMax:12,red:null,yellow:[4,4],tpRed:null,tpYellow:null,yFixed:[5.1,6.1,7.1,8.1]} },
       { id: "M47", name: "M47 会計を頼む！", equip: true, rules: "準備: Numberカード12枚をすべて表向きで並べてテーブル上に置く。装備10（ドッチカアタ・レイ）を引いた場合は別のカードに置き換え、「ドッチカアタ・レイ」を装備している新たなキャラクターカードは使わない。ルール: コードを切断するために、プレイヤーはNumberカードを2枚選び、その和か差に対応するコードを切断して、そのあとそれらのカードを捨て札にする。見えているカードがテーブル上にない場合、捨て札を取って12枚すべてを再びテーブル上に広げて置く。アクションを実行することができない（またはしたくない）場合、そのプレイヤーは任意のNumberカードを2枚捨て札にして、起爆ダイヤルを1スペース進める。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
@@ -2072,8 +2139,8 @@
       { id: "M62", name: "M62 アルマゲドンのルーレット", equip: true, rules: "準備: プレイ人数に等しい枚数のNumberカードをランダムに取り、表向きでテーブル上に置く。起爆ダイヤルを実物カードの図のスペースに合わせる。ルール: 見えているNumberカードのうち1枚のコードを4本切断するたびに、起爆ダイヤルを1スペース後退させる。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M63", name: "M63 タイタニックⅡ号", equip: true, rules: "準備: 隊長はプレイ人数に応じた枚数の酸素トークンを手元に置く（2人ゲーム：14枚、3人ゲーム：18枚、4人ゲーム：24枚、5人ゲーム：30枚）。装備10（ドッチカアタ・レイ）を引いた場合は別のカードに置き換え、「ドッチカアタ・レイ」を装備している新たなキャラクターカードは使わない。ルール: 切断アクションを実行するために、プレイヤーは切断したいコードの数値に等しい枚数の酸素トークンをリザーブエリアに置かなければならない。手番終了時、手番プレイヤーは持っているすべての酸素トークンを左隣のプレイヤーに渡す。各ラウンドのあと、隊長はリザーブにあるすべての酸素トークンを取って手番を始める。隊長が自分のすべてのコードを切断しているか、装備11（いつでもコーヒー）を使ったためにアクションを実行しない場合、次のプレイヤーが酸素トークンを取る。充分な酸素トークンを持っていないためにアクションを実行できない場合、そのプレイヤーは手番を飛ばし、起爆ダイヤルを1スペース進める。必要な酸素を持っている場合は必ず手番を実行しなければならない。意思疎通：水中にいるためプレイヤーは話すことができない。認められているサインは1つだけ（さらなる酸素が必要な場合に親指を立てる）。", tpText: "赤×3。酸素はキャプテンが持つ: 2人時 14個（3人: 18個、4人: 24個、5人: 30個）", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M64", name: "M64 おとりコードの帰還", equip: true, rules: "準備: コードを配ったとき、各プレイヤーは自分のコードのうち2本を反転させ、その数値をチームメイトの方に向ける（自分ではその数値を見ない）。チームメイトの指示に従って、各プレイヤーは反転させたコードのうち数値が小さい方を手札の左端に置き、数値が大きい方を手札の右端に置く。装備10-10（分解銃）を引いた場合は別のカードに置き換える。スタンド2台持ちでも反転させるのは2本のみで、小さい方を1台目のスタンドの左端に、大きい方を2台目のスタンドの右端に置く。ルール: M56と同じ。各プレイヤーは通常の切断アクションを使って、反転しているコードを自分のアクションで切断しなければならない（このとき装備やフツーノ探知機は使用できない。失敗したら爆発）。反転しているコードに対して装備／個人装備を使うことはできない。チームメイトの反転しているコードを使って2人での切断を実行することもできるが、その場合は起爆ダイヤルを1スペース進める。反転させたコードが赤コードであれば、赤コードだけが手札に残った時に赤コードの公開アクションを行わなければならない。", tpText: "赤×2", data: {blueMax:12,red:[1,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
-      { id: "M65", name: "M65 数本のコードを引っ張る", equip: true, rules: "準備: Numberカードを裏向きで均等に配り、各プレイヤーの手元に表向きで置く。5人ゲームでは、隊長とその左隣のプレイヤーは他のプレイヤーより1枚多くなる。装備10（ドッチカアタ・レイ）を引いた場合は別のカードに置き換え、「ドッチカアタ・レイ」を装備している新たなキャラクターカードは使わない。2人ではプレイできない。ルール: 切断アクションを実行するために、プレイヤーは自分のNumberカードのうち1枚に対応しているコードを切断しようとしなければならない。自分の数値カードに対応しているコードが手札にない場合、手番プレイヤーは手番を飛ばし、起爆ダイヤルを1スペース進める。いずれの場合も、手番終了時、手番プレイヤーは自分のNumberカードのうち1枚を選んで任意のチームメイトに渡さなければならない。ある数値の4本のコードが切断されたとき、その数値カードを裏向きにする（裏向きのカードを渡すこともできる）。装備11（いつでもコーヒー）は手番全体を飛ばす。", tpText: "2人プレイ不可（カードに「MISSION IMPOSSIBLE. Not playable with 2 Minesweepers.」と明記）", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null,no2p:true}, conf: "中" },
-      { id: "M66", name: "M66 ビッグボス！", equip: true, rules: "準備: 隠れ家カードをボードの横に置き、ボムバスターズ駒をヘリコプターマスに置く。制約カードA〜Eをよく混ぜ、ランダムに4枚を表向きにして隠れ家カードの各辺に隣接させて置き、5枚目のカードを表向きでテーブル上に置き、「アクション」の制約とする。最初の手番を始める前に音声ファイルを再生する（このツールの音声プレイヤーでMission66.mp3を再生できる）。ルール: 切断アクションを実行したあと（成功か失敗かは問わない）、プレイヤーはボムバスターズ駒を、条件を満たした任意の制約の方向に移動させなければならない（例：「10」コードを切断した場合、「偶数」か「7〜12」の方向に移動させる）。黄コードは指示されたときにのみ切断することができる。壁を横切ることはできない。可能なすべての移動が壁に阻まれる場合、駒を今あるマスに残しておく。縞模様（網掛け）のマスでは、ミッション中に説明されたアクションを実行するために、「アクション」の制約の条件を満たした切断を行う必要がある。単独での切断でコードを4本切断した場合、その数値のコードを個別に2回切断したと見なされ、対応している制約に応じて移動かアクション（またはその両方）を実行する。「アクション」記号のマス：プレイヤーは「アクション」の制約に対応しているコードの切断に成功しなければならない（駒は移動させない）。階段記号のマス：隠れ家カードを裏返して階層を変更し、階段マスに駒を置く（北＝「N」の向きを維持する）。起爆記号のマス：起爆ダイヤルを1スペース進める。FAQ: 成功失敗に関わらず、切断アクションを行った後、制約を守ったいずれかの方向に駒を1マス進めなければならない。網掛けのマスでは「アクション」の制約に対応したコードを切断しない限り次の指示に進めず、そのマスでは成功失敗に関わらず駒は移動できない。持っていないコードの切断を指示された場合は標準ルールとは異なり、他のプレイヤーのコード2本を指定して合っていれば切断することができる。両方間違っていた場合、選んだ2本のうち1本に情報トークンを置き、起爆ダイヤルを進める。", tpText: "カード表面に専用条項なし（表面下部はバンカー配置図）", data: {blueMax:12,red:[2,2],yellow:[2,2],tpRed:null,tpYellow:null}, conf: "中" },
+      { id: "M65", name: "M65 数本のコードを引っ張る", equip: true, rules: "準備: Numberカードを裏向きで均等に配り、各プレイヤーの手元に表向きで置く。5人ゲームでは、隊長とその左隣のプレイヤーは他のプレイヤーより1枚多くなる。装備10（ドッチカアタ・レイ）を引いた場合は別のカードに置き換え、「ドッチカアタ・レイ」を装備している新たなキャラクターカードは使わない。2人ではプレイできない。ルール: 切断アクションを実行するために、プレイヤーは自分のNumberカードのうち1枚に対応しているコードを切断しようとしなければならない。自分の数値カードに対応しているコードが手札にない場合、手番プレイヤーは手番を飛ばし、起爆ダイヤルを1スペース進める。いずれの場合も、手番終了時、手番プレイヤーは自分のNumberカードのうち1枚を選んで任意のチームメイトに渡さなければならない。ある数値の4本のコードが切断されたとき、その数値カードを裏向きにする（裏向きのカードを渡すこともできる）。装備11（いつでもコーヒー）は手番全体を飛ばす。", tpText: "2人プレイ不可（カードに「MISSION IMPOSSIBLE. Not playable with 2 Minesweepers.」と明記）", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null,no2p:true} },
+      { id: "M66", name: "M66 ビッグボス！", equip: true, rules: "準備: 隠れ家カードをボードの横に置き、ボムバスターズ駒をヘリコプターマスに置く。制約カードA〜Eをよく混ぜ、ランダムに4枚を表向きにして隠れ家カードの各辺に隣接させて置き、5枚目のカードを表向きでテーブル上に置き、「アクション」の制約とする。最初の手番を始める前に音声ファイルを再生する（このツールの音声プレイヤーでMission66.mp3を再生できる）。ルール: 切断アクションを実行したあと（成功か失敗かは問わない）、プレイヤーはボムバスターズ駒を、条件を満たした任意の制約の方向に移動させなければならない（例：「10」コードを切断した場合、「偶数」か「7〜12」の方向に移動させる）。黄コードは指示されたときにのみ切断することができる。壁を横切ることはできない。可能なすべての移動が壁に阻まれる場合、駒を今あるマスに残しておく。縞模様（網掛け）のマスでは、ミッション中に説明されたアクションを実行するために、「アクション」の制約の条件を満たした切断を行う必要がある。単独での切断でコードを4本切断した場合、その数値のコードを個別に2回切断したと見なされ、対応している制約に応じて移動かアクション（またはその両方）を実行する。「アクション」記号のマス：プレイヤーは「アクション」の制約に対応しているコードの切断に成功しなければならない（駒は移動させない）。階段記号のマス：隠れ家カードを裏返して階層を変更し、階段マスに駒を置く（北＝「N」の向きを維持する）。起爆記号のマス：起爆ダイヤルを1スペース進める。FAQ: 成功失敗に関わらず、切断アクションを行った後、制約を守ったいずれかの方向に駒を1マス進めなければならない。網掛けのマスでは「アクション」の制約に対応したコードを切断しない限り次の指示に進めず、そのマスでは成功失敗に関わらず駒は移動できない。持っていないコードの切断を指示された場合は標準ルールとは異なり、他のプレイヤーのコード2本を指定して合っていれば切断することができる。両方間違っていた場合、選んだ2本のうち1本に情報トークンを置き、起爆ダイヤルを進める。", tpText: "カード表面に専用条項なし（表面下部はバンカー配置図）", data: {blueMax:12,red:[2,2],yellow:[2,2],tpRed:null,tpYellow:null} },
       { id: "B1", name: "ボーナス1/3 Balancing on the wire", equip: true, rules: "書き込み式カード（ペン使用）。ペアを切るたびに、カードのグリッドでその数字にチェックを入れる。各数字は（ペア1回分として）2回現れ、プレイヤーはどちらの出現にチェックするか選べる。値の4本全てを切る（単独解除）と両方にチェックが入る。ラインが完成したら、そのラインのアクションを必ず実行する: 起爆装置ダイヤルを+1ステップ進めるか、−1ステップ戻すか（印刷された対応表による: ラインのペア数字は 1/J, 2/12, 3/11, 4/10, 5/9, 6/8, 7/7, 8/1, 9/2, 10/3, 11/4, 12/5, J/6 で、+1/−1が交互。J＝黄ワイヤーのペア）。ダイヤルがドクロに到達するか、開始エリアより後ろに戻ると（人数による）爆発する。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} },
       { id: "B2", name: "ボーナス2/3 Parallel wires", equip: true, rules: "書き込み式カード。チェックできるのは、その数字がラインの中で「アクセス可能」なワイヤーだけ——ライン内で最も左にある未チェックの数字。ペアを切る: その数字が最も左の未チェックであるラインのいずれかでチェックする。単独解除の例外: 値の4本全てを切ると、対応する2つの数字の両方にチェックできる（片方がアクセス不可でもよいが、少なくとも1つはアクセス可能でなければならない）。ラインはどの順序で始めてもよい。ラインを完成させるとコーヒーを1つ得る。切れるワイヤーがない（アクセス可能なワイヤーがない）プレイヤーは、起爆装置を1ステップ進めるか、コーヒーを使わなければならない。コーヒー: 手番開始時にアクセス可能なコーヒーにチェックを入れることで手番をスキップし、次のプレイヤーを指名できる。開始時にコーヒー1つが無料で使える。印刷されたライン: (1,12,8,2,J), (6,2,11,7,3), (10,7,3,10,6), (5,11,8,4,9), (12,4,1,9,5)。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[2,2],tpRed:null,tpYellow:null} },
       { id: "B3", name: "ボーナス3/3 Dangerous liaisons", equip: true, rules: "書き込み式カード。セットアップ: Infoトークンを置いた後、最初のプレイヤーがSTARTマスと「カートリッジ」（2マスの組）の間に線を1本引く。時計回りの次の2人も同様にし、常に3本の線が引かれる。カートリッジはSTARTと線でつながっていればアクセス可能。切断できるのはSTARTからアクセス可能なカートリッジ内の数字のワイヤーのみ。ペアを切る: アクセス可能なカートリッジ内にある場合に限り、任意のマスでその数字にチェックする。カートリッジの最後の数字にチェックすると、（他の者と相談せずに）STARTからカートリッジへの新しい線を引く権利を得る。カートリッジ内の2つの数字の間に順序はない。単独解除の注意: 対応する両方の数字がアクセス可能でなければならない。コーヒーまたはBonusがチェック済みカートリッジに接続されると、それもアクセス可能になる。切れないプレイヤーは起爆装置を1ステップ進めるか、コーヒーを使う（コーヒー＝手番開始時にアクセス可能なコーヒーにチェックして手番をスキップし、次のプレイヤーを指名）。印刷されたカートリッジ例: (5,6)+コーヒー, (1,11), (5,12), (2,10)+Bonus, (3,9), (6,7), (4,8)+Bonus, (2,8)+コーヒー, (1,12), (4,11), (3,10)+コーヒー, (J,J), (7,9)+Bonus。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} }
@@ -2626,7 +2693,7 @@
       var mg = $("missionGrid"); mg.innerHTML = "";
       MISSIONS.slice(missionPage * MISSION_PAGE_SIZE, missionPage * MISSION_PAGE_SIZE + MISSION_PAGE_SIZE).forEach(function (m) {
         var b = document.createElement("button");
-        b.type = "button"; b.className = "mission-card";
+        b.type = "button"; b.className = "mission-card" + (m.id === "M66" ? " m66-boss" : "");
         b.setAttribute("aria-pressed", setup.mission === m.id ? "true" : "false");
         var nm = document.createElement("div"); nm.className = "m-name"; nm.textContent = m.name;
         var ds = document.createElement("div"); ds.className = "m-desc"; ds.textContent = m.data ? dataDesc(m, setup.players) : m.desc;
@@ -2645,7 +2712,6 @@
           "<div class='md-comp'>構成（" + setup.players + "人時）：" + missionCompText(sel, setup.players) + "</div>";
         if (sel.rules) mdHtml += "<p class='rules-text'><strong>特殊ルール：</strong>" + sel.rules + "</p>";
         if (hasTwoPlayerRule(sel.tpText)) mdHtml += "<p><strong>2人用ルール：</strong>" + sel.tpText + "</p>";
-        if (sel.conf === "中") mdHtml += "<p class='md-conf'>※このミッションの情報は確からしさ「中」です（カード読み取りに不確かな部分があります）。</p>";
         md.innerHTML = mdHtml;
       }
       $("customPanel").classList.toggle("hidden", setup.mission !== "CUSTOM");
@@ -2675,7 +2741,7 @@
       $("standRuleSeg").classList.toggle("hidden", !showStandRule);
       $("standRuleHint").classList.toggle("hidden", !showStandRule);
       var rs = $("standRuleSeg"); rs.innerHTML = "";
-      [["honke", "本家ルールで遊ぶ"], ["teremi", "テレみルールで遊ぶ"]].forEach(function (opt) {
+      [["honke", "本家ルール"], ["teremi", "テレみルール"]].forEach(function (opt) {
         var b = document.createElement("button");
         b.type = "button";
         b.textContent = opt[1];
@@ -2768,7 +2834,6 @@
       var s = parts.join("＋") + "。";
       if (n === 2 && d.no2p) s += "2人プレイ不可。";
       else if (n !== 2 && (d.tpRed || d.tpYellow)) s += "（2人時は構成変更あり）";
-      if (m.conf === "中") s += " ※確からしさ：中";
       return s;
     }
     function missionCompText(m, n) {
@@ -3137,6 +3202,45 @@
     }
 
     /* ---------- equipment effects (the 12 physical cards; card number = unlock value) ---------- */
+    /* フツーノ探知機のイラスト (実物カードの絵の再現): 縦長の
+       グレー本体、上部の赤い持ち手と「×2」の黒い札、下部の
+       赤い丸ダイヤル、左右にコードでぶら下がるワニ口クリップ
+       (左=黒 / 右=赤)。色は濃くはっきり、輪郭は太い黒線 —
+       フィルターは使わない。 */
+    var DETECTOR_SVG =
+      '<svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="フツーノ探知機のイラスト">' +
+      '<path d="M76 126 C52 134 40 146 34 166" fill="none" stroke="#20242a" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M144 126 C168 134 180 146 186 166" fill="none" stroke="#20242a" stroke-width="5" stroke-linecap="round"/>' +
+      '<g transform="translate(12 158) rotate(28)">' +
+      '<path d="M2 2 L30 6 L32 15 L5 13 Z" fill="#26292f" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M31 6 L50 0 L52 9 L33 14 Z" fill="#454c58" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M38 3 l3 5 M45 2 l3 5" stroke="#0b0b0b" stroke-width="2"/>' +
+      '<path d="M9 5 l1 7 M16 6 l1 7" stroke="#0b0b0b" stroke-width="2"/>' +
+      '</g>' +
+      '<g transform="translate(208 158) scale(-1 1) rotate(28)">' +
+      '<path d="M2 2 L30 6 L32 15 L5 13 Z" fill="#c22412" stroke="#4d0a03" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M31 6 L50 0 L52 9 L33 14 Z" fill="#f0563f" stroke="#4d0a03" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M38 3 l3 5 M45 2 l3 5" stroke="#4d0a03" stroke-width="2"/>' +
+      '<path d="M9 5 l1 7 M16 6 l1 7" stroke="#4d0a03" stroke-width="2"/>' +
+      '</g>' +
+      '<path d="M84 54 V36 a26 20 0 0 1 52 0 V54" fill="none" stroke="#7a1408" stroke-width="14" stroke-linecap="round"/>' +
+      '<path d="M84 54 V36 a26 20 0 0 1 52 0 V54" fill="none" stroke="#e8402f" stroke-width="8" stroke-linecap="round"/>' +
+      '<rect x="72" y="50" width="76" height="120" rx="12" fill="#aeb6bf" stroke="#14181e" stroke-width="3.5"/>' +
+      '<rect x="83" y="62" width="54" height="30" rx="6" fill="#e8eef4" stroke="#14181e" stroke-width="2.5"/>' +
+      '<path d="M90 84 L98 70 M110 86 L110 68 M130 84 L122 70" stroke="#3c434c" stroke-width="2.5"/>' +
+      '<path d="M110 84 L124 72" stroke="#d92c1a" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<circle cx="110" cy="84" r="3.5" fill="#14181e"/>' +
+      '<path d="M84 104 H136 M84 112 H136" stroke="#79828d" stroke-width="3"/>' +
+      '<circle cx="110" cy="140" r="17" fill="#e0301e" stroke="#14181e" stroke-width="3.5"/>' +
+      '<circle cx="110" cy="140" r="7" fill="#a81c0d" stroke="#14181e" stroke-width="2.5"/>' +
+      '<path d="M110 140 L121 129" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<circle cx="84" cy="158" r="3" fill="#5c646d" stroke="#14181e" stroke-width="1.5"/>' +
+      '<circle cx="136" cy="158" r="3" fill="#5c646d" stroke="#14181e" stroke-width="1.5"/>' +
+      '<g transform="rotate(-4 110 16)">' +
+      '<rect x="87" y="2" width="46" height="28" rx="5" fill="#101216" stroke="#000000" stroke-width="2.5"/>' +
+      '<text x="110" y="23" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="800" fill="#ffffff">×2</text>' +
+      '</g>' +
+      '</svg>';
     var EQUIP_INFO = {
       1:  { name: "コトナルラベル", timing: "いつでも",
             effect: "隣り合う数字の違う2本のコードの前に「≠」トークンを置く。片方は切断済みでもよい。黄2本・赤2本は不可。" },
@@ -4331,13 +4435,12 @@
       // mission panel: heading shows the mission name (e.g. M1 訓練1日目)
       var mrp = $("missionRulesPanel"), mrb = $("missionRulesBody");
       $("missionRulesTitle").textContent = m.name;
-      if (!m.rules && !hasTwoPlayerRule(m.tpText) && m.conf !== "中") { mrp.classList.add("hidden"); }
+      if (!m.rules && !hasTwoPlayerRule(m.tpText)) { mrp.classList.add("hidden"); }
       else {
         mrp.classList.remove("hidden");
         var mrHtml = "";
         if (m.rules) mrHtml += "<p class='rules-text' style='margin-top:0;'>" + m.rules + "</p>";
         if (setup.players === 2 && hasTwoPlayerRule(m.tpText)) mrHtml += "<p><strong>2人用ルール：</strong>" + m.tpText + "</p>";
-        if (m.conf === "中") mrHtml += "<p style='color:var(--yellow); font-weight:700; font-size:.85rem;'>※このミッションの情報は確からしさ「中」です（カード読み取りに不確かな部分があります）。</p>";
         mrb.innerHTML = mrHtml;
       }
       // M9 priority panel: the 3 Number cards dealt by the tool
@@ -4606,8 +4709,6 @@
           }
           el.appendChild(card);
         });
-        var dhEl = $("detectorHead");
-        if (dhEl) dhEl.textContent = setup.mission === "M58" ? "フツーノ探知機（全員・手番ごとに使用可／電池切れなし）" : "フツーノ探知機（全員1回ずつ）";
         var dl = $("detectorList"); dl.innerHTML = "";
         for (var dp = 0; dp < setup.players; dp++) {
           (function (p) {
@@ -4623,7 +4724,7 @@
             var noDet34 = setup.mission === "M34" && !ensureMs().weakSolved;
             var detBlocked = sergioDet || noDet27 || lazyDet || noDet34;
             var t = document.createElement("span");
-            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='det-name'>フツーノ探知機</span><br><span class='hint' style='margin:0;'>" + (m58 ? "手番ごとに使用可（M58：回数制限なし・電池切れなし）" : play.detectorUsed[p] ? "使用済み" : "未使用（カット時、2本同時指定が可能。黄は不可）") + (sergioDet ? "（セルジオはフツーノ探知機を使えません）" : "") + (noDet27 ? "（M27：このミッションでは全員フツーノ探知機を持っていません）" : "") + (lazyDet ? "（ラジネス隊長はフツーノ探知機を持ちません）" : "") + (noDet34 ? "（M34：キャラクターカードが隠されているあいだは個人装備を持っていません）" : "") + "</span>";
+            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='det-name'>フツーノ探知機</span><br><span class='hint' style='margin:0;'>" + (m58 ? "手番ごとに使用可（M58：回数制限なし・電池切れなし）" : play.detectorUsed[p] ? "使用済み" : "例「AかBは1ですか？」ができる。黄は選べない。") + (sergioDet ? "（セルジオはフツーノ探知機を使えません）" : "") + (noDet27 ? "（M27：このミッションでは全員フツーノ探知機を持っていません）" : "") + (lazyDet ? "（ラジネス隊長はフツーノ探知機を持ちません）" : "") + (noDet34 ? "（M34：キャラクターカードが隠されているあいだは個人装備を持っていません）" : "") + "</span>";
             var b = document.createElement("button");
             b.type = "button"; b.className = "btn" + (play.detectorUsed[p] ? "" : " primary");
             b.textContent = play.detectorUsed[p] ? "未使用に戻す" : "このカードを使う";
@@ -4631,7 +4732,8 @@
             if (detBlocked && p === setup.me && !play.detectorUsed[p]) b.disabled = true;
             if (m58) b.classList.add("hidden");
             b.addEventListener("click", function () { play.detectorUsed[p] = !play.detectorUsed[p]; stampDetector(p); publishAndRender(); });
-            row.appendChild(t); row.appendChild(b);
+            var art = document.createElement("div"); art.className = "det-art"; art.setAttribute("aria-hidden", "true"); art.innerHTML = DETECTOR_SVG;
+            row.appendChild(t); row.appendChild(art); row.appendChild(b);
             dl.appendChild(row);
           })(dp);
         }
