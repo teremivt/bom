@@ -1450,7 +1450,12 @@
         font-size: .68rem; font-weight: 700; letter-spacing: .06em; color: #5a2d00;
       }
       .equip-card.detector-card {
-        background: linear-gradient(180deg, #ffb03a 0%, #f68b1f 100%);
+        /* faint radar/detector watermark behind the text: an inline
+           SVG of concentric radar rings + sweep, drawn at very low
+           opacity so it never hurts readability (no filters) */
+        background:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%233a1c00' stroke-opacity='0.14' stroke-width='3'%3E%3Ccircle cx='60' cy='60' r='52'/%3E%3Ccircle cx='60' cy='60' r='36'/%3E%3Ccircle cx='60' cy='60' r='20'/%3E%3Cpath d='M60 60 L96 24'/%3E%3C/g%3E%3Ccircle cx='82' cy='44' r='5' fill='%233a1c00' fill-opacity='0.14'/%3E%3Ccircle cx='60' cy='60' r='4' fill='%233a1c00' fill-opacity='0.16'/%3E%3C/svg%3E") right -34px bottom -34px / 190px 190px no-repeat,
+          linear-gradient(180deg, #ffb03a 0%, #f68b1f 100%);
       }
       .equip-card.detector-card::after { content: none; }
       .equip-card.detector-card > span:not(.e-val) {
@@ -1458,6 +1463,12 @@
       }
       .equip-card.detector-card > span:not(.e-val) strong { font-size: 1.05rem; color: #1c1200; }
       .equip-card.detector-card > span:not(.e-val) .hint { color: #5a3400; }
+      /* equipment name inside the card, directly under the player label (1P) */
+      .equip-card.detector-card .det-name {
+        display: inline-block; margin-top: 4px;
+        font-family: var(--head-font); font-weight: 800; font-size: 1.35rem;
+        line-height: 1.25; color: #1c1200; letter-spacing: .03em;
+      }
       /* ---- Number cards: light card face, big number in the
          centre (priority panel, deck flips, M59 rows, and every
          other .ms-card use) ---- */
@@ -1522,6 +1533,43 @@
          black tag ---- */
       .tile .info-token::after { background: #0b0c0e; }
     </style>
+    <style>
+      /* ============================================================
+         Equipment cards: Yu-Gi-Oh-style PORTRAIT cards (tall, not
+         wide) — same orange→red design, black value tag, white
+         panels and black bottom band as before, only the shape and
+         layout change. Every card is exactly the same size
+         (fixed width + the 59:86 trading-card aspect ratio), and
+         the lists lay them out in wrapping rows: as many per row
+         as fit, then onto the next row. Inside each card the
+         column runs: value tag → name panel → effect panel
+         (grows to fill; scrolls internally only if a very long
+         effect would otherwise break the uniform size) → use
+         button → black band along the bottom.
+         ============================================================ */
+      #equipList, #detectorList {
+        display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch;
+      }
+      #detectorList { margin-bottom: 14px; }
+      #equipList .equip-card, #detectorList .equip-card {
+        flex: 0 0 min(300px, 100%); width: min(300px, 100%);
+        aspect-ratio: 59 / 86; margin: 0;
+        flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px;
+        overflow: hidden;
+      }
+      /* --- shared equip cards (numbered 1–12) --- */
+      #equipList .equip-card .e-val { order: 1; flex: 0 0 auto; align-self: flex-start; }
+      #equipList .equip-card > span:not(.e-val) { order: 2; flex: 0 0 auto; width: 100%; }
+      #equipList .equip-card .e-effect {
+        order: 3; flex: 1 1 auto; min-height: 0; width: 100%;
+        margin: 0; overflow-y: auto; line-height: 1.5;
+      }
+      #equipList .equip-card .btn { order: 4; flex: 0 0 auto; width: 100%; margin: 0; }
+      #equipList .equip-card::after { order: 5; flex: 0 0 auto; width: 100%; margin-top: 0; }
+      /* --- personal equipment (detector) cards: same box, own design --- */
+      #detectorList .equip-card > span { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+      #detectorList .equip-card .btn { flex: 0 0 auto; width: 100%; margin: 0; }
+    </style>
   </head>
   <body>
     <div id="dangerVignette" aria-hidden="true"></div>
@@ -1529,7 +1577,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日07:27</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日08:03</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -1620,23 +1668,23 @@
               <span class="hicon" aria-hidden="true">🙈</span>
               <span class="htext">自分の数字は自分にしか見えません<span class="hsub">👀 仲間の数字は分かりません</span></span>
             </div>
-            <div class="fig" role="img" aria-label="図：自分のタイルは裏向きで見えず、仲間のタイルは数字が見える">
-              <span class="fig-group">
-                <span class="fig-tiles">
-                  <span class="mtile back"><span class="m-num">？</span></span>
-                  <span class="mtile back"><span class="m-num">？</span></span>
-                  <span class="mtile back"><span class="m-num">？</span></span>
-                </span>
-                <span class="fig-label me">🙈 自分（見えない）</span>
-              </span>
-              <span class="fig-arrow blue" aria-hidden="true">⇄</span>
+            <div class="fig" role="img" aria-label="図：自分のタイルは数字が見え、仲間のタイルは裏向きで見えない">
               <span class="fig-group">
                 <span class="fig-tiles">
                   <span class="mtile"><span class="m-num">4</span><span class="m-wire"></span></span>
                   <span class="mtile"><span class="m-num">8</span><span class="m-wire"></span></span>
                   <span class="mtile"><span class="m-num">11</span><span class="m-wire"></span></span>
                 </span>
-                <span class="fig-label mate">👀 仲間（見える）</span>
+                <span class="fig-label me">🙈 自分（見える）</span>
+              </span>
+              <span class="fig-arrow blue" aria-hidden="true">⇄</span>
+              <span class="fig-group">
+                <span class="fig-tiles">
+                  <span class="mtile back"><span class="m-num">？</span></span>
+                  <span class="mtile back"><span class="m-num">？</span></span>
+                  <span class="mtile back"><span class="m-num">？</span></span>
+                </span>
+                <span class="fig-label mate">👀 仲間（見えない）</span>
               </span>
             </div>
             <div class="hrow">
@@ -1825,7 +1873,8 @@
             <input type="range" id="audioSeek" min="0" max="0" step="0.1" value="0" aria-label="再生位置" />
             <span class="audio-time" id="audioTime">0:00 / 0:00</span>
           </div>
-          <p class="hint" style="margin:8px 0 0;">最初の手番の前に再生してください。再生は各端末ごとです（同期しません）。</p>
+          <p class="hint" style="margin:8px 0 0;">最初の手番の前に再生してください。再生・一時停止・再生位置は、遊んでいる全員の端末と同期します。</p>
+          <p class="hint hidden" id="audioBlockedNote" style="margin:8px 0 0; color:var(--yellow); font-weight:700;">⚠️ この端末では自動再生がブロックされました。「▶ 再生」を押すと、みんなと同じ位置から再生されます。</p>
           <audio id="audioEl" preload="metadata"></audio>
         </div>
 
@@ -2118,7 +2167,7 @@
       M16: "【ツール内】Numberカード3枚は開始時に自動で引かれ、優先順位パネルに表示されます。M9と違い、前の値の4本全てを切るまで次はロックされます。手番の人の残りの未切断コードがロック中の値だけになった場合（赤の公開もできない場合）は、パネルに警告が出て爆発判定になります。",
       M17: "【ツール内】セルジオ・エル・ミトーは開始時に自動で決まり、補助パネルに全員共通で表示されます。セルジオのInfoトークンは全員に偽情報（≠）として表示されます。セルジオ本人の画面では、装備カードとフツーノ探知機の使用ボタンが押せません。準備の公開は、セルジオだけ2枚までミスになりません（偽物のトークン2枚分）。",
       M18: "【ツール内】Numberカードの山は自動で作られ、補助パネルで「次のカードをめくる」操作が全員に同期されます（4本切断済みの値は自動で捨て札になります）。なんでもレーダー（装備8）は最初から使用可能です。手番マーカーは手番プレイヤーの左隣へ進みます（切断を実行した人基準ではありません）。",
-      M19: "【ツール内】音声はプレイ画面の音声プレイヤーで再生してください（各端末でのローカル再生で、同期はしません）。最初の手番の前に再生すること。切断に関する追加ルールはありません。",
+      M19: "【ツール内】音声はプレイ画面の音声プレイヤーで再生してください（再生・一時停止・再生位置は全員の端末と同期します）。最初の手番の前に再生すること。切断に関する追加ルールはありません。",
       M20: "【ツール内】各スタンドのXコードは「最後に配られた1本」として自動で決まり、数値順に並べ替えずスタンドの右端に置かれ、タイルに「X」マークが付きます。Xコードは装備の対象になりません。装備2（イレカエレシーバー）は配布時に自動で別のカードに差し替えられます。",
       M21: "【ツール内】情報トークンは数字の代わりに偶数／奇数で表示されます（青コードのみ。赤・黄は従来通り四角トークンで、赤コードは偶数でも奇数でもありません）。",
       M22: "【ツール内】補助パネルに「自分の手札にない数値」の一覧が出るので、そこから2つ選んでトークンとして置けます（スタンド2台持ちは各スタンドの脇に1枚ずつの扱い）。黄2本目が切れたら、パネルのボタンで各プレイヤーのトークンを左隣へ渡す処理ができます。",
@@ -2129,7 +2178,7 @@
       M27: "【ツール内】このミッションでは全員フツーノ探知機を持っていないため、探知機は全員分使用できません。装備7（非常電池）は配布時に自動で別のカードに差し替えられます。補助パネルで、黄2本目が切れたタイミングを記録し、ランダムに引かれた情報トークン（人数分）から順番に選んで配置する流れを管理できます。",
       M28: "【ツール内】隊長が自動でラジネス隊長になり、補助パネルに全員共通で表示されます。ラジネス隊長本人の画面では、装備カードとフツーノ探知機の使用ボタンが押せません。ラジネス隊長が2人での切断に失敗してミスになる公開が発生すると、即座に爆発判定になります。",
       M29: "【ツール内】Numberカードは各プレイヤーに裏向きで2枚ずつ（隊長の右隣には3枚）自動で配られ、補助パネルで「右隣が出す→公開→手札に加える」の流れを全員同期で進められます（右隣がカードを持っていない場合は、その右隣が代わりに出します）。自分の手札は自分のパネルにだけ表示されます。",
-      M30: "【ツール内】音声はプレイ画面の音声プレイヤー（Mission30.mp3）で再生してください（各端末でのローカル再生で、同期はしません）。最初の手番の前に再生すること。補助パネルにストップウォッチがあります（全員同期）。Numberカードの山もパネルでめくれます。",
+      M30: "【ツール内】音声はプレイ画面の音声プレイヤー（Mission30.mp3）で再生してください（再生・一時停止・再生位置は全員の端末と同期します）。最初の手番の前に再生すること。補助パネルにストップウォッチがあります（全員同期）。Numberカードの山もパネルでめくれます。",
       M31: "【ツール内】制約カード（A〜E）の割り当ては開始時に自動で行われ、補助パネルに全員分が表向きで表示されます（実物では隊長から時計回り順に1枚ずつ選び、4人以下では残りを捨て札にします）。自分の手番開始時に制約を適用できなくなった人は、パネルで自分のカードを裏返してください。裏返したあとは、イレカエレシーバーで制約を守れるコードを得ても制約は無視します。",
       M32: "【ツール内】制約カードの山は補助パネルで管理します。現在の制約が表示され、隊長は自分の手番開始時に（相談したあとで）「次の制約に差し替える」ボタンを押せます（任意）。山札が尽きたら「制約なし」と表示されます。制約の内容は実物カードで確認してください。",
       M33: "【ツール内】情報トークンは数字の代わりに偶数／奇数で表示されます（M21と同じ）。赤コードは数値を持たないので、偶数でも奇数でもありません。",
@@ -2141,7 +2190,7 @@
       M39: "【ツール内】表示中のNumberカード（ランダムに1枚）と山札8枚は補助パネルで管理します（装備カードはボード上に置かないため、このミッションでは装備は使えません）。ラウンド終了時の捨て札もパネルで記録できます。特殊アクション（表示中の値4本の同時指名）の判定もパネルからできます。実行後は残りのカードが隊長から時計回り順に1枚ずつ配られ、各員の受け取った値がパネルに表示されます（手札にない／もう持っていない値や、情報トークンがない場合は無視）。情報トークンは公式ではランダムに1枚得ます（このツールでは各自の最初の公開で代用してください）。",
       M40: "【ツール内】情報トークンはプレイヤーの番手順で自動で切り替わります。隊長から数えて奇数番手（1・3・5番手）は「×本数」、偶数番手（2・4番手）は偶数／奇数で表示されます。",
       M41: "【ツール内】おとりコード（黄）は他のコードと混ぜず、各プレイヤーに1本ずつ自動で配られます（5人ゲームでは隊長には配られません）。補助パネルの「特殊アクション」から仲間のタイル1本を指名して判定できます（黄＝成功で公開＋起爆ダイヤル−1、青＝失敗で情報トークン配置＋起爆ダイヤル+1、赤＝爆発）。情報トークンは公式ではランダムに1枚得ます（このツールでは各自の最初の公開で代用してください）。ヒミツ底の装備を引いた場合は実物側で別のカードに置き換えてください。起爆ダイヤルの初期位置は実物カードの図のスペースに合わせてください。",
-      M42: "【ツール内】音声はプレイ画面の音声プレイヤー（Mission42.mp3）で再生してください（各端末でのローカル再生で、同期はしません）。最初の手番の前に再生すること。切断に関する追加ルールはありません。",
+      M42: "【ツール内】音声はプレイ画面の音声プレイヤー（Mission42.mp3）で再生してください（再生・一時停止・再生位置は全員の端末と同期します）。最初の手番の前に再生すること。切断に関する追加ルールはありません。",
       M43: "【ツール内】Nanoの位置は補助パネルのボード（1〜12）で全員同期管理できます。手番終了時に「Nanoを1マス進める」ボタンを押してください。ナノ上のコードは配布の仕組み上そのまま実装できないため、補助パネルに残数（2人：5本／3・4人：4本／5人：3本）を表示します。ナノがいるスペースの数値に対応するコードを切断した人は、パネルのボタンで残数を1本減らし、そのコードを実物の手順で受け取ってください（見せずに手札内の適切な位置へ）。勝利にはナノ上の分も含めてすべてのコードの切断と赤コードの公開が必要です。",
       M44: "【ツール内】酸素トークンは補助パネルで管理します（リザーブ＝人数×2枚）。切断前に値のゾーンぶん（1〜4：1枚／5〜8：2枚／9〜12：3枚）をリザーブから取り、隊長の手番開始時に全てリザーブへ戻せます。酸素不足のパスも、酸素節約のための任意のパスも、どちらも起爆ダイヤル+1として記録できます（その進行は装備9（万能氷）で無視できます）。",
       M45: "【ツール内】手番は時計回りではありません（M10と同様、手番を取るボタンで進めます）。Numberカードの山は補助パネルで隊長がめくり、現在の値を全員に表示します。最初に「チョキン！」と言った人が、その数値のコードを切断してください。",
@@ -2462,25 +2511,15 @@
       if (m.id.charAt(0) === "B") return "ボーナス" + m.id.slice(1);
       return m.id;
     }
-    function missionRangeLabel(page) {
-      var s = MISSIONS.slice(page * MISSION_PAGE_SIZE, page * MISSION_PAGE_SIZE + MISSION_PAGE_SIZE);
-      if (!s.length) return "";
-      return shortMissionLabel(s[0]) + "〜" + shortMissionLabel(s[s.length - 1]);
-    }
     function syncMissionPageBtn() {
       var btn = $("missionPageBtn");
       if (btn) {
         var next = (missionPage + 1) % missionPageCount();
-        btn.textContent = next === 0
-          ? "最初に戻る ▲（" + missionRangeLabel(0) + "）"
-          : "次の8件 ▼（" + missionRangeLabel(next) + "）";
+        btn.textContent = next === 0 ? "最初に戻る ▲" : "次の8件 ▼";
       }
       var pbtn = $("missionPagePrevBtn");
       if (pbtn) {
-        var prev = (missionPage - 1 + missionPageCount()) % missionPageCount();
-        pbtn.textContent = missionPage === 0
-          ? "最後へ ▼（" + missionRangeLabel(prev) + "）"
-          : "前の8件 ▲（" + missionRangeLabel(prev) + "）";
+        pbtn.textContent = missionPage === 0 ? "最後へ ▼" : "前の8件 ▲";
       }
     }
 
@@ -3139,6 +3178,7 @@
         timerEndsAt: 0, timerLeftMs: missionTimerMs(), timerRunning: false, timerStamp: 0, // M10制限時間タイマー: endsAt=計測中の終了時刻(epoch ms) / leftMs=停止中の残り / running / timerStamp=変更スタンプ（同期用、stamp方式）
         ms: null, msStamp: 0, // M11-66ミッション補助状態 (Numberカードの山・酸素・Nano・制約など)。中身は freshMs()、同期はタイマーと同じ stamp 方式
         swBase: 0, swStartAt: 0, swRunning: false, swStamp: 0, // M30ストップウォッチ: base=停止中の累計ms / startAt=計測中の開始時刻 / running / swStamp=変更スタンプ
+        audioPos: 0, audioAt: 0, audioPlaying: false, audioStamp: 0, // 音声ミッション再生同期: pos=audioAt(epoch ms)時点の再生位置(秒) / playing / audioStamp=変更スタンプ（タイマーと同じ stamp 方式）
         noRepeat: -1, // M10/M45 自由手番: 直前に手番を取ったプレイヤー（連続取得の禁止用）
         own: {},        // SHARED public state for ALL tiles: tileId -> {cut, info, safe} (synced via MQTT)
         swaps: [],      // イレカエレシーバー: exchanged tile-ID pairs, applied over the seeded deal (synced)
@@ -3724,6 +3764,7 @@
         detectorUsed: play.detectorUsed, ms: play.ms || null,
         timer: [play.timerEndsAt || 0, play.timerLeftMs || 0, !!play.timerRunning],
         sw: [play.swBase || 0, play.swStartAt || 0, !!play.swRunning],
+        audio: [play.audioPos || 0, play.audioAt || 0, !!play.audioPlaying, play.audioStamp || 0],
         exp: [!!play._expShown, !!play._swExpShown],
         modes: [equipMode || null, specialMode || null, supportMsg, m47Sel],
         firstSync: !!mergeWasFirstSync,
@@ -4582,7 +4623,7 @@
             var noDet34 = setup.mission === "M34" && !ensureMs().weakSolved;
             var detBlocked = sergioDet || noDet27 || lazyDet || noDet34;
             var t = document.createElement("span");
-            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='hint' style='margin:0;'>" + (m58 ? "手番ごとに使用可（M58：回数制限なし・電池切れなし）" : play.detectorUsed[p] ? "使用済み" : "未使用（カット時、2本同時指定が可能。黄は不可）") + (sergioDet ? "（セルジオはフツーノ探知機を使えません）" : "") + (noDet27 ? "（M27：このミッションでは全員フツーノ探知機を持っていません）" : "") + (lazyDet ? "（ラジネス隊長はフツーノ探知機を持ちません）" : "") + (noDet34 ? "（M34：キャラクターカードが隠されているあいだは個人装備を持っていません）" : "") + "</span>";
+            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='det-name'>フツーノ探知機</span><br><span class='hint' style='margin:0;'>" + (m58 ? "手番ごとに使用可（M58：回数制限なし・電池切れなし）" : play.detectorUsed[p] ? "使用済み" : "未使用（カット時、2本同時指定が可能。黄は不可）") + (sergioDet ? "（セルジオはフツーノ探知機を使えません）" : "") + (noDet27 ? "（M27：このミッションでは全員フツーノ探知機を持っていません）" : "") + (lazyDet ? "（ラジネス隊長はフツーノ探知機を持ちません）" : "") + (noDet34 ? "（M34：キャラクターカードが隠されているあいだは個人装備を持っていません）" : "") + "</span>";
             var b = document.createElement("button");
             b.type = "button"; b.className = "btn" + (play.detectorUsed[p] ? "" : " primary");
             b.textContent = play.detectorUsed[p] ? "未使用に戻す" : "このカードを使う";
@@ -4692,9 +4733,9 @@
         h = deckFlipHtml(ms, sup, "山の1枚目を公開する", prog);
         h += "<p class='hint' style='margin:0;'>手番の流れ：①カードを公開 ②その値になんでもレーダー（装備8、このミッションでは常時使用可能）を使う ③その値のコードで切断しなければならないプレイヤーを1人選ぶ（自分でも可）。どのコードを切るかは、選ばれたプレイヤーが決めます。手番は手番プレイヤーの左隣へ進みます（実行した人の左隣ではありません）。前のラウンドのレーダーの結果について発言してはいけません。</p>";
       } else if (id === "M19") {
-        h = "<p>音声ミッションです。最初の手番の前に、上の音声プレイヤーで音声ファイルを再生してください（各端末でのローカル再生です）。切断に関する追加ルールはありません。</p>";
+        h = "<p>音声ミッションです。最初の手番の前に、上の音声プレイヤーで音声ファイルを再生してください（全員の端末と同期して再生されます）。切断に関する追加ルールはありません。</p>";
       } else if (id === "M42") {
-        h = "<p>音声ミッションです。君たちの周囲にいくらかスペースを作り、ショーを始めよう！最初の手番の前に、上の音声プレイヤーで音声ファイル（Mission42.mp3）を再生してください（各端末でのローカル再生です）。切断に関する追加ルールはありません。</p>" +
+        h = "<p>音声ミッションです。君たちの周囲にいくらかスペースを作り、ショーを始めよう！最初の手番の前に、上の音声プレイヤーで音声ファイル（Mission42.mp3）を再生してください（全員の端末と同期して再生されます）。切断に関する追加ルールはありません。</p>" +
           "<p class='hint' style='margin:0;'>失敗：ショーの反応は冷ややかだった……ふざけるのはやめて、ショーをもう一度始めよう！成功：君たちはその演目を堂々とやり遂げた！次のボックス「ミッション43-54」のサプライズボックスを開けること。</p>";
       } else if (id === "M20" || id === "M35") {
         h = "<p>「X」コード（" + (id === "M35" ? "赤／黄と混ぜる前に各スタンドに1本ずつ得た青コード" : "各スタンドの最後に配られた1本") + "・数値順に並んでおらず右端に配置・タイル上の「X」マーク）：</p><div class='ms-row'>";
@@ -4775,7 +4816,7 @@
         h += "<span class='chip'>山札：残り " + ((ms.ncDeckRest || []).length) + "枚</span>";
         h += "</div><p class='hint' style='margin:0;'>Numberカードが1枚だけになったら自動で補充されます（その数値のコードがすべて切断されている場合は捨て札にして引き直し）。同じ数値の4本が切断されたら、対応するNumberカードは捨て札になります。切断すべきコードの数値が1つだけになったとき、最後のNumberカードは即座に捨て札にしてください。装備を使って複数のコードを指し示した場合、実際に切断されたコードの数値が公開されたNumberカードと一致したときにのみ起爆ダイヤルが進みます（公開時の自動判定もこの裁定通りです）。自分のコードをすべて切断した人は、持っているNumberカードを山札に戻します（④の処理で自動で戻ります）。</p>";
       } else if (id === "M30") {
-        h = "<p>音声ミッションです。最初の手番の前に、上の音声プレイヤーで音声ファイル（Mission30.mp3）を再生してください（各端末でのローカル再生です）。失敗したら、音声ファイルをもう一度再生し、もっとスピードを上げること。成功したら、次のボックス「ミッション31-42」のサプライズボックスを開けること。</p>";
+        h = "<p>音声ミッションです。最初の手番の前に、上の音声プレイヤーで音声ファイル（Mission30.mp3）を再生してください（全員の端末と同期して再生されます）。失敗したら、音声ファイルをもう一度再生し、もっとスピードを上げること。成功したら、次のボックス「ミッション31-42」のサプライズボックスを開けること。</p>";
         h += deckFlipHtml(ms, sup, "Numberカードをめくる", prog);
         h += "<p class='hint' style='margin:0;'>Numberカード12枚の山札はボードの横に置く扱いです。制限時間は上のストップウォッチで計ってください（詳細は音声ファイル側）。</p>";
       } else if (id === "M31") {
@@ -5580,6 +5621,7 @@
         timer: { endsAt: play.timerEndsAt || 0, leftMs: play.timerLeftMs || 0, running: !!play.timerRunning, stamp: play.timerStamp || 0 },
         msState: { ms: play.ms || null, stamp: play.msStamp || 0 },
         sw: { base: play.swBase || 0, startAt: play.swStartAt || 0, running: !!play.swRunning, stamp: play.swStamp || 0 },
+        audio: { pos: play.audioPos || 0, at: play.audioAt || 0, playing: !!play.audioPlaying, stamp: play.audioStamp || 0 },
         noRepeat: typeof play.noRepeat === "number" ? play.noRepeat : -1,
         tiles: play.own,
         swaps: play.swaps.map(function (p) { return p.slice(); }),
@@ -5766,6 +5808,21 @@
           play.swStartAt = typeof msg.sw.startAt === "number" ? msg.sw.startAt : 0;
           play.swRunning = !!msg.sw.running;
           play.swStamp = sws;
+        }
+      }
+      // 音声ミッション再生: stamp merge, same scheme as the timer —
+      // 再生/一時停止/シークのたびにスタンプが進むので、新しい
+      // スタンプの状態がそのまま勝ち、古いスナップショットが
+      // 再生位置を巻き戻すことはない。実際の再生/停止は
+      // refreshAudioPanel() 内の applyAudioSync() が反映する。
+      if (msg.audio && typeof msg.audio === "object") {
+        var aus = typeof msg.audio.stamp === "number" ? msg.audio.stamp : 0;
+        var aul = play.audioStamp || 0;
+        if (aus > aul) {
+          play.audioPos = typeof msg.audio.pos === "number" ? msg.audio.pos : 0;
+          play.audioAt = typeof msg.audio.at === "number" ? msg.audio.at : 0;
+          play.audioPlaying = !!msg.audio.playing;
+          play.audioStamp = aus;
         }
       }
       if (typeof msg.noRepeat === "number") play.noRepeat = msg.noRepeat;
@@ -6183,15 +6240,54 @@
 
     /* ---------- 音声ミッション用プレイヤー (M19/M30/M42/M54/M66) ----------
        音声ファイルは HTML に埋め込まず、index.html と同じ場所に
-       置かれた MissionXX.mp3 を相対パスで参照する。再生は各端末
-       ローカルで、同期はしない (play/pause/seek はこの端末だけ)。
+       置かれた MissionXX.mp3 を相対パスで参照する。再生・一時停止・
+       シークは全端末と同期する: 操作した端末が play.audioPos /
+       audioAt / audioPlaying をスタンプ付きで送り (タイマーと同じ
+       stamp 方式)、受けた端末は「audioAt 時点で audioPos 秒」を
+       基準に現在の再生位置を計算して自分の <audio> に反映する。
+       再生中は timeupdate のたびに同期位置とのずれを見て、1.5秒
+       以上ずれたら自動で寄せる (端末ごとの読み込み遅延の吸収)。
        パネルはその音声ミッションを選んだときだけ表示する。 */
     var AUDIO_FILES = { M19: "Mission19.mp3", M30: "Mission30.mp3", M42: "Mission42.mp3", M54: "Mission54.mp3", M66: "Mission66.mp3" };
     var audioMissionLoaded = null;
+    var audioAppliedStamp = -1; // 最後にこの端末の <audio> へ反映した audioStamp
     function fmtAudioTime(s) {
       if (!isFinite(s) || s < 0) s = 0;
       s = Math.floor(s);
       return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+    }
+    function stampAudio() { if (play) play.audioStamp = nextStamp(play.audioStamp || 0); }
+    // 同期状態から「今この瞬間の再生位置(秒)」を求める
+    function audioExpectedPos() {
+      if (!play) return 0;
+      var pos = play.audioPos || 0;
+      if (play.audioPlaying && play.audioAt) pos += (Date.now() - play.audioAt) / 1000;
+      return pos < 0 ? 0 : pos;
+    }
+    function showAudioBlocked(show) {
+      var n = $("audioBlockedNote"); if (!n) return;
+      n.classList.toggle("hidden", !show);
+    }
+    // 同期状態 (play.audio*) をこの端末の <audio> に反映する。
+    // スタンプが変わったときだけ触るので、毎回の再描画で再生が
+    // 乱れることはない。ローカル操作は先に audioAppliedStamp を
+    // 進めてから publish するので、自分の操作がここで打ち消される
+    // こともない。
+    function applyAudioSync() {
+      var el = $("audioEl"); if (!el || !play) return;
+      if ((play.audioStamp || 0) === audioAppliedStamp) return;
+      audioAppliedStamp = play.audioStamp || 0;
+      var pos = audioExpectedPos();
+      if (isFinite(el.duration) && el.duration > 0) pos = Math.min(pos, el.duration);
+      if (Math.abs(el.currentTime - pos) > 0.4) { try { el.currentTime = pos; } catch (e) {} }
+      if (play.audioPlaying) {
+        if (el.paused) {
+          var pr = el.play();
+          if (pr && pr.catch) pr.catch(function () { showAudioBlocked(true); });
+        }
+      } else if (!el.paused) {
+        el.pause();
+      }
     }
     function refreshAudioPanel() {
       var panel = $("audioPanel"), el = $("audioEl");
@@ -6206,31 +6302,89 @@
       $("audioTitle").textContent = "音声ファイル（" + setup.mission + "）";
       if (audioMissionLoaded !== setup.mission) {
         audioMissionLoaded = setup.mission;
+        audioAppliedStamp = -1; // 新しいファイルには同期状態を反映し直す
         el.src = f;
         el.load();
       }
+      applyAudioSync();
     }
     (function () {
       var el = $("audioEl"), btn = $("audioPlayBtn"), seek = $("audioSeek"), time = $("audioTime");
       if (!el || !btn || !seek || !time) return;
       var seeking = false;
       btn.addEventListener("click", function () {
-        if (el.paused) { var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); }
-        else el.pause();
+        showAudioBlocked(false);
+        if (!play) {
+          if (el.paused) { var pr0 = el.play(); if (pr0 && pr0.catch) pr0.catch(function () {}); }
+          else el.pause();
+          return;
+        }
+        if (el.paused) {
+          if (play.audioPlaying) {
+            // 同期再生は進んでいるのにこの端末だけ止まっている
+            // (自動再生ブロック等): 状態は変えず、現在の同期
+            // 位置から合流するだけ。
+            try { el.currentTime = audioExpectedPos(); } catch (e) {}
+            var pr1 = el.play(); if (pr1 && pr1.catch) pr1.catch(function () {});
+            return;
+          }
+          play.audioPos = el.currentTime || 0;
+          play.audioAt = Date.now();
+          play.audioPlaying = true;
+          stampAudio(); audioAppliedStamp = play.audioStamp;
+          var pr2 = el.play(); if (pr2 && pr2.catch) pr2.catch(function () {});
+          publishState();
+        } else {
+          play.audioPos = el.currentTime || 0;
+          play.audioAt = Date.now();
+          play.audioPlaying = false;
+          stampAudio(); audioAppliedStamp = play.audioStamp;
+          el.pause();
+          publishState();
+        }
       });
-      el.addEventListener("play", function () { btn.textContent = "⏸ 一時停止"; });
+      el.addEventListener("play", function () { btn.textContent = "⏸ 一時停止"; showAudioBlocked(false); });
       el.addEventListener("pause", function () { btn.textContent = "▶ 再生"; });
-      el.addEventListener("ended", function () { btn.textContent = "▶ 再生"; });
+      el.addEventListener("ended", function () {
+        btn.textContent = "▶ 再生";
+        // 終了は全端末で「停止して先頭に戻す」にそろえる
+        if (play && play.audioPlaying) {
+          play.audioPlaying = false;
+          play.audioPos = 0;
+          play.audioAt = Date.now();
+          stampAudio(); audioAppliedStamp = play.audioStamp;
+          try { el.currentTime = 0; } catch (e) {}
+          publishState();
+        }
+      });
       el.addEventListener("loadedmetadata", function () {
         seek.max = el.duration || 0;
         time.textContent = fmtAudioTime(el.currentTime) + " / " + fmtAudioTime(el.duration);
+        applyAudioSync();
       });
       el.addEventListener("timeupdate", function () {
         if (!seeking) seek.value = el.currentTime;
         time.textContent = fmtAudioTime(el.currentTime) + " / " + fmtAudioTime(el.duration);
+        // 再生中の位置ずれ補正: 同期位置と 1.5 秒以上ずれたら寄せる
+        if (!seeking && play && play.audioPlaying && (play.audioStamp || 0) === audioAppliedStamp) {
+          var exp = audioExpectedPos();
+          if (isFinite(el.duration) && el.duration > 0 && exp < el.duration - 0.25 && Math.abs(el.currentTime - exp) > 1.5) {
+            try { el.currentTime = exp; } catch (e) {}
+          }
+        }
       });
       seek.addEventListener("input", function () { seeking = true; el.currentTime = parseFloat(seek.value) || 0; });
-      seek.addEventListener("change", function () { seeking = false; });
+      seek.addEventListener("change", function () {
+        seeking = false;
+        // シークも同期する: 他の端末も同じ位置へ移動する
+        if (play) {
+          play.audioPos = el.currentTime || 0;
+          play.audioAt = Date.now();
+          play.audioPlaying = !el.paused;
+          stampAudio(); audioAppliedStamp = play.audioStamp;
+          publishState();
+        }
+      });
     })();
 
     var copySetupBtn = $("copyInviteBtn");
