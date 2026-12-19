@@ -335,6 +335,9 @@
       .ms-card.done { opacity: .55; }
       .ms-card.done .ms-v { text-decoration: line-through; }
       .ms-card.down { opacity: .45; background: var(--panel); }
+      .ms-card.locked { opacity: .55; }
+      .red-pile { display: flex; gap: 3px; flex-wrap: wrap; margin: 6px 0 4px; }
+      .red-pile-card { width: 20px; height: 28px; border-radius: 4px; background: linear-gradient(160deg, #a52a35, #6e1420); border: 1.5px solid #d4575f; box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
       .ms-card button { margin-top: 4px; }
       button.ms-card { cursor: pointer; font: inherit; }
       button.ms-card:disabled { cursor: default; }
@@ -595,17 +598,8 @@
         box-shadow: inset 0 0 0 1px var(--blue), 0 0 16px rgba(63, 159, 216, .35);
       }
       .mission-card .m-desc { color: var(--muted); }
-      /* ---- M9 and later: hidden until the toggle slides them open ---- */
-      .mission-late {
-        grid-column: 1 / -1; min-height: 0;
-        display: grid; grid-template-rows: 0fr; opacity: 0;
-        transition: grid-template-rows .55s cubic-bezier(.22, .9, .28, 1), opacity .4s ease;
-      }
-      .mission-late.open { grid-template-rows: 1fr; opacity: 1; }
-      .mission-late-inner { overflow: hidden; min-height: 0; }
-      .mission-late-inner .mission-grid { padding-top: 2px; }
-      #lateMissionBtn { width: 100%; margin-top: 10px; font-family: var(--head-font); letter-spacing: .03em; }
-      @media (prefers-reduced-motion: reduce) { .mission-late { transition: none; } }
+      /* ---- mission picker paging button (8 missions per page) ---- */
+      #missionPageBtn { width: 100%; margin-top: 10px; font-family: var(--head-font); letter-spacing: .03em; }
       /* ---- status bar ---- */
       .statusbar {
         background: linear-gradient(180deg, #16263f, #0c1626);
@@ -1174,7 +1168,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日05:41</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日06:15</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -1205,7 +1199,7 @@
 
           <label class="field">ミッション（全66種＋ボーナス3種）</label>
           <div class="mission-grid" id="missionGrid"></div>
-          <button type="button" class="btn" id="lateMissionBtn" aria-expanded="false" aria-controls="lateMissions">M9以降を表示 ▼</button>
+          <button type="button" class="btn" id="missionPageBtn">次の8件 ▼</button>
           <div class="mission-detail hidden" id="missionDetail"></div>
 
           <div id="customPanel" class="hidden">
@@ -1468,7 +1462,7 @@
       { id: "M51", name: "M51 Unlucky day", equip: true, rules: "セットアップ: Numberカード12枚をシャッフルして裏向きの山にし、起爆装置を1ステップ戻す（処理員が1人多いものとして扱う）。「ボス」交代制: 手番プレイヤーがボスになる。①山の1枚目を公開する ②相談せずに、その値のワイヤーで切断アクションを行う者を決める（自分でも可） ③指名された者は「Leader, yes, leader」と宣言して切断を行う。その後、ボスの左隣が新しいボスになる。指名されたプレイヤーがその値を持たない場合、好きなInfoトークンを自分のデッキの前に置き、起爆装置が1ノッチ進む。値の4本が切れたら対応するNumberカードを破棄。山が尽きたら再シャッフル。手番開始時に通常ワイヤー（青）しか残っていないプレイヤーは「赤ワイヤーの公開」アクションを行う。", tpText: "赤×2。さらにキャプテンはセットアップ時にInfoトークンを置かない", data: {blueMax:12,red:[1,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
       { id: "M52", name: "M52 All traitors!", equip: true, rules: "セットアップ注記: 装備1（Label）と装備12（Label =）を引いた場合は交換する。このミッションでは全てのInfoトークンが偽情報: ゲームの前に置くことは「このワイヤーはその値ではない」という意味になる。2人での切断が失敗したとき、対象のプレイヤーは宣言値のInfoトークンをちょうど1つ、指名されたワイヤーの前に置く（したがって偽情報になる）。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[3,3],yellow:null,tpRed:[3, 3],tpYellow:[4, 4]} },
       { id: "M53", name: "M53 Nano is back", equip: true, rules: "セットアップ: Nanoをボードの1マスの直前に置く。このミッションでは起爆装置は使用しない。装備6（Retardator）と装備9（Stabilizer）を引いた場合は交換する。各プレイヤーの手番終了時にNanoが移動する: 切断成功 +1マス、Nanoのいる位置の数字に一致するワイヤーの切断成功 −1マス、切断失敗 +2マス。Nanoが12マスを超えたら爆弾が爆発する。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
-      { id: "M54", name: "M54 The Attack of Red Rabbit", equip: true, rules: "セットアップ: 赤ワイヤー11本は他のワイヤーと混ぜず、裏向きでこのカード上に積む。酸素トークンを全員の前に見えるように置く（2人: 各9個、3人: 各6個、4人: 各3個、5人: 各2個。残りは中央にリザーブとして置く）。装備10（X or Y Ray）を引いた場合は交換し、X/Y-Ray装備の新キャラクターは取らない。最初のラウンドの前に音声ファイル（QR）を再生する。切断するには、まず対象の区画に応じた酸素トークンを中央のリザーブに支払う: ワイヤー1〜4なら1個、5〜8なら2個、9〜12なら3個。手番開始時に酸素不足でプレイできないプレイヤーはパスし、起爆装置が1ノッチ進む。バリデーショントークンがボードに置かれるたびに、各プレイヤーは酸素トークンを1個取り戻す。このミッションをクリアすると次ボックス「Missions 55 to 66」を開封する。", tpText: "配線変更の専用条項なし（酸素は2人時 各9個）", data: {blueMax:12,red:[11,11],yellow:null,tpRed:null,tpYellow:null} },
+      { id: "M54", name: "M54 The Attack of Red Rabbit", equip: true, rules: "セットアップ: 赤ワイヤー11本は他のワイヤーと混ぜず、裏向きでこのカード上に積む。酸素トークンを全員の前に見えるように置く（2人: 各9個、3人: 各6個、4人: 各3個、5人: 各2個。残りは中央にリザーブとして置く）。装備10（X or Y Ray）を引いた場合は交換し、X/Y-Ray装備の新キャラクターは取らない。最初のラウンドの前に音声ファイル（QR）を再生する。切断するには、まず対象の区画に応じた酸素トークンを中央のリザーブに支払う: ワイヤー1〜4なら1個、5〜8なら2個、9〜12なら3個。手番開始時に酸素不足でプレイできないプレイヤーはパスし、起爆装置が1ノッチ進む。バリデーショントークンがボードに置かれるたびに、各プレイヤーは酸素トークンを1個取り戻す。このミッションをクリアすると次ボックス「Missions 55 to 66」を開封する。", tpText: "配線変更の専用条項なし（酸素は2人時 各9個）", data: {blueMax:12,red:null,redPile:11,yellow:null,tpRed:null,tpYellow:null} },
       { id: "M55", name: "M55 Doctor No's Challenge", equip: true, rules: "セットアップ: チャレンジカードを処理員の人数分だけランダムに取り、表向きでテーブルに置く。起爆装置は（カード表面の指示に従い）反対側のノッチに置く。ゲーム中のチャレンジが成功するたびに、そのカードを破棄し、起爆装置を1ノッチ戻す。チャレンジカードには、1人のプレイヤーに対する条件（例: サポート上のワイヤーの配置）またはチーム全体に対する条件（例: 切断するワイヤーの順序）が書かれている。", tpText: "赤はこの3本のうち2本", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 2],tpYellow:null} },
       { id: "M56", name: "M56 The rebel sons", equip: true, rules: "セットアップ: ワイヤーを配布する際、各プレイヤーは自分のワイヤー1本を（見ずに）裏向き（値が仲間に見える向き）で自分のゲームの端に置く。各プレイヤーは自分の裏向きワイヤーを通常の切断アクションで自分自身で切らなければならず、失敗すると爆発する。裏向きワイヤーには装備も個人装備も使えない。仲間の裏向きワイヤーとの2人での切断は可能だが（選択でも義務でも）、その場合は起爆装置が1ノッチ進む。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M57", name: "M57 Mission impossible", equip: true, rules: "セットアップ: Numberカードを表向きにし、各カードの横に1枚置く（表面の指定通り）。装備10-10（Disintegrator）を引いた場合は交換する。バリデーショントークンをボードに置くたびに、その数字に対応する制約カードをボードに（前のカードの上に重ねて）置く: したがってアクティブな制約は常に1つだけで、全プレイヤーがそれを適用しなければならない。制約のためにプレイできないプレイヤーは宣言してパスする（起爆装置は進まない）。しかし誰もプレイできないラウンドが丸ごと発生した場合は爆発する。制約は「赤ワイヤーの公開」アクションには適用されない。", tpText: "赤×2", data: {blueMax:12,red:[1,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
@@ -1491,6 +1485,72 @@
     MISSIONS = MISSIONS.concat(EXTRA_MISSIONS);
     MISSIONS.push(CUSTOM_ENTRY);
     function missionById(id) { for (var i = 0; i < MISSIONS.length; i++) if (MISSIONS[i].id === id) return MISSIONS[i]; return MISSIONS[0]; }
+    /* ---------- M9-66 ルール文の平易版 (M1〜M8の書き方に合わせた上書き) ----------
+       EXTRA_MISSIONS の rules は実物カードの直訳で長く読みにくいので、
+       M1〜M8 (INFO18) と同じ短く平易な文体に書き直したものをここで
+       差し替える。ゲーム内容・数字・条件は元の rules から変えていない。
+       【ツール内】注記はこの後に TOOL_NOTES が末尾へ足す。 */
+    var PLAIN_RULES = {
+      M9: "優先順位ミッション！🔢 Numberカードを3枚引いて横に並べ、Sequenceカード（A面）を一番左のカードの上に置く。左の値のワイヤーを2本切るまでは、次の値のワイヤーは切れない。2本切れたら次の値に進む。この3つ以外の値は、いつでも自由に切れる。",
+      M10: "時間制限ミッション！⏰ 制限時間は15分（2人時は12分）。手番は時計回りじゃない。「Quack!」と言った人が次の手番を取る。同じ人が続けて手番を取ることはできない（2人時はOK）。",
+      M11: "Numberカードの値が赤になるミッション！🔴 開始時にNumberカードを1枚引く。その値の青ワイヤー4本は、赤ワイヤーと全く同じ扱いになる。切ったら爆発。その値だけが残った状態で、安全化して公開する。",
+      M12: "装備が遠いミッション！🛠 装備を使う条件が増える。その装備の値のワイヤー2本に加えて、装備の上に載ったNumberカードの値のワイヤー2本も切らないと使えない（順番はどっちが先でもOK）。装備「Double Bottom」で新しい装備が出たときも同じようにNumberカードが載る（もう2本切れてる値なら、すぐ取り除ける）。",
+      M13: "赤3本同時切りミッション！🔴 特殊アクション「赤ワイヤー3本の同時切断」が使える。まだ切ってないワイヤーから赤だと思う3本を指名して、まとめて判定する。1本でも赤じゃなかったら爆発。4〜5人時は、赤を持ってない人でもこのアクションができる。赤しか残ってない人は、必ずこのアクションをしないといけない。",
+      M14: "研修生ミッション！🎓 キャラクターカードを裏向きにシャッフルして、1枚ずつ配って公開する。「キャプテン」のカードを引いた人が研修生（Intern）になる。研修生が2人での切断に失敗したら、その場で即爆発。研修生は装備9（Stabilizer）を使えない。",
+      M15: "装備が裏向きミッション！🛠 装備カードは中身を見ずに裏向きで場に置く。Numberカードの山から1枚目をめくって、その値のワイヤー4本が全部切れたら、装備カード1枚を裏返してすぐ使えるようにして、次のNumberカードをめくる。めくった値がもう全部切れてた場合は、装備はもらえず次へ進む。",
+      M16: "優先順位ミッションの厳格版！🔢 M9と同じく、Numberカード3枚＋Sequenceカードで進める。でもこっちは厳しい版：前の値のワイヤーを全4本切るまで、次の値のワイヤーは切れない。他の値は自由に切れる。",
+      M17: "嘘つきがいるミッション！🎭 キャラクターカードを裏向きにシャッフルして配り、1人が「Sergio El Mytho」になる。Sergioの置くInfoトークンは全部うそで、「その値ではない」という意味になる。Sergioが2人での切断に失敗したときも、宣言した値のトークンを置く（これもうそ）。Sergioは装備カードを使えない。でも装備2（Walkie-Talkies）と装備8（General Radar）の効果には参加できる。",
+      M18: "レーダー頼みミッション！📡 装備8「General Radar（BAT-RADAR）」がこのミッション中ずっと使える。手番の流れは3ステップ：①Numberカードの山から1枚目を公開 ②その値にGeneral Radarを使う ③その値のワイヤーを切る人を指名する（自分でもOK）。値の4本が切れたら、そのNumberカードは捨てる。山が尽きたら捨て札を再シャッフル。手番の最初に赤しか残ってない人は、赤の公開をする。前のラウンドのレーダーの答えを口に出して思い出すのは禁止。",
+      M19: "音声ファイルミッション！🔊 開始前に音声ファイルを再生するタイプ。切断の追加ルールはなし。裏面は成功／失敗のフレーバー文と、次のボックス「Missions 20 to 30」を開ける案内だけ。",
+      M20: "Xワイヤーミッション！❌ 各スタンドで最後に配られたワイヤー1本が「Xワイヤー」になる。値に関係なく、必ずスタンドの右端に置いて、前にトークンを置く。Xワイヤーは普通に切れる。でも装備は一切使えず、どの装備の対象にもならない（個人装備・装備5 Super Detector・装備8 General Radarもダメ）。装備2（Walkie-Talkies）を引いたら交換する。",
+      M21: "偶数／奇数ミッション！🔢 Infoトークンの代わりに、偶数／奇数トークン（偶数：2/4/6/8/10/12、奇数：1/3/5/7/9/11）をずっと使う。切断に失敗したときも、装備4（Post-it）のときも同じ。赤ワイヤーには「値」がないから、偶数でも奇数でもない。",
+      M22: "無い値トークンミッション！🏠 最初に置くトークンが変わる。各員が「自分のゲームに持っていない値」のトークンを2つ選んで、自分のゲームの横に置く（黄のトークンも選べる）。スタンドを2つ持つ人は、各スタンドに1つずつ置く。持っていない値が2つ未満なら、置くトークンは少なくなる。ゲーム中、最初の黄ワイヤー2本が切れた時点で、全員（キャプテンから時計回り）が盤上のトークン1つを選んで左隣の人に渡す。受け取った人は、それを自分の前に正しく置く（その値を持ってなければ横に置く）。",
+      M23: "特殊アクションで装備解放ミッション！🛠 装備は普通には引かない。ランダムな装備カード7枚で裏向きの山を作って、ボードに置く。特殊アクション：Numberカードの値のワイヤー4本を指名して同時切断する（装備・Double Detector 2000は使えない。自分のゲームにその値がなくてもOK）。成功したら4本とも切断。失敗したら爆発。特殊アクションをするまで、ラウンドが終わるたび（キャプテンの手番の前）に、装備の山から1枚捨てる。特殊アクションをした時点で残ってる装備は、切断済みワイヤーに関係なく全部使えるようになる。",
+      M24: "本数トークンミッション！🔢 Infoトークンの代わりに「×1／×2／×3」トークンをずっと使う。その値のワイヤーがスタンド上に何本あるかを示すトークン。切断に失敗したときも、装備4（Post-it）のときも同じ（Post-itでは切断済みワイヤーの前に置くこともできる）。これらのトークンは赤ワイヤーの前には置けない。",
+      M25: "数字を言っちゃダメミッション！🤫 ワイヤーの数字を口に出して言ってはいけない。綴って言う・音を出す・指で示す・「1週間の日数」みたいに言い換えるのは何でもOK。うっかり数字を言っちゃったら、起爆装置が1ノッチ進む。",
+      M26: "見えてる値だけミッション！🐺 Numberカード12枚を全部表向きに並べる。手番の人は、まず見えてるNumberカード1枚を選んで裏返して、そのあとその値のワイヤーを切らないといけない（2人での切断か単独解除）。次のラウンドからは、表向きに見えてる値のワイヤーしか切れない。全部裏返ったら、全部表向きに戻す。値の4本が切れたら、そのNumberカードは取り除く。見えてる値を自分のゲームに持ってない人は、起爆装置を進めずにパスできる。それ以外のときは、見えてる値の中から必ず切らないといけない。",
+      M27: "黄が切れたらトークン配布ミッション！🍞 最初の黄ワイヤー2本が切れた時点でイベント発生。プレイヤーの人数と同じ数のInfoトークンをランダムに取って、表向きに並べる。全員（キャプテンから時計回り）が、その中から1つ選んで自分の前に正しく置く（その値を持ってなければ横に置く）。",
+      M28: "怠け者キャプテンミッション！🦥 キャラクター「Captain Lazy」は装備カードを使えない。個人装備も持たない。Captain Lazyが2人での切断に失敗したら即爆発。装備2（Walkie-Talkies）と装備8（General Radar）の効果には参加できる。",
+      M29: "Numberカードが巡るミッション！🔢 Numberカードをシャッフルして、各プレイヤーに裏向きで2枚ずつ配る。手番の流れ：①手番の人の右隣が、自分のNumberカード1枚を裏向きでテーブルに出す ②手番の人が普通に手番をする ③隠れてたNumberカードを公開する。手番の人がその値のワイヤーを切ってたら、起爆装置が1ノッチ進む ④手番の人はそのNumberカードを自分の手札に加える。値の4本が切れたら、そのNumberカードは捨てる。手札が1枚だけになったら補充する（その値がもう切れてたら引き直し）。切るべき値が残り1つになったら、最後のNumberカードはすぐ捨てる。",
+      M30: "音声＋時間制限ミッション！⏰ サウンドファイル再生型の時間制限ミッション。Numberカード12枚をシャッフルして、ボードの横に裏向きの山として置く。制限時間の詳しい内容は音声ファイル側の指示に従う。",
+      M31: "制約カードミッション！📏 制約カード（A〜E）を各プレイヤーにランダムに配って、表向きに置く。全員、自分の制約を守らないといけない。自分の手番の最初に制約がもう守れなくなってた人は、そのカードを裏返して、そこからは普通にプレイする。",
+      M32: "制約がコロコロ変わるミッション！🎭 制約カード12枚をシャッフルして裏向きの山にして、最初の1枚をめくって全員に適用する。各手番の開始時じゃなく、各ラウンドの開始時に、キャプテンは相談して、今の制約カードを次の一枚に差し替えてもよい。制約のせいでプレイできない人は、そのことを言って手番をパスできる（起爆装置は進まない）。制約は「赤ワイヤーの公開」には適用されない。",
+      M33: "偶数／奇数ミッション（ベガス編）！🎰 M21と同系統。Infoトークンの代わりに偶数／奇数トークンをずっと使う。切断の失敗時も、装備4（Post-it）のときも同じ。",
+      M34: "弱い輪ミッション！🔗 キャラクターカードと制約カードが伏せられてる間、個人装備はない。「弱い輪」のプレイヤーは、自分の制約カードを誰にも話さずに守らないといけない。弱い輪が制約のせいでプレイできないと、起爆装置が2ノッチ進んで、全員が制約カードとキャラクターカードを引き直す。他の人は制約カードを無視して普通にプレイしてOK。手番の最初に、弱い輪だと思う人と、その制約の内容を（相談せずに）指摘できる。外れたら（正体・制約のどっちかでも）起爆装置+1ノッチ。当たったら全員のキャラクターカードが表向きになって使えるようになり、弱い輪は制約を守らなくてよくなって、ゲームは普通に続く。",
+      M35: "Xワイヤーは黄のあとミッション！❌ Xワイヤーは、黄ワイヤー4本が全部切れたあとでないと切れない（切るときは普通に、2人での切断か単独解除）。Xワイヤーには装備は一切使えず、どの装備の対象にもならない（個人装備・装備5・装備8もダメ）。装備2（Walkie-Talkies）を引いたら交換する。",
+      M36: "順番切りミッション！🌴 Numberカードをシャッフルして5枚引き、表向きに横一列に並べる。キャプテンは（相談せずに）Sequenceカード（A面）を列のどちらかの端に、矢印が列の方向を向くように置く。並んだ値のワイヤーは、Sequenceカードの矢印が示す順番で切らないといけない。先頭の値のワイヤーを2本切るごとに、そのNumberカードを取り除いて、Sequenceカードを列の両端のどちらかへ（相談せずに）動かしてよい。この5枚以外の値のワイヤーはいつでも切れる。",
+      M37: "制約が切り替わるミッション！👔 表示中の制約カードを全員が守る。どれかの値のワイヤー4本が全部切れるごとに、今の制約カードを次の一枚に交換する。制約のせいで手番の人がプレイできないときは、宣言してパスできる。でも誰もプレイできないラウンドが丸ごと起きたら、起爆装置が1ステップ進んで、制約が交換される。山が尽きたら制約はなくなる。制約は「赤ワイヤーの公開」には適用されない。",
+      M38: "キャプテンの裏向きワイヤーミッション！🙃 配るとき、キャプテンは自分のワイヤー1本を裏向き（値が仲間に見える向き）で置かないといけない。キャプテンはそのワイヤーを普通の切断アクションで自分で切らないといけない。失敗したら爆発。他の人はキャプテンのそのワイヤーを切れない（それしか選択肢がない人は、手番をパスして起爆装置を1ノッチ進める）。裏向きのワイヤーには装備も個人装備も使えない。",
+      M39: "特殊アクション＋配布ミッション！🚶 特殊アクション：手番の人は、表示中のNumberカードの値のワイヤー4本を指名して同時切断できる（個人装備は使えない。自分のデッキにその値がなくてもOK）。失敗したら爆発。特殊アクションをするまで、ラウンドが終わるたび（キャプテンの手番の前）に、Numberカードの山（全8枚）から1枚捨てる。特殊アクションをしたら、山に残ってるNumberカードを全員に1枚ずつ裏向きで配る（キャプテンから時計回り）。各員は、受け取ったNumberカードの値に対応するInfoトークンを自分のデッキの前に置く（その値のInfoトークンが残ってなければ無視）。",
+      M40: "トークン2種類ミッション！🎄 プレイヤーごとに使うトークンの種類が違う（どっちもInfoトークンの代わりで、失敗時も装備4（Post-it）のときも同じ）。キャプテンと、人数に応じて3番目・5番目の人は「×1／×2／×3」トークン：切断済みのものも含めて、その値がそのスタンド上に何回出てくるかを示す（×2・×3は、その値のどのワイヤーの前に置いてもよい）。2番目と、人数に応じて4番目の人は偶数／奇数トークン。Post-itでは×系トークンを切断済みワイヤーの前に置くこともできる。×系トークンと偶数／奇数トークンは、赤ワイヤーの前には置けない。準備では両タイプのトークンを交互に使う。",
+      M41: "黄は宣言して切るミッション！🎺 黄ワイヤー（IBERIAN threads）は普通には切らず、1本ずつ切る。特殊アクション：仲間のIBERIAN threadを1本だけ指名して「これはIBERIAN threadだ」と宣言する。成功したら、その黄ワイヤーが公開されて、起爆装置が1ノッチ戻る。失敗したら、そこにInfoトークンが置かれて、起爆装置が1ステップ進む。自分のゲームに黄しか残ってない人（赤がある場合はそれも含む）は、手番をパスする。装備（Double Bottom）を引いたら交換する。",
+      M42: "音声ファイルミッション！🎪 開始前に音声ファイルを再生するタイプ。切断の追加ルールはなし。裏面は成功／失敗のフレーバー文と、次のボックス「Missions 43 to 54」を開ける案内だけ。",
+      M43: "Nanoロボットミッション！🤖 ボード上にNanoロボットを1マスの位置に置く。各プレイヤーの手番が終わるたびに、Nanoは前方へ1マス進む。12に着いたら向きを変えて11に戻る方向に進む（往復する）。手番の人が、Nanoのいる位置の数字と同じ値のワイヤーを切ると、ロボットからワイヤーを1本（見せずに）受け取って、自分のゲームに正しく分類する（スタンドが2つある場合は好きな方へ）。勝つにはNanoの分も含めて全部のワイヤーを切らないといけない（赤は公開）。装備11（Coffee Thermos）ではNanoの前進は止められない。",
+      M44: "水中・酸素ミッション！🤿 準備：プレイヤー1人につき酸素トークン2個をこのカード（Reserve）に積む（例：3人なら6個）。装備10（X-ray / Y-ray）を引いたら交換して、X/Y-Ray装備の新キャラクターは取らない。切断するには、まず対象の区画に必要な酸素トークンをReserveから取り除く：ワイヤー1〜4なら1個、5〜8なら2個、9〜12なら3個。各ラウンドの終わりに、キャプテンは全部のトークンをReserveに戻す。酸素が足りなくてプレイできない人はパスして、起爆装置が1ステップ進む。水中設定：会話禁止。許されるジェスチャーは1つだけ——酸素が必要かどうかを示す親指の上げ／下げ。",
+      M45: "早押しミッション！🔔 Numberカード12枚をシャッフルして裏向きの山にする。装備10（X or Y Ray）と装備11（Coffee Thermos）を引いたら交換する。手番は時計回りじゃない。キャプテンがNumberカードを1枚めくって、その値を手札に持つ人の中で最初に「Squeak!」と言った人が、その値を切らないといけない（キャプテンも参加できる）。値の4本が切れたら、そのNumberカードは捨てる。山が尽きたら捨て札を再シャッフル。その値を持ってないのに「Squeak!」と言ったり、ヒントっぽいことをしたりしたら、起爆装置+1ノッチ。誰も手を挙げないときは、キャプテンがプレイヤーを指名する。その人が値を持ってなければ、Infoトークンを置いて起爆装置が1ノッチ進む。赤しか残ってない人は「Squeak!」と言って赤の公開ができる。",
+      M46: "007ミッション！🕵 装備7（Emergency Batteries）を引いたら交換する。4本のワイヤー「007」（＝値7のワイヤー）は一番最後に切らないといけない。特殊アクション：手番の最初に値7のワイヤーしか残ってない人は、4本の7ワイヤーを同時に切らないといけない。失敗したら爆発。途中で値7のワイヤーを（早く）指名した場合は、普通の失敗処理になる（Infoトークン配置＋起爆装置1ノッチ）。",
+      M47: "計算ミッション！🧮 Numberカード12枚を全部表向きに並べる。装備10（X-Ray or Y-Ray）を引いたら交換して、X/Y-Ray装備の新キャラクターは取らない。ワイヤーを切るには：Numberカードを2枚選んで、足し算か引き算で切る値を決めて、その2枚を捨てる（例：3と9→値12を切る、10と3→値7を切る）。見えてるカードが尽きたら、捨て札を取り戻して12枚を並べ直す。プレイできない人・プレイしたくない人は、好きなカード2枚を捨てて起爆装置を1ステップ進める。",
+      M48: "黄3本同時切りミッション！📐 黄ワイヤーは普通には切らない。特殊アクション：黄ワイヤー3本を同時切断する。4人・5人プレイのときは、黄ワイヤーを持ってない人でもこのアクションができる。失敗したら、指名した全部のワイヤーにInfoトークンが置かれるけど、起爆装置は1ステップだけ進む。",
+      M49: "酸素を渡すミッション！🫧 準備：酸素トークンを各プレイヤーの前に見えるように置く（人数別の個数は2人用ルールの欄を見てね）。装備10（X or Y Ray）を引いたら交換して、X/Y-Ray装備の新キャラクターは取らない。切断アクションの前に、切りたいワイヤーの値と同じ数の酸素トークンを仲間1人に渡さないといけない（例：値5のワイヤーを切るなら酸素5個を渡す。受け取るのは切断の相手じゃなくてOK）。酸素が足りなくてプレイできない人はパスして、起爆装置が1ステップ進む。水中設定：会話禁止。親指の上げ／下げジェスチャー＝酸素が必要という意味。",
+      M50: "記憶ミッション！🌊 バリデーショントークン、赤ポーン、黄ポーンは使わない（箱に戻す）。ワイヤーを混ぜる前に、赤／黄ワイヤーの位置をよく覚える。切断に失敗したら、Infoトークンは対象ワイヤーの前じゃなく、そのスタンドの横に置かれる。覚えた情報を処理員同士で交換しちゃダメ。装備は普通に使える。",
+      M51: "ボス交代ミッション！👑 Numberカード12枚をシャッフルして裏向きの山にして、起爆装置を1ステップ戻す（処理員が1人多いものとして扱う）。「ボス」交代制：手番の人がボスになる。①山の1枚目を公開 ②相談せずに、その値のワイヤーで切断アクションをする人を決める（自分でもOK） ③指名された人は「Leader, yes, leader」と宣言して切断する。そのあと、ボスの左隣が新しいボスになる。指名された人がその値を持ってない場合は、好きなInfoトークンを自分のデッキの前に置いて、起爆装置が1ノッチ進む。値の4本が切れたら、そのNumberカードは捨てる。山が尽きたら再シャッフル。手番の最初に普通ワイヤー（青）しか残ってない人は「赤ワイヤーの公開」をする。",
+      M52: "全員うそつきミッション！🎭 準備：装備1（Label）と装備12（Label =）を引いたら交換する。このミッションでは全部のInfoトークンがうその情報になる。ゲームの前に置くことは「このワイヤーはその値ではない」という意味。2人での切断が失敗したとき、対象の人は宣言した値のInfoトークンをちょうど1つ、指名されたワイヤーの前に置く（だからうそになる）。",
+      M53: "Nanoふたたびミッション！🤖 準備：Nanoをボードの1マスの直前に置く。このミッションでは起爆装置は使わない。装備6（Retardator）と装備9（Stabilizer）を引いたら交換する。各プレイヤーの手番が終わるたびにNanoが移動する：切断成功で+1マス、Nanoのいる位置の数字と一致するワイヤーの切断成功で−1マス、切断失敗で+2マス。Nanoが12マスを超えたら爆弾が爆発する。",
+      M54: "赤ウサギ襲来ミッション！🐰 準備：赤ワイヤー11本は他のワイヤーと混ぜずに、裏向きでこのカードの上に積む。酸素トークンを全員の前に見えるように置く（2人：各9個、3人：各6個、4人：各3個、5人：各2個。残りは中央にリザーブとして置く）。装備10（X or Y Ray）を引いたら交換して、X/Y-Ray装備の新キャラクターは取らない。最初のラウンドの前に音声ファイル（QR）を再生する。切断するには、まず対象の区画に応じた酸素トークンを中央のリザーブに支払う：ワイヤー1〜4なら1個、5〜8なら2個、9〜12なら3個。手番の最初に酸素が足りなくてプレイできない人はパスして、起爆装置が1ノッチ進む。バリデーショントークンがボードに置かれるたびに、各プレイヤーは酸素トークンを1個取り戻す。このミッションをクリアすると次のボックス「Missions 55 to 66」が開く。",
+      M55: "チャレンジミッション！🎯 準備：チャレンジカードをプレイヤーの人数分だけランダムに取って、表向きでテーブルに置く。起爆装置は（カード表面の指示に従い）反対側のノッチに置く。ゲーム中にチャレンジが成功するたびに、そのカードを捨てて、起爆装置を1ノッチ戻す。チャレンジカードには、1人のプレイヤーへの条件（例：スタンド上のワイヤーの配置）か、チーム全体への条件（例：切断するワイヤーの順序）が書かれている。",
+      M56: "裏向きワイヤーミッション！🙃 配るとき、各プレイヤーは自分のワイヤー1本を（見ずに）裏向き（値が仲間に見える向き）で自分のゲームの端に置く。各プレイヤーは自分の裏向きワイヤーを普通の切断アクションで自分で切らないといけない。失敗したら爆発。裏向きワイヤーには装備も個人装備も使えない。仲間の裏向きワイヤーとの2人での切断はできる（選んでもいいし、義務じゃない）が、その場合は起爆装置が1ノッチ進む。",
+      M57: "制約が重なるミッション！🎬 準備：Numberカードを表向きにして、各カードの横に1枚置く（表面の指定通り）。装備10-10（Disintegrator）を引いたら交換する。バリデーショントークンをボードに置くたびに、その数字と同じ制約カードをボードに（前のカードの上に重ねて）置く。だから有効な制約は常に1つだけで、全プレイヤーがそれを守らないといけない。制約のせいでプレイできない人は宣言してパスできる（起爆装置は進まない）。でも誰もプレイできないラウンドが丸ごと起きたら爆発する。制約は「赤ワイヤーの公開」には適用されない。",
+      M58: "探知機だけミッション！🔍 準備：Infoトークンは箱にしまう——準備のときも含めて一切使わない。装備4（Post-it）と装備7（Emergency Batteries）を引いたら交換する。新キャラクターは取らない（全員の個人装備はDouble Detector 2000になる）。切断に失敗しても、指名したワイヤーの情報は一切もらえない。その代わり、全プレイヤーは毎手番Double Detector 2000を使えて、電力は決して切れない。",
+      M59: "Nano出動ミッション！🤖 準備：Numberカード12枚をランダムに表向きで並べ、Nanoロボットをカード7の上に置いて、最も多くのカードがある方向を向かせる。装備10（X or Y Ray）を引いたら交換して、X/Y-Ray装備の新キャラクターは取らない。切断アクションをするには、手番の人は：1) Nanoを前方へ移動させる（その場に留まってもいいけど、後ろには行けない）自分の値のどれかに対応するカードまで 2) Nanoがいる値で切断アクションをする 3) Nanoをどちらかの方向に向ける（留めるか裏返す）。手元にある値（Nanoの位置と前方のカード）でプレイできない場合は、Nanoを裏返して、起爆装置を進めてプレイする。どれかの数字のワイヤー4本が全部切れたら、そのカードを裏返す。装備11（Coffee Thermos）は手番全体をパスする。",
+      M60: "チャレンジ再びミッション！🎯 準備：チャレンジカードをプレイヤーの人数分取って、表向きでテーブルに置く。起爆装置は反対側のノッチに置く。M55と同じチャレンジ制：ゲーム中にチャレンジが成功するたびに、そのカードを捨てて、起爆装置を1ノッチ戻す。",
+      M61: "制約を回すミッション！🎥 全員が制約カード（A〜E）をランダムに受け取って、表向きで前に置く。全員が自分の制約を守らないといけない。制約を守れない人は手番をパスする（起爆装置は進まない）が、全プレイヤーがラウンド全体を通してパスしたら爆発する。各ラウンド、キャプテンの手番の前に、プレイヤーは相談して、テーブル上の全部の制約カードを回転させることができる（方向も選べる）。プレイヤーは起爆装置を1ノッチ進めることで、自分の制約カードをいつでも捨てて、ランダムな1枚（F〜L）と交換できる。制約は「赤ワイヤーの公開」には適用されない。",
+      M62: "起爆装置を戻すミッション！🎆 準備：Numberカードをプレイヤーの人数分取って、表向きでテーブルに置く。起爆装置は反対側のノッチに置く。表示中のNumberカードのどれかについて、その値のワイヤー4本が切れるたびに、起爆装置を1ノッチ戻す。",
+      M63: "酸素リレーミッション！🚢 準備：キャプテンが酸素トークンを受け取る（人数別の個数は2人用ルールの欄を見てね）。装備10（X-Ray or Y-Ray）を引いたら交換して、X-Ray/Y-Ray装備の新キャラクターは取らない。切断アクションをするには、まず指定したワイヤーの値と同じ数の酸素トークンをReserve（カード裏面）に置く（例：値5を切るなら5個）。手番の終わりに、手番の人は残りのトークン全部を左隣に渡す。各ラウンドのあと、キャプテンはまずReserveの全部のトークンを受け取る（キャプテンがプレイしない場合——全部のワイヤーが切れている、または装備11 Coffee Thermos使用時——トークンは次のプレイヤーに渡る）。酸素が足りなくてプレイできない人はパスして、起爆装置が1ステップ進む。水中設定：会話禁止。許されるジェスチャーは1つだけ——酸素が必要であることを示す親指の上げ（高く／低く）。",
+      M64: "裏向きワイヤー2本ミッション！🙃 準備：配るとき、各プレイヤーは（見ずに）自分のワイヤー2本を裏向き（仲間に見える向き）で置く。仲間の指示のもと、各プレイヤーは裏向きワイヤーのうち小さい方を自分のゲームの左端に、大きい方を右端に置く。M56と同様：各プレイヤーは自分の裏向きワイヤーを普通の切断アクションで自分で切らないといけない（失敗で爆発）。裏向きワイヤーには装備もDouble Detector 2000も使えない。仲間の裏向きワイヤーとの2人での切断はできるけど、起爆装置が1ノッチ進む。",
+      M65: "自分のカードの値だけミッション！🤲 準備：Numberカード全部をプレイヤーにランダムに配って、各プレイヤーの前に表向きで置く。5人時はキャプテンとその左隣が他のプレイヤーより1枚多く受け取る。切断するには、プレイヤーは自分のNumberカードのどれかに対応する値で切断を試みないといけない。一致するワイヤーを持たない人はパスして、起爆装置が1ノッチ進む。手番の終わりに、手番の人は自分のNumberカードのうち好きな1枚を好きな仲間に渡さないといけない。どれかの値のワイヤー4本が切れたら、そのカードを裏返す（表向きのカード＝まだ切るべき値。裏向きのカードも渡すことはできる）。装備11（Coffee Thermos）は全員の手番をパスする。",
+      M66: "最終ボスミッション！👑 最終ミッション。準備：BUNKERカードをボードの横に置いて、Bomb Bustersのポーンをヘリコプターのマスに置く。制約カードA〜Eをシャッフルして、4枚を表向きでBUNKERカードの各辺の隣に置く。5枚目は表向きでその横に置いて、それが「ACTION」制約になる。最初のラウンドの前に音声ファイル（QRコード）を再生する。ルール：切断アクションのあと（成功・失敗を問わず）、守った制約の方向へBomb Bustersのポーンを必ず移動させないといけない（選べる。例：ワイヤー10を切る→「EVEN（偶数）」条件か「7〜12」条件の方向へ移動）。黄ワイヤーは指示されたときのみ切る。壁は通過できない。全部の移動先が壁に当たる場合、ポーンはその場に留まる。斜線マス上では、「ACTION」制約を守った切断をすることでACTIONを実行できる（内容はミッション中に説明される）。ワイヤー4本の単独解除は別々の2回の切断として数える（移動／ACTIONも2回分）。「ACTION」制約を使うには、その制約に対応する切断に成功しないといけない（その場合は移動しない）。カードを裏返すと階層が変わる——ポーンを「N」の向きを保ったまま階段のマスに置く。雷アイコン＝起爆装置+1ノッチ。バンカー周囲の制約カードにはフランス語のものも混ざっている。"
+    };
+    MISSIONS.forEach(function (m) { if (PLAIN_RULES[m.id]) m.rules = PLAIN_RULES[m.id]; });
     /* ---------- M11-66 tool support notes (【ツール内】追記) ----------
        M9 (Numberカード自動配布+優先順位パネル) / M10 (タイマー+
        手番を取るボタン) と同様に、M11以降の各ミッションの核となる
@@ -1541,7 +1601,7 @@
       M51: "【ツール内】起爆装置は1ステップ戻した扱い（ミス上限+1）で始まります。「ボス」は手番プレイヤーです。Numberカードの山は補助パネルでボスがめくり、指名された人が切断してください。",
       M52: "【ツール内】全てのInfoトークンが偽情報として表示されます（数字の前に「≠」が付きます＝「その値ではない」という意味）。",
       M53: "【ツール内】このミッションでは起爆装置を使いません。Nanoの位置は補助パネルで管理し、結果ボタン（成功+1／一致成功-1／失敗+2）で進めます。12を超えたら爆発です。",
-      M54: "【ツール内】酸素トークンは補助パネルで管理します（2人:各9／3人:各6／4人:各3／5人:各2、支払いは中央リザーブへ）。バリデーションのたびに全員+1個取り戻せます。赤11本は通常通り混ざっています。",
+      M54: "【ツール内】酸素トークンは補助パネルで管理します（2人:各9／3人:各6／4人:各3／5人:各2、支払いは中央リザーブへ）。バリデーションのたびに全員+1個取り戻せます。赤11本は誰にも配られず、補助パネルに裏向きの山として表示されます（解除対象ではありません）。配布は青48本のみです。",
       M55: "【ツール内】チャレンジカードは人数分だけ補助パネルに並びます（内容は実物カードで確認）。成功したらそのカードの「成功→破棄（ミス-1）」ボタンを押してください。起爆装置は反対側スタートの扱いです。",
       M56: "【ツール内】各プレイヤーのワイヤー1本が自動で裏向きになります（本人には裏面、仲間には表向きで表示）。裏向きワイヤーは本人が自分で切るのが基本で、装備の対象にはなりません。",
       M57: "【ツール内】制約カードは補助パネルで管理します。バリデーション（値の4本完了）のたびに「次の制約に交換」ボタンが光ります。制約の内容は実物カードで確認してください。",
@@ -1820,18 +1880,34 @@
       return applied;
     }
 
-    /* M9 and later missions stay tucked away until the toggle opens them. */
-    var lateOpen = false;
-    function isLateMission(m) {
-      var mm = /^M(\d+)$/.exec(m.id);
-      if (mm) return parseInt(mm[1], 10) >= 9;
-      return true; /* bonus missions & custom sit after M8 in the list */
+    /* Mission picker paging: the grid shows 8 missions at a time
+       (M1〜M8 → M9〜M16 → …) and the button under the grid steps to
+       the next 8, wrapping back to the first page after the last
+       one. missionPageFor remembers which mission the page was last
+       synced to, so a selection change (e.g. an invite link) jumps
+       to the page containing the selected mission, while plain
+       re-renders keep the page the player paged to. */
+    var MISSION_PAGE_SIZE = 8;
+    var missionPage = 0;
+    var missionPageFor = null;
+    function missionPageCount() { return Math.max(1, Math.ceil(MISSIONS.length / MISSION_PAGE_SIZE)); }
+    function shortMissionLabel(m) {
+      if (m.id === "CUSTOM") return "カスタム";
+      if (m.id.charAt(0) === "B") return "ボーナス" + m.id.slice(1);
+      return m.id;
     }
-    function syncLateBtn() {
-      var btn = $("lateMissionBtn");
+    function missionRangeLabel(page) {
+      var s = MISSIONS.slice(page * MISSION_PAGE_SIZE, page * MISSION_PAGE_SIZE + MISSION_PAGE_SIZE);
+      if (!s.length) return "";
+      return shortMissionLabel(s[0]) + "〜" + shortMissionLabel(s[s.length - 1]);
+    }
+    function syncMissionPageBtn() {
+      var btn = $("missionPageBtn");
       if (!btn) return;
-      btn.setAttribute("aria-expanded", lateOpen ? "true" : "false");
-      btn.textContent = lateOpen ? "M9以降を隠す ▲" : "M9以降を表示 ▼";
+      var next = (missionPage + 1) % missionPageCount();
+      btn.textContent = next === 0
+        ? "最初に戻る ▲（" + missionRangeLabel(0) + "）"
+        : "次の8件 ▼（" + missionRangeLabel(next) + "）";
     }
 
     // Deterministic random captain: derived only from the game code + player
@@ -1919,12 +1995,19 @@
       // as P-numbers unless their terminal announces a name via sync.
       var mn = $("myNameInput");
       if (mn.value !== setup.myName) mn.value = setup.myName;
-      // missions: M1-M8 are always shown; M9 and later live in a
-      // collapsible tray that slides open from the toggle button.
-      if (isLateMission(missionById(setup.mission))) lateOpen = true;
+      // missions: one page of 8 at a time (M1〜M8, M9〜M16, …);
+      // the button under the grid steps to the next page. When the
+      // selected mission changes to one on another page, follow it
+      // so the selection is always visible.
+      var selIdx = -1;
+      for (var mi = 0; mi < MISSIONS.length; mi++) if (MISSIONS[mi].id === setup.mission) { selIdx = mi; break; }
+      if (selIdx >= 0 && missionPageFor !== setup.mission) {
+        missionPage = Math.floor(selIdx / MISSION_PAGE_SIZE);
+        missionPageFor = setup.mission;
+      }
+      if (missionPage >= missionPageCount()) missionPage = 0;
       var mg = $("missionGrid"); mg.innerHTML = "";
-      var lateWrap = null, lateGrid = null;
-      MISSIONS.forEach(function (m) {
+      MISSIONS.slice(missionPage * MISSION_PAGE_SIZE, missionPage * MISSION_PAGE_SIZE + MISSION_PAGE_SIZE).forEach(function (m) {
         var b = document.createElement("button");
         b.type = "button"; b.className = "mission-card";
         b.setAttribute("aria-pressed", setup.mission === m.id ? "true" : "false");
@@ -1932,26 +2015,9 @@
         var ds = document.createElement("div"); ds.className = "m-desc"; ds.textContent = m.data ? dataDesc(m, setup.players) : m.desc;
         b.appendChild(nm); b.appendChild(ds);
         b.addEventListener("click", function () { setup.mission = m.id; saveSetupChoice(); renderSetup(); });
-        if (isLateMission(m)) {
-          if (!lateWrap) {
-            lateWrap = document.createElement("div");
-            lateWrap.className = "mission-late" + (lateOpen ? " open" : "");
-            lateWrap.id = "lateMissions";
-            var inner = document.createElement("div");
-            inner.className = "mission-late-inner";
-            lateGrid = document.createElement("div");
-            lateGrid.className = "mission-grid";
-            inner.appendChild(lateGrid);
-            lateWrap.appendChild(inner);
-            mg.appendChild(lateWrap);
-          }
-          lateGrid.appendChild(b);
-        } else {
-          mg.appendChild(b);
-        }
+        mg.appendChild(b);
       });
-      if (lateWrap) lateWrap.inert = !lateOpen;
-      syncLateBtn();
+      syncMissionPageBtn();
       // selected mission detail (composition + special rules summary)
       var md = $("missionDetail");
       var sel = missionById(setup.mission);
@@ -1984,14 +2050,9 @@
       refreshInvitePreview();
     }
 
-    $("lateMissionBtn").addEventListener("click", function () {
-      lateOpen = !lateOpen;
-      var w = $("lateMissions");
-      if (w) {
-        w.classList.toggle("open", lateOpen);
-        w.inert = !lateOpen;
-      }
-      syncLateBtn();
+    $("missionPageBtn").addEventListener("click", function () {
+      missionPage = (missionPage + 1) % missionPageCount();
+      renderSetup();
     });
 
     document.querySelectorAll("[data-step]").forEach(function (btn) {
@@ -2056,6 +2117,7 @@
       var c = dataConfig(m, n);
       var parts = ["青" + (d.blueMax * 4) + "本"];
       var rt = specText(c.red, "赤"); if (rt) parts.push(rt);
+      if (d.redPile) parts.push("赤" + d.redPile + "本（山・配布しない）");
       var yt = specText(c.yellow, "黄"); if (yt) parts.push(yt);
       var s = parts.join("＋") + "。";
       if (n === 2 && d.no2p) s += "2人プレイ不可。";
@@ -3595,6 +3657,25 @@
           h += msCardHtml(v, i < un15 ? "完了→装備解放" : i === un15 ? "現在の対象" : "まだ", i < un15 ? "done" : i === un15 ? "cur" : "");
         });
         h += "</div><p class='hint' style='margin:0;'>現在の対象の4本が切れるごとに、装備が左から1枚ずつ解放されます（装備の値の条件は無し）。解放済み装備：" + Math.min(un15, game.equip.length) + " / " + game.equip.length + " 枚。</p>";
+      } else if (id === "M16") {
+        // M16 (厳格版の優先順位): the 3 Number cards are dealt by
+        // generateGame into game.priority (same order on every
+        // terminal) and game.priorityNeed is 4 — a value unlocks
+        // only once EVERY wire of the previous value is cut. Mirror
+        // the priority panel here so the current value and the lock
+        // state are visible in the mission support panel too.
+        var p16 = game.priority || [], need16 = game.priorityNeed || 4;
+        var gate16 = true;
+        h = "<p>優先順位（Numberカード3枚・厳格版）：</p><div class='ms-cards'>";
+        p16.forEach(function (v, i) {
+          var c16 = prog.blue[v] || 0;
+          var done16 = c16 >= need16;
+          var cur16 = !done16 && gate16;
+          if (!done16) gate16 = false;
+          var st16 = done16 ? "完了" : cur16 ? "現在の値・切断OK" : "ロック中";
+          h += msCardHtml(v, (i + 1) + "番目：" + st16 + "（切断 " + Math.min(c16, need16) + " / " + need16 + "）", done16 ? "done" : cur16 ? "cur" : "locked");
+        });
+        h += "</div><p class='hint' style='margin:0;'>M9と違い厳格版です。前の値のワイヤー" + need16 + "本を全部切るまで、次の値はロックされて切れません。この3つの値以外は自由に切れます。上の「優先順位（Numberカード）」パネルにも同じ状態が表示されます。</p>";
       } else if (id === "M17") {
         if (sup.sergio === setup.me) h = "<p class='ms-big'>あなたが Sergio El Mytho です。</p><p class='hint' style='margin:0;'>あなたの置くInfoトークンは全て偽情報（「その値ではない」）です。あなたの画面では自分のトークンが「≠値」で表示されます。装備カードは使用できません（装備2・8の効果には参加できます）。2人での切断に失敗した時も、宣言値のトークンを対象の前に置いてください（偽情報）。</p>";
         else h = "<p>Sergio El Mytho が1人います（本人の画面にだけ表示されます）。</p><p class='hint' style='margin:0;'>SergioのInfoトークンは全て偽情報（「その値ではない」という意味）です。</p>";
@@ -3828,12 +3909,18 @@
           "<p class='hint' style='margin:0;'>各プレイヤーの手番終了時にNanoが移動します。12マスを超えたら爆弾が爆発します。</p>";
       } else if (id === "M54") {
         if (!ms.oxygen) { var init54 = { 2: 9, 3: 6, 4: 3, 5: 2 }; ms.oxygen = []; for (var po54 = 0; po54 < setup.players; po54++) ms.oxygen.push(init54[setup.players] || 2); ms.oxygenReserve = 0; }
-        h = "<p>酸素トークン（切断前に中央リザーブへ支払う）：</p><div class='ms-row'>";
+        // 赤11本は実物カード通り、他のワイヤーと混ぜず誰にも配らない。
+        // カードの上に裏向きで積んだ山として表示するだけ (解除対象外)。
+        // 配布は data.red = null により青48本のみ。
+        h = "<p>赤ワイヤーの山（裏向き・カードの上）：</p><div class='red-pile' aria-hidden='true'>";
+        for (var rp = 0; rp < 11; rp++) h += "<span class='red-pile-card'></span>";
+        h += "</div><p class='hint' style='margin:0 0 8px;'>赤11本は誰にも配られません（解除対象ではありません）。配布は青48本のみです。</p>";
+        h += "<p>酸素トークン（切断前に中央リザーブへ支払う）：</p><div class='ms-row'>";
         for (var p54 = 0; p54 < setup.players; p54++) h += "<span class='chip'>" + escHtml(playerLabel(p54)) + "：" + ms.oxygen[p54] + "個</span>";
         h += "<span class='chip'>中央リザーブ：" + (ms.oxygenReserve || 0) + "個</span></div>" +
           "<div class='ms-row'><span>自分が支払う：</span>" + msBtn("oxyPay54", 1, "1個（値1〜4）") + msBtn("oxyPay54", 2, "2個（値5〜8）") + msBtn("oxyPay54", 3, "3個（値9〜12）") + "</div>" +
-          "<div class='ms-row'>" + msBtn("oxyValid54", null, "バリデーション：全員+1個取り戻す") + "</div>" +
-          "<p class='hint' style='margin:0;'>自分の酸素は " + ms.oxygen[setup.me] + " 個。不足でプレイできない人はパスし、起爆装置が1ステップ進みます。開始前に音声ファイル（QR）を再生してください。</p>";
+          "<div class='ms-row'>" + msBtn("oxyValid54", null, "バリデーション：全員+1個取り戻す") + msBtn("oxyPass54", null, "酸素不足でパス（起爆装置+1）") + "</div>" +
+          "<p class='hint' style='margin:0;'>自分の酸素は " + ms.oxygen[setup.me] + " 個。手番開始時に酸素不足で切断できない人はパスし、起爆装置が1ノッチ進みます（上のボタンで記録）。開始前に音声ファイル（QR）を再生してください。</p>";
       } else if (id === "M55" || id === "M60") {
         h = "<p>チャレンジカード（人数分・内容は実物カードで確認）。成功したら破棄して起爆装置を1ノッチ戻します：</p><div class='ms-cards'>";
         for (var ci = 0; ci < setup.players; ci++) {
@@ -4123,6 +4210,7 @@
         return;
       }
       if (action === "oxyValid54") { updateMs(function (ms) { if (ms.oxygen) ms.oxygen = ms.oxygen.map(function (n) { return n + 1; }); }); return; }
+      if (action === "oxyPass54") { if (play.miss < setup.missMax) { play.miss++; stampMiss(); } publishAndRender(); return; }
       if (action === "oxyPay63") {
         var vSel63 = $("msOxyVal63");
         var amt63 = vSel63 ? parseInt(vSel63.value, 10) : 0;
