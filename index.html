@@ -684,6 +684,9 @@
       .chip.yellow { background: linear-gradient(180deg, #ffd94d, #e0a800); border-color: #6b4e00; color: var(--yellow-ink); }
       .chip.red.cand { color: #fff; }
       .chip.yellow.cand { color: #000; }
+      /* progress summary chips (黄 / 赤):
+         text at 1.5x the normal chip size, padding grown to match */
+      #trackExtra .chip { font-size: 1.23rem; padding: 6px 15px; }
       /* ---- red/yellow wire info: moved DOWN off the turn row —
          it now sits on the detonator (ミス) row, centred in the
          middle of that row between the miss controls on the left
@@ -826,7 +829,7 @@
          disappears down into the groove instead of resting on top
          of the bar. ---- */
       .stand-base {
-        position: relative; z-index: 3; height: 46px; margin: -22px auto 20px;
+        position: relative; z-index: 3; height: 46px; margin: -22px auto 13px;
         /* width is set per-stand in standBlock(): the tile row's width
            plus about 1/3 of a tile overhanging on EACH side, centred on
            the tile row (auto margins), never wider than the stand block
@@ -885,14 +888,19 @@
       .stand-base .sb-foot-r { right: 20px; }
       .stand-label { color: var(--muted); font-family: var(--head-font); font-weight: 700; }
       /* ---- other players: one block per player, split by a clear horizontal rule ---- */
-      #otherPlayers .other-player { padding: 14px 0 18px; }
-      #otherPlayers .other-player:first-child { padding-top: 4px; }
+      #otherPlayers .other-player { padding: 14px 0 10px; }
+      #otherPlayers .other-player:first-child { padding-top: 14px; }
       #otherPlayers .other-player:last-child { padding-bottom: 2px; }
+      /* all players now share ONE panel (my hand + everyone else),
+         so the first other player also gets the horizontal rule
+         that used to only separate other players from each other —
+         it now separates them from my own stands above */
+      #otherPlayers .other-player:first-child,
       #otherPlayers .other-player + .other-player {
         border-top: 2px solid #5b7ca6;
         box-shadow: inset 0 1px 0 rgba(190, 220, 250, .14);
       }
-      #otherPlayers .player-head { margin-bottom: 6px; }
+      #otherPlayers .player-head { margin-bottom: 2px; }
       /* ---- other player's turn marker: loud red badge, unmistakable next to the muted blue/gray chips ---- */
       #otherPlayers .badge.turn-now {
         background: linear-gradient(180deg, #ff6a3d, #e8402f 55%, #c22a18);
@@ -915,6 +923,19 @@
       }
       /* 隊長 badge is its own separate box, sitting right beside the 自分の手札 badge */
       #myCaptainBadge { margin-left: 2px; }
+      /* stand label (スタンド（13本）): for EVERY player it sits up in
+         the heading row, inline on the right of the name / 自分の手札
+         badge, instead of a separate row above the tiles — so every
+         player's tiles pack up directly under their heading */
+      .my-stand-label, .other-stand-label {
+        font-family: var(--head-font); font-weight: 700; font-size: .95rem;
+        color: var(--muted); line-height: 1.2; white-space: nowrap;
+        /* right-aligned for every player: pushed to the far right
+           edge of the heading row (both headings are flex rows) */
+        margin-left: auto; text-align: right;
+      }
+      /* with the label row gone, all stands sit tight under the heading */
+      #myStands .stand-block, #otherPlayers .stand-block { margin-top: 0; margin-bottom: 0; }
       /* ---- progress track: mini black tiles ---- */
       .track-cell {
         background: linear-gradient(180deg, #262c36 0%, #12161d 55%, #07090d 100%);
@@ -1105,7 +1126,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日02:49</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日03:30</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -1207,17 +1228,12 @@
         </div>
 
         <div class="panel" id="myHandPanel">
-          <h2><span class="my-name" id="myNameDisplay"></span><span class="badge blue" id="myBadge"></span><span class="badge hidden" id="myCaptainBadge">隊長</span></h2>
+          <h2><span class="my-name" id="myNameDisplay"></span><span class="badge blue" id="myBadge"></span><span class="badge hidden" id="myCaptainBadge">隊長</span><span class="my-stand-label" id="myStandLabel"></span></h2>
           <div id="myStands"></div>
-        </div>
-
-        <div class="panel">
-          <h2>他のプレイヤー</h2>
           <div id="otherPlayers"></div>
         </div>
 
         <div class="panel">
-          <h2>切断の進捗</h2>
           <div class="track-grid" id="trackGrid"></div>
           <div class="chips" id="trackExtra" style="margin-top:10px;"></div>
         </div>
@@ -2517,12 +2533,17 @@
       }
       return b;
     }
+    function standLabelText(x) {
+      var sp = standsPerPlayer(setup.players, effectiveCaptain());
+      return (sp[x.st.player] > 1 ? (x.st.standIdx === 0 ? "左のスタンド（" : "右のスタンド（") : "スタンド（") + x.st.tiles.length + "本）";
+    }
     function standBlock(x, mine) {
       var wrap = document.createElement("div"); wrap.className = "stand-block";
-      var lab = document.createElement("div"); lab.className = "stand-label";
-      var sp = standsPerPlayer(setup.players, effectiveCaptain());
-      lab.textContent = (sp[x.st.player] > 1 ? (x.st.standIdx === 0 ? "左のスタンド（" : "右のスタンド（") : "スタンド（") + x.st.tiles.length + "本）";
-      wrap.appendChild(lab);
+      // NO player's stand label is repeated above the tiles — for
+      // everyone it sits in the heading row, right beside the name /
+      // 自分の手札 badge (mine: #myStandLabel; others: a
+      // .other-stand-label span in .player-head, both filled in
+      // renderPlay), so the tiles pack up directly under the heading
       var tiles = document.createElement("div"); tiles.className = "tiles";
       x.st.tiles.forEach(function (t, ti) { tiles.appendChild(tileEl(t, x.si, ti, mine)); });
       var tileCount = x.st.tiles.length;
@@ -2722,7 +2743,9 @@
       $("myCaptainBadge").classList.toggle("hidden", setup.me !== effectiveCaptain());
       var mh = $("myStands"); mh.innerHTML = "";
       mh.className = "stands-row";
-      myStands().forEach(function (x) { mh.appendChild(standBlock(x, true)); });
+      var mineList = myStands();
+      $("myStandLabel").textContent = mineList.map(function (x) { return standLabelText(x); }).join("・");
+      mineList.forEach(function (x) { mh.appendChild(standBlock(x, true)); });
       // others
       var op = $("otherPlayers"); op.innerHTML = "";
       for (var step = 1; step < setup.players; step++) {
@@ -2733,9 +2756,16 @@
         var nm = document.createElement("span"); nm.className = "p-name"; nm.textContent = playerLabel(p);
         head.appendChild(nm);
         if (p === effectiveCaptain()) { var bd = document.createElement("span"); bd.className = "badge"; bd.textContent = "隊長"; head.appendChild(bd); }
+        // stand label (スタンド（○本）) for this player too: inline on
+        // the right of the name in the heading row, same as my own
+        // hand — no separate label row above the tiles
+        var pList = playerStands(p);
+        var sl = document.createElement("span"); sl.className = "other-stand-label";
+        sl.textContent = pList.map(function (x) { return standLabelText(x); }).join("・");
+        head.appendChild(sl);
         block.appendChild(head);
         var srow = document.createElement("div"); srow.className = "stands-row";
-        playerStands(p).forEach(function (x) { srow.appendChild(standBlock(x, false)); });
+        pList.forEach(function (x) { srow.appendChild(standBlock(x, false)); });
         block.appendChild(srow);
         op.appendChild(block);
       }
@@ -2750,9 +2780,8 @@
         tg.appendChild(cell);
       }
       var extra = "";
-      if (game.yellowUsed > 0) extra += "<span class='chip yellow'>黄 切断 " + prog.yellowCut + " / " + game.yellowUsed + "</span>";
-      if (game.redUsed > 0) extra += "<span class='chip red'>赤 安全化 " + prog.redSafe + " / " + game.redUsed + "</span>";
-      extra += "<span class='chip'>解決済み " + prog.resolved + " / " + game.totalTiles + "</span>";
+      if (game.yellowUsed > 0) extra += "<span class='chip yellow'>黄 " + prog.yellowCut + " / " + game.yellowUsed + "</span>";
+      if (game.redUsed > 0) extra += "<span class='chip red'>赤 " + prog.redSafe + " / " + game.redUsed + "</span>";
       $("trackExtra").innerHTML = extra;
       if (!play.outcome && prog.resolved + prog.unknownCut >= game.totalTiles) {
         oa.innerHTML = "<div class='banner win'>全タイル解決済みです。ミッション成功のはず！（端末の記録基準）</div>";
