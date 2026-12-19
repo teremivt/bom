@@ -1131,12 +1131,186 @@
       .num-pad button[aria-pressed="true"] { background: linear-gradient(180deg, #57b6ec, #1d6ea8); border-color: #0b2f4a; color: #fff; }
       .num-pad button.yel[aria-pressed="true"] { background: linear-gradient(180deg, #ffd94d, #e0a800); color: var(--yellow-ink); border-color: #6b4e00; }
       .num-pad button.red[aria-pressed="true"] { background: linear-gradient(180deg, #f0563f, #a81c0d); color: #fff; border-color: #4d0a03; }
-      /* ---- 遊び方 (セットアップ画面・入室ボタンの直下) ---- */
-      .howto { margin-top: 18px; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--panel-2); padding: 16px 18px 10px; text-align: left; }
-      .howto h2 { margin: 0 0 10px; font-size: 1.3rem; }
-      .howto p { margin: 0 0 9px; line-height: 1.95; font-size: 1.05rem; font-weight: 600; }
-      .howto p.sub { padding-left: 1.4em; margin-bottom: 7px; }
-      .howto p.last { margin-top: 12px; font-weight: 800; }
+      /* ---- 遊び方 (セットアップ画面・入室ボタンの直下) ----
+         Colour-coded framed rows so a first-time reader can scan
+         the rules at a glance. Colours, borders and backgrounds
+         only — no filters, no animations (performance rule). */
+      .howto {
+        margin-top: 18px; text-align: left;
+        border: 2px solid var(--line); border-radius: var(--radius);
+        background: linear-gradient(180deg, #132139 0%, #0c1626 100%);
+        box-shadow: var(--shadow), inset 0 1px 0 rgba(160, 200, 240, .08);
+        padding: 0 16px 16px; overflow: hidden;
+      }
+      .howto::before {
+        content: ""; display: block; height: 10px; margin: 0 -16px 14px;
+        background: var(--hazard); border-bottom: 1px solid #000;
+      }
+      .howto h2 {
+        margin: 0 0 12px; font-size: 1.55rem; font-weight: 800; letter-spacing: .03em;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .howto h2 .h2-bomb {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 52px; height: 52px; flex: 0 0 auto; font-size: 1.7rem; line-height: 1;
+        background: linear-gradient(180deg, #ffd94d, #e0a800);
+        border: 2px solid #6b4e00; border-radius: 12px;
+        box-shadow: 0 3px 0 #6b4e00;
+      }
+      /* lead line: the goal of the game, biggest body text */
+      .howto .goal {
+        margin: 0 0 14px; padding: 12px 14px;
+        background: var(--blue-soft); border: 1.5px solid var(--blue); border-radius: 10px;
+        font-size: 1.18rem; font-weight: 800; line-height: 1.6;
+      }
+      .howto .goal .hl-clear { color: var(--yellow); font-size: 1.12em; }
+      /* info rows: icon chip + text, one fact per row */
+      .howto .hrow {
+        display: flex; align-items: flex-start; gap: 12px;
+        margin: 0 0 10px; padding: 10px 12px;
+        background: rgba(160, 200, 240, .06);
+        border: 1px solid var(--line); border-radius: 10px;
+        font-size: 1.02rem; font-weight: 600; line-height: 1.65;
+      }
+      .howto .hrow .hicon {
+        flex: 0 0 auto; width: 46px; height: 46px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 1.45rem; line-height: 1;
+        background: var(--panel-2); border: 1.5px solid var(--line); border-radius: 10px;
+      }
+      .howto .hrow .htext { flex: 1 1 auto; min-width: 0; padding-top: 4px; }
+      .howto .hrow .htext .hsub { display: block; margin-top: 3px; font-size: .88em; color: var(--muted); font-weight: 600; }
+      .howto .hl-blue { color: #7cc4f5; font-weight: 800; }
+      .howto .hl-hint { color: var(--yellow); font-weight: 800; }
+      /* turn divider */
+      .howto .turn-head {
+        display: flex; align-items: center; gap: 10px;
+        margin: 16px 0 10px; font-family: var(--head-font);
+        font-size: 1.25rem; font-weight: 800; letter-spacing: .03em;
+      }
+      .howto .turn-head::after { content: ""; flex: 1 1 auto; height: 2px; background: var(--line); border-radius: 1px; }
+      .howto .turn-head .t-arrow {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 42px; height: 42px; font-size: 1.3rem; line-height: 1;
+        background: linear-gradient(180deg, #57b6ec, #1d6ea8);
+        border: 1.5px solid #0b2f4a; border-radius: 50%;
+        box-shadow: 0 3px 0 #0b2f4a;
+      }
+      /* the two actions on your turn: framed cards, colour-coded */
+      .howto .act {
+        --ac: #38b6ff; --ac-deep: #0b2f4a;
+        margin: 0 0 10px; padding: 12px 14px;
+        background: linear-gradient(180deg, #182a44, #101d31);
+        border: 1.5px solid var(--line); border-left: 7px solid var(--ac);
+        border-radius: 10px;
+        font-size: 1rem; font-weight: 600; line-height: 1.7;
+      }
+      .howto .act.solo { --ac: #ff9a3d; --ac-deep: #5a2d00; }
+      .howto .act .act-head {
+        display: inline-block; margin-bottom: 7px;
+        font-family: var(--head-font); font-weight: 800; font-size: 1.12rem; letter-spacing: .02em;
+        color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 78%, #fff 22%), var(--ac) 55%, color-mix(in srgb, var(--ac) 72%, #000 28%));
+        border: 1.5px solid var(--ac-deep); border-radius: 8px; padding: 4px 14px;
+        box-shadow: 0 3px 0 var(--ac-deep), inset 0 1px 0 rgba(255, 255, 255, .45);
+      }
+      .howto .act .say {
+        font-weight: 800; color: #fff;
+        background: rgba(63, 159, 216, .18); border: 1px dashed var(--blue);
+        border-radius: 6px; padding: 1px 7px; white-space: nowrap;
+      }
+      .howto .act.solo .say { background: rgba(255, 154, 61, .15); border-color: #ff9a3d; }
+      .howto .hl-win { color: var(--green); font-weight: 800; font-size: 1.06em; }
+      .howto .hl-miss { color: #ff7a6e; font-weight: 800; }
+      /* explosion warning: full danger frame */
+      .howto .boom {
+        display: flex; align-items: center; gap: 12px;
+        margin: 14px 0 10px; padding: 12px 14px;
+        background: var(--danger-bg); border: 2px solid var(--red); border-radius: 10px;
+        font-size: 1.12rem; font-weight: 800; line-height: 1.6;
+      }
+      .howto .boom .b-icon { font-size: 1.9rem; line-height: 1; flex: 0 0 auto; }
+      .howto .boom .hl-boom { color: #ff8d80; font-size: 1.1em; }
+      /* closing banner: the 66-stage challenge */
+      .howto .finale {
+        margin: 14px 0 0; padding: 14px;
+        background: linear-gradient(180deg, #1d3857, #12263f);
+        border: 1.5px solid var(--blue); border-radius: 10px;
+        text-align: center; font-weight: 800; line-height: 1.65;
+      }
+      .howto .finale .f-line1 { display: block; font-size: 1.05rem; }
+      .howto .finale .f-line2 { display: block; margin-top: 4px; font-size: 1.3rem; color: var(--yellow); letter-spacing: .02em; }
+      /* ---- 遊び方：簡単な図 (文字の横・下に置く模式図) ----
+         Colours, borders and clip-path only — no filters, no
+         animations (performance rule). Mini tiles reuse the real
+         tile colours so the figure reads as the actual game. */
+      .howto .fig {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+        gap: 10px 14px; margin: 10px 0 12px; padding: 12px 10px;
+        background: rgba(0, 0, 0, .28); border: 1.5px dashed var(--line); border-radius: 10px;
+      }
+      .howto .fig .fig-group { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+      .howto .fig .fig-label { font-size: .8rem; font-weight: 800; color: var(--muted); letter-spacing: .04em; text-align: center; line-height: 1.3; }
+      .howto .fig .fig-label.me { color: var(--yellow); }
+      .howto .fig .fig-label.mate { color: #7cc4f5; }
+      .howto .fig .fig-tiles { display: flex; gap: 5px; flex-wrap: nowrap; justify-content: center; }
+      .howto .fig .fig-arrow { font-size: 1.35rem; font-weight: 900; color: var(--yellow); line-height: 1; flex: 0 0 auto; }
+      .howto .fig .fig-arrow.blue { color: #7cc4f5; }
+      .howto .fig .fig-eq { font-size: 1.2rem; font-weight: 900; color: var(--ink); flex: 0 0 auto; }
+      .howto .fig .fig-result { font-family: var(--head-font); font-weight: 800; font-size: 1.05rem; padding: 5px 12px; border-radius: 999px; line-height: 1.3; white-space: nowrap; }
+      .howto .fig .fig-result.win { background: var(--green); color: #fff; border: 1.5px solid #0b3d2f; }
+      .howto .fig .fig-result.boom { background: var(--red); color: #fff; border: 1.5px solid #4d0a03; }
+      /* mini tile: same silhouette language as the real tiles */
+      .howto .mtile {
+        position: relative; width: 38px; height: 52px; flex: 0 0 auto;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+        background: linear-gradient(180deg, #232c3d, #10151f); color: #fff;
+        border: 1.5px solid #05090f; border-radius: 7px;
+        box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .35);
+        font-family: ui-monospace, Menlo, monospace;
+      }
+      .howto .mtile .m-num { font-size: 1.15rem; font-weight: 900; line-height: 1.1; }
+      .howto .mtile .m-wire { width: 20px; height: 7px; margin-top: 3px; border-radius: 4px; background: #5fbcd3; clip-path: polygon(0 55%, 18% 15%, 36% 70%, 54% 15%, 72% 70%, 88% 20%, 100% 55%, 100% 85%, 84% 45%, 68% 95%, 50% 40%, 32% 95%, 14% 40%, 0 85%); }
+      .howto .mtile.blue { background: linear-gradient(180deg, #2f83d8, #0d4c92); }
+      .howto .mtile.blue .m-wire { background: #cfeaff; }
+      .howto .mtile.back { background: repeating-linear-gradient(45deg, #2a3850 0 7px, #1a2942 7px 14px); color: var(--muted); }
+      .howto .mtile.back .m-num { font-size: 1rem; }
+      .howto .mtile.is-cut { opacity: .45; }
+      .howto .mtile.is-cut::after { content: "✂"; position: absolute; bottom: 1px; right: 3px; font-size: .72rem; }
+      .howto .mtile.is-point { outline: 3px solid var(--yellow); outline-offset: 1px; }
+      .howto .mtile.is-open { outline: 3px solid var(--green); outline-offset: 1px; }
+      .howto .mtile .m-point { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: .95rem; line-height: 1; }
+      .howto .fig .fig-tiles.has-point { margin-top: 20px; }
+      /* mini detonator gauge inside a figure */
+      .howto .fig .fig-gauge { display: inline-flex; align-items: center; gap: 3px; }
+      .howto .fig .fig-gauge .g-seg { width: 20px; height: 14px; }
+      .howto .fig .fig-gauge .g-skull { font-size: 1.15rem; }
+      /* success / miss split inside the pair-cut figure */
+      .howto .fig .fig-split { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+      .howto .fig .fig-branch { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 8px; border-radius: 8px; }
+      .howto .fig .fig-branch.ok { background: rgba(47, 191, 151, .12); border: 1.5px solid var(--green); }
+      .howto .fig .fig-branch.ng { background: rgba(232, 64, 47, .10); border: 1.5px solid var(--red); }
+      .howto .fig .fig-branch .b-tag { font-family: var(--head-font); font-weight: 800; font-size: .88rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+      .howto .fig .fig-branch.ok .b-tag { background: var(--green); color: #fff; }
+      .howto .fig .fig-branch.ng .b-tag { background: var(--red); color: #fff; }
+      /* ascending-order figure */
+      .howto .fig .fig-lt { font-weight: 900; color: #7cc4f5; font-size: 1rem; flex: 0 0 auto; }
+      /* 66-stage progress figure */
+      .howto .fig .fig-stages { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; }
+      .howto .fig .fig-stage { font-family: var(--led-font); font-size: .82rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: var(--panel-2); border: 1.5px solid var(--line); color: var(--ink); white-space: nowrap; }
+      .howto .fig .fig-stage.last { background: linear-gradient(180deg, #ffd94d, #e0a800); color: var(--yellow-ink); border-color: #6b4e00; }
+      .howto .fig .fig-dots { color: var(--muted); font-weight: 900; letter-spacing: .15em; }
+      @media (max-width: 480px) {
+        .howto .mtile { width: 33px; height: 47px; }
+        .howto .fig { gap: 8px 8px; padding: 10px 6px; }
+      }
+      @media (max-width: 480px) {
+        .howto { padding: 0 12px 12px; }
+        .howto::before { margin: 0 -12px 12px; }
+        .howto .goal { font-size: 1.08rem; }
+        .howto .hrow .hicon { width: 40px; height: 40px; font-size: 1.25rem; }
+        .howto .act .say { white-space: normal; }
+      }
       /* ---- ルール要約: bomb-defusal colour-coded wide rows ---- */
       .rule-summary { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 6px; }
       .rule-row {
@@ -1430,16 +1604,176 @@
           <button type="button" class="btn primary big" id="startBtn">ルームに入室する！</button>
 
           <div class="howto">
-            <h2>💣 遊び方</h2>
-            <p>🤝 全員で協力して爆弾を解除するゲーム　💣 全員の数字を全部切れたらクリア！</p>
-            <p>🙈 自分の数字は自分にしか見えません　👀 仲間の数字は分かりません</p>
-            <p>💡 最初にみんな、自分の青い数字を1本ずつ教えます　(これがヒントになる！)</p>
-            <p>➡️ 自分の番になったら</p>
-            <p class="sub">✂️ 2人での切断：自分の持っている数字と同じだと思う仲間の数字を指して「これは〇(数字)ですか？」と🎯宣言　当たれば2本とも切れます！　⚠️外れたら起爆装置が1進んで　本当の数字が公開されます</p>
-            <p class="sub">✂️ 単独解除：同じ数字の残り全部が自分の手札にあるとき　まとめて切れます</p>
-            <p>⚠️ 起爆装置が最後まで進んだら💥爆発して失敗です…</p>
-            <p>🔢 数字は小さい順に並んでいます　その並びもヒントです</p>
-            <p class="last">🗺️ ミッションごとに新たなルールが追加？！　🏁 全66ステージをクリアせよ！</p>
+            <h2><span class="h2-bomb" aria-hidden="true">💣</span>遊び方</h2>
+            <p class="goal">🤝 全員で協力して爆弾を解除するゲーム　💣 全員の数字を全部切れたら<span class="hl-clear">クリア！</span></p>
+            <div class="fig" role="img" aria-label="図：数字のタイルを全部切るとクリア">
+              <span class="fig-tiles">
+                <span class="mtile is-cut"><span class="m-num">3</span><span class="m-wire"></span></span>
+                <span class="mtile is-cut"><span class="m-num">5</span><span class="m-wire"></span></span>
+                <span class="mtile is-cut"><span class="m-num">7</span><span class="m-wire"></span></span>
+                <span class="mtile is-cut"><span class="m-num">9</span><span class="m-wire"></span></span>
+              </span>
+              <span class="fig-arrow" aria-hidden="true">➜</span>
+              <span class="fig-result win">🎉 クリア！</span>
+            </div>
+            <div class="hrow">
+              <span class="hicon" aria-hidden="true">🙈</span>
+              <span class="htext">自分の数字は自分にしか見えません<span class="hsub">👀 仲間の数字は分かりません</span></span>
+            </div>
+            <div class="fig" role="img" aria-label="図：自分のタイルは裏向きで見えず、仲間のタイルは数字が見える">
+              <span class="fig-group">
+                <span class="fig-tiles">
+                  <span class="mtile back"><span class="m-num">？</span></span>
+                  <span class="mtile back"><span class="m-num">？</span></span>
+                  <span class="mtile back"><span class="m-num">？</span></span>
+                </span>
+                <span class="fig-label me">🙈 自分（見えない）</span>
+              </span>
+              <span class="fig-arrow blue" aria-hidden="true">⇄</span>
+              <span class="fig-group">
+                <span class="fig-tiles">
+                  <span class="mtile"><span class="m-num">4</span><span class="m-wire"></span></span>
+                  <span class="mtile"><span class="m-num">8</span><span class="m-wire"></span></span>
+                  <span class="mtile"><span class="m-num">11</span><span class="m-wire"></span></span>
+                </span>
+                <span class="fig-label mate">👀 仲間（見える）</span>
+              </span>
+            </div>
+            <div class="hrow">
+              <span class="hicon" aria-hidden="true">💡</span>
+              <span class="htext">最初にみんな、自分の<span class="hl-blue">青い数字</span>を1本ずつ教えます<span class="hsub">(これが<span class="hl-hint">ヒント</span>になる！)</span></span>
+            </div>
+            <div class="fig" role="img" aria-label="図：仲間のタイルのうち青い数字を1本だけ教えてもらう">
+              <span class="fig-group">
+                <span class="fig-tiles has-point">
+                  <span class="mtile"><span class="m-num">2</span><span class="m-wire"></span></span>
+                  <span class="mtile blue is-point"><span class="m-point" aria-hidden="true">👇</span><span class="m-num">6</span><span class="m-wire"></span></span>
+                  <span class="mtile"><span class="m-num">10</span><span class="m-wire"></span></span>
+                </span>
+                <span class="fig-label mate">仲間のタイル</span>
+              </span>
+              <span class="fig-arrow" aria-hidden="true">➜</span>
+              <span class="fig-group">
+                <span class="fig-tiles">
+                  <span class="mtile blue"><span class="m-num">6</span><span class="m-wire"></span></span>
+                </span>
+                <span class="fig-label">💡 教えてもらった青い数字＝ヒント</span>
+              </span>
+            </div>
+            <div class="turn-head"><span class="t-arrow" aria-hidden="true">➡️</span>自分の番になったら</div>
+            <div class="act">
+              <span class="act-head">✂️ 2人での切断</span><br>
+              自分の持っている数字と同じだと思う仲間の数字を指して <span class="say">「これは〇(数字)ですか？」</span>と🎯宣言　<span class="hl-win">当たれば2本とも切れます！</span>　<span class="hl-miss">⚠️外れたら起爆装置が1進んで　本当の数字が公開されます</span>
+              <div class="fig" role="img" aria-label="図：同じ数字を当てれば2本とも切れ、外れると起爆装置が1進んで本当の数字が公開される">
+                <div class="fig-split">
+                  <div class="fig-branch ok">
+                    <span class="b-tag">🎯 当たり</span>
+                    <span class="fig-tiles">
+                      <span class="mtile"><span class="m-num">7</span><span class="m-wire"></span></span>
+                    </span>
+                    <span class="fig-eq" aria-hidden="true">＝</span>
+                    <span class="fig-tiles">
+                      <span class="mtile is-point"><span class="m-num">7</span><span class="m-wire"></span></span>
+                    </span>
+                    <span class="fig-arrow" aria-hidden="true">➜</span>
+                    <span class="fig-tiles">
+                      <span class="mtile is-cut"><span class="m-num">7</span><span class="m-wire"></span></span>
+                      <span class="mtile is-cut"><span class="m-num">7</span><span class="m-wire"></span></span>
+                    </span>
+                    <span class="fig-label">✂️ 2本とも切れる</span>
+                  </div>
+                  <div class="fig-branch ng">
+                    <span class="b-tag">⚠️ 外れ</span>
+                    <span class="fig-tiles">
+                      <span class="mtile"><span class="m-num">7</span><span class="m-wire"></span></span>
+                    </span>
+                    <span class="fig-eq" aria-hidden="true">≠</span>
+                    <span class="fig-tiles">
+                      <span class="mtile is-open"><span class="m-num">9</span><span class="m-wire"></span></span>
+                    </span>
+                    <span class="fig-label">本当は9 → 公開</span>
+                    <span class="fig-gauge" aria-hidden="true">
+                      <span class="g-seg on" style="--gf:0"></span><span class="g-seg" style="--gf:.25"></span><span class="g-seg" style="--gf:.5"></span><span class="g-seg" style="--gf:.75"></span><span class="g-skull">💀</span>
+                    </span>
+                    <span class="fig-label">起爆装置が1進む</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="act solo">
+              <span class="act-head">✂️ 単独解除</span><br>
+              同じ数字の残り全部が自分の手札にあるとき　まとめて切れます
+              <div class="fig" role="img" aria-label="図：同じ数字が自分の手札に全部そろったらまとめて切れる">
+                <span class="fig-group">
+                  <span class="fig-tiles">
+                    <span class="mtile"><span class="m-num">5</span><span class="m-wire"></span></span>
+                    <span class="mtile"><span class="m-num">5</span><span class="m-wire"></span></span>
+                    <span class="mtile"><span class="m-num">5</span><span class="m-wire"></span></span>
+                    <span class="mtile"><span class="m-num">5</span><span class="m-wire"></span></span>
+                  </span>
+                  <span class="fig-label me">自分の手札に全部そろった</span>
+                </span>
+                <span class="fig-arrow" aria-hidden="true">➜</span>
+                <span class="fig-group">
+                  <span class="fig-tiles">
+                    <span class="mtile is-cut"><span class="m-num">5</span><span class="m-wire"></span></span>
+                    <span class="mtile is-cut"><span class="m-num">5</span><span class="m-wire"></span></span>
+                    <span class="mtile is-cut"><span class="m-num">5</span><span class="m-wire"></span></span>
+                    <span class="mtile is-cut"><span class="m-num">5</span><span class="m-wire"></span></span>
+                  </span>
+                  <span class="fig-label">✂️ まとめて切れる</span>
+                </span>
+              </div>
+            </div>
+            <div class="boom">
+              <span class="b-icon" aria-hidden="true">⚠️</span>
+              <span>起爆装置が最後まで進んだら<span class="hl-boom">💥爆発して失敗</span>です…</span>
+            </div>
+            <div class="fig" role="img" aria-label="図：起爆装置のゲージが最後まで進むと爆発">
+              <span class="fig-gauge" aria-hidden="true">
+                <span class="g-seg on" style="--gf:0"></span><span class="g-seg on" style="--gf:.2"></span><span class="g-seg on" style="--gf:.4"></span><span class="g-seg on" style="--gf:.6"></span><span class="g-seg on" style="--gf:.8"></span><span class="g-seg on" style="--gf:1"></span><span class="g-skull boom">💀</span>
+              </span>
+              <span class="fig-arrow" aria-hidden="true">➜</span>
+              <span class="fig-result boom">💥 爆発</span>
+            </div>
+            <div class="hrow">
+              <span class="hicon" aria-hidden="true">🔢</span>
+              <span class="htext">数字は小さい順に並んでいます　その並びもヒントです</span>
+            </div>
+            <div class="fig" role="img" aria-label="図：タイルは左から右へ小さい順に並んでいる">
+              <span class="fig-tiles">
+                <span class="mtile"><span class="m-num">2</span><span class="m-wire"></span></span>
+              </span>
+              <span class="fig-lt" aria-hidden="true">＜</span>
+              <span class="fig-tiles">
+                <span class="mtile"><span class="m-num">5</span><span class="m-wire"></span></span>
+              </span>
+              <span class="fig-lt" aria-hidden="true">＜</span>
+              <span class="fig-tiles">
+                <span class="mtile"><span class="m-num">9</span><span class="m-wire"></span></span>
+              </span>
+              <span class="fig-lt" aria-hidden="true">＜</span>
+              <span class="fig-tiles">
+                <span class="mtile"><span class="m-num">12</span><span class="m-wire"></span></span>
+              </span>
+              <span class="fig-label">左 → 右で大きくなる</span>
+            </div>
+            <p class="finale">
+              <span class="f-line1">🗺️ ミッションごとに新たなルールが追加？！</span>
+              <span class="f-line2">🏁 全66ステージをクリアせよ！</span>
+            </p>
+            <div class="fig" role="img" aria-label="図：ミッション1から66まで進んでいく">
+              <span class="fig-stages">
+                <span class="fig-stage">M1</span>
+                <span class="fig-arrow" aria-hidden="true">➜</span>
+                <span class="fig-stage">M2</span>
+                <span class="fig-arrow" aria-hidden="true">➜</span>
+                <span class="fig-stage">M3</span>
+                <span class="fig-dots" aria-hidden="true">……</span>
+                <span class="fig-arrow" aria-hidden="true">➜</span>
+                <span class="fig-stage last">🏁 M66</span>
+              </span>
+            </div>
           </div>
         </div>
       </section>
@@ -1454,7 +1788,6 @@
           <div class="turn-row"><div class="turn-line" id="stTurn"></div></div>
           <div class="detonator">
             <div class="det-panel" id="detPanel">
-              <span class="det-label">💣 起爆装置</span>
               <strong id="stMissText">ミス 0 / 5</strong>
               <span class="pips" id="stPips"></span>
               <button type="button" class="mini-btn" id="missMinus" aria-label="ミスを減らす">−</button>
@@ -2297,6 +2630,11 @@
       // Default is 本家ルール; the choice is kept (and synced via
       // the config fingerprint) even when it has no effect outside
       // 3-player games.
+      // 本家／テレみルール選択は3人のときだけ表示する（それ以外の
+      // 人数ではUIに出さない。選択値そのものは保持される）。
+      var showStandRule = setup.players === 3;
+      $("standRuleSeg").classList.toggle("hidden", !showStandRule);
+      $("standRuleHint").classList.toggle("hidden", !showStandRule);
       var rs = $("standRuleSeg"); rs.innerHTML = "";
       [["honke", "本家ルールで遊ぶ"], ["teremi", "テレみルールで遊ぶ"]].forEach(function (opt) {
         var b = document.createElement("button");
@@ -2764,23 +3102,23 @@
       1:  { name: "コトナルラベル", timing: "いつでも",
             effect: "隣り合う数字の違う2本のコードの前に「≠」トークンを置く。片方は切断済みでもよい。黄2本・赤2本は不可。" },
       2:  { name: "イレカエレシーバー", timing: "いつでも",
-            effect: "自分と相手の未切断コードを交換する。黄・赤も交換可。情報トークンが置かれたコードを交換すると、トークンはコードと一緒に移動する。交換のときに相談したり、特定の数値を要求したりはできない。相手がスタンド2台持ちの場合、どちらのスタンドから渡すか相手に伝えることはできない。" },
+            effect: "自分と相手の未切断コードを交換する。黄・赤も交換可。" },
       3:  { name: "ミッツケル探知機", timing: "自分のターン",
-            effect: "カット時、数字を宣言してコードを3本指定できる。指し示したうち少なくとも1本が宣言した数値なら成功（その数値が複数あるかは明かされず、1本だけ切断する）。失敗した場合、チームメイトは指し示された3本のうち1本に情報トークンを置く。" },
+            effect: "カット時、数字を宣言してコードを3本指定できる。" },
       4:  { name: "ヒント付箋", timing: "いつでも",
             effect: "自分の数字を1つ公開する。" },
       5:  { name: "スーパー探知機", timing: "自分のターン",
-            effect: "選んだチームメイトのコードのうち少なくとも1本が宣言した数値なら成功（複数あるかは明かされず、1本だけ切断する）。失敗した場合、そのチームメイトは自分のコードのうち任意の1本に情報トークンを置く。(黄は不可)" },
+            effect: "「この中のどれかは〇(数字)ですか？」など、1人の手札全部を指定できる。(黄は不可)" },
       6:  { name: "失敗帳消し機", timing: "いつでも",
             effect: "ミスを1減らす。" },
       7:  { name: "非常電池", timing: "いつでも",
             effect: "使用済みのフツーノ探知機を2枚まで未使用に戻せる。" },
       8:  { name: "なんでもレーダー", timing: "いつでも",
-            effect: "「誰か〇(数字)を持っていますか？」と聞ける。答えは持っているかどうかだけ（位置や本数は答えない）。黄・赤は数値を持たないので、赤7.5を持っていても「7を持っていますか？」に「はい」と答えてはいけない。" },
+            effect: "「誰か〇(数字)を持っていますか？」と聞ける。持ってる人は、切断前の〇(数字)があれば「はい」と答える。スタンド2台のプレイヤーはどちらのスタンドか教える。" },
       9:  { name: "万能氷", timing: "ターン開始時",
-            effect: "カットの前に使用。このターンは失敗してもミスにならず、赤を指しても爆発しない。間違えた時は公開する。指し示されたコードが赤コードだった場合、そのチームメイトは情報トークンを置かない。" },
+            effect: "カットの前に使用。このターンは失敗してもミスにならず、赤を指しても爆発しない。間違えた時は公開する。" },
       10: { name: "ドッチカアタ・レイ", timing: "自分のターン",
-            effect: "カット時、1つのコードに数字を2つ宣言できる（2つの数字は連続していなくてよい）。成功した場合、手番プレイヤーは指し示したコードと同じ数値の自分のコードを公開する（その結果、手番プレイヤーがもう1つの宣言数値のコードも持っていることが全員に伝わる）。" },
+            effect: "カット時、1つのコードに数字or黄を2つ宣言できる。(宣言2つのコードを両方とも持っている場合のみ)" },
       11: { name: "いつでもコーヒー", timing: "自分のターン",
             effect: "自分のターンをパスし、次に行動する人を選べる。" },
       12: { name: "イコールラベル", timing: "いつでも",
@@ -3090,6 +3428,7 @@
       m47Sel = [];
       prevEquipUnlocked = null;
       prevTileAnimState = null;
+      lastRenderSig = null;
       gameStartedAt = Date.now();
       resetEquipUnlockPopup();
       game = generateGame();
@@ -3350,6 +3689,52 @@
        of a mid-game join), so nothing animates on page open or when
        a retained state first arrives. */
     var prevTileAnimState = null; // tileId -> {cut, info} at the last render
+    /* Render-skip guard (performance): renderPlay() rebuilds the
+       whole board DOM, so it used to run in full for EVERY sync
+       message and every tap — including messages that changed
+       nothing on screen (a peer re-publishing the same state after
+       a reconnect, QoS redeliveries, snapshots from several peers
+       describing the same position). renderSignature() fingerprints
+       everything renderPlay() reads; when the fingerprint is
+       identical to the one the last completed render left behind,
+       the rebuild is skipped entirely. Anything that would change
+       the screen — or trigger a side effect inside renderPlay
+       (M15 auto-unlock, priority-stuck explosion, equip-unlock
+       popups, tile animations) — changes the fingerprint first, so
+       a skipped render is always a true no-op. Reset to null
+       wherever a fresh game is dealt (startGame /
+       applyAttemptReset, next to prevTileAnimState). */
+    var lastRenderSig = null;
+    function renderSignature() {
+      if (!game || !play) return null;
+      var standIds = [];
+      game.stands.forEach(function (st) {
+        var ids = [];
+        st.tiles.forEach(function (t) { ids.push(t.id); });
+        standIds.push(st.player + ":" + ids.join(","));
+      });
+      return JSON.stringify({
+        cfg: syncConfigStr(), me: setup.me, myName: setup.myName,
+        attempt: activeAttempt, names: remoteNames,
+        turn: play.turn, miss: play.miss, outcome: play.outcome,
+        noRepeat: typeof play.noRepeat === "number" ? play.noRepeat : -1,
+        sel: play.sel, lastCut: play.lastCut, hintExempt: !!play.hintExempt,
+        own: play.own, swaps: play.swaps, neq: play.neqPairs, eq: play.eqPairs,
+        equipUsed: game.equip.map(function (e) { return !!e.used; }),
+        detectorUsed: play.detectorUsed, ms: play.ms || null,
+        timer: [play.timerEndsAt || 0, play.timerLeftMs || 0, !!play.timerRunning],
+        sw: [play.swBase || 0, play.swStartAt || 0, !!play.swRunning],
+        exp: [!!play._expShown, !!play._swExpShown],
+        modes: [equipMode || null, specialMode || null, supportMsg, m47Sel],
+        firstSync: !!mergeWasFirstSync,
+        stands: standIds,
+        equipVals: game.equip.map(function (e) { return e.value; }),
+        gcfg: game.cfg || null, support: game.support || null,
+        priority: game.priority || null, priorityNeed: game.priorityNeed || 0,
+        blueMax: game.blueMax, yellowUsed: game.yellowUsed, redUsed: game.redUsed,
+        totalTiles: game.totalTiles, yellowInfo: game.yellowInfo || null, redInfo: game.redInfo || null
+      });
+    }
     var animCutIds = {};          // tileIds whose cut flipped in the current render
     var animInfoIds = {};         // tileIds whose info flipped in the current render
     var equipUnlockQueue = [];
@@ -3460,10 +3845,28 @@
     function wireBackSvg() {
       return '<svg class="t-wire" viewBox="0 0 24 96" preserveAspectRatio="none" aria-hidden="true"><path d="M12 -2 C6 16 18 30 12 48 C6 66 18 80 12 98" fill="none" stroke="#7ea6a8" stroke-width="8.5" stroke-linecap="round"/><path d="M12 -2 C6 16 18 30 12 48 C6 66 18 80 12 98" fill="none" stroke="#d7e6e4" stroke-width="1.6" stroke-dasharray="4 5" opacity=".75"/></svg>';
     }
+    /* The wire graphics are constant strings, but innerHTML-parsing
+       one per tile on every render made the SVG parser a real chunk
+       of the rebuild cost (dozens of tiles x every action / sync).
+       Parse each distinct graphic ONCE into a template node and
+       clone it per tile — same markup, same rendering, no repeated
+       parsing. (The gradient ids repeat across clones exactly as
+       they repeated across innerHTML parses before.) */
+    var svgTplCache = {};
+    function svgClone(html) {
+      var tpl = svgTplCache[html];
+      if (!tpl) {
+        var holder = document.createElement("div");
+        holder.innerHTML = html;
+        tpl = holder.firstChild;
+        svgTplCache[html] = tpl;
+      }
+      return tpl.cloneNode(true);
+    }
     function tileFace(b, numText, midHtml, underline) {
       var sm = numText.length > 2 ? " sm" : "";
       var top = document.createElement("span"); top.className = "t-num t-top" + sm + (underline ? " u" : ""); top.textContent = numText;
-      var mid = document.createElement("span"); mid.className = "t-mid"; mid.innerHTML = midHtml;
+      var mid = document.createElement("span"); mid.className = "t-mid"; mid.appendChild(svgClone(midHtml));
       var bot = document.createElement("span"); bot.className = "t-num t-bot" + sm + (underline ? " u" : ""); bot.textContent = numText;
       b.appendChild(top); b.appendChild(mid); b.appendChild(bot);
     }
@@ -3605,7 +4008,7 @@
         else if (tile.type === "yellow") { numText = fmtSort(tile.sort); midHtml = wireYellowSvg(); labelText = "黄コード（並び値 " + numText + "）"; }
         else { numText = fmtSort(tile.sort); midHtml = wireRedSvg(); labelText = "赤コード（並び値 " + numText + "）"; }
         if (revHidden) {
-          var midRev = document.createElement("span"); midRev.className = "t-mid full back-mid"; midRev.innerHTML = wireBackSvg();
+          var midRev = document.createElement("span"); midRev.className = "t-mid full back-mid"; midRev.appendChild(svgClone(wireBackSvg()));
           b.appendChild(midRev);
         } else {
           tileFace(b, numText, midHtml, tile.type === "blue" && (tile.value === 6 || tile.value === 9));
@@ -3653,7 +4056,7 @@
         if (faceUp) {
           tileFace(b, nText2, mHtml2, tile.type === "blue" && (tile.value === 6 || tile.value === 9));
         } else {
-          var midOnly = document.createElement("span"); midOnly.className = "t-mid full back-mid"; midOnly.innerHTML = wireBackSvg();
+          var midOnly = document.createElement("span"); midOnly.className = "t-mid full back-mid"; midOnly.appendChild(svgClone(wireBackSvg()));
           b.appendChild(midOnly);
         }
         if (sh.info) { var tokOther = infoTokenEl(tile, nText2, si, game.stands[si].player); if (tokOther) { if (animInfoIds[tile.id]) tokOther.classList.add("anim-drop"); b.appendChild(tokOther); } }
@@ -3684,6 +4087,18 @@
       }
       return b;
     }
+    /* stand-base inner markup (feet + rivets) is constant — parse
+       once, clone per stand, same as the wire SVGs above */
+    var standBaseKids = null;
+    function fillStandBase(base) {
+      if (!standBaseKids) {
+        var h = document.createElement("div");
+        h.innerHTML = "<span class='sb-foot sb-foot-l'></span><span class='sb-foot sb-foot-r'></span>" +
+          "<span class='sb-rivet sb-rivet-l'></span><span class='sb-rivet sb-rivet-r'></span>";
+        standBaseKids = h.childNodes;
+      }
+      for (var i = 0; i < standBaseKids.length; i++) base.appendChild(standBaseKids[i].cloneNode(true));
+    }
     function standBlock(x, mine) {
       var wrap = document.createElement("div"); wrap.className = "stand-block";
       // no stand label anywhere (the スタンド（○本）caption was
@@ -3709,8 +4124,7 @@
         // タイルが無い所には出さない。
         var baseW = tileCount * 76 + (tileCount - 1) * 8 + overhang * 2;
         base.style.width = "min(" + baseW + "px, 100%)";
-        base.innerHTML = "<span class='sb-foot sb-foot-l'></span><span class='sb-foot sb-foot-r'></span>" +
-          "<span class='sb-rivet sb-rivet-l'></span><span class='sb-rivet sb-rivet-r'></span>";
+        fillStandBase(base);
         wrap.appendChild(base);
       }
       return wrap;
@@ -3770,6 +4184,13 @@
       return html;
     }
     function renderPlay() {
+      // Skip the full board rebuild when nothing renderPlay()
+      // displays has changed since the last completed render
+      // (see renderSignature). The fingerprint is refreshed at
+      // the END of the body, so state this render itself mutates
+      // (M15 unlocks, priority-stuck) is captured post-mutation.
+      var renderSig = renderSignature();
+      if (renderSig !== null && renderSig === lastRenderSig) return;
       $("stCode").textContent = setup.code;
       var m = missionById(setup.mission);
       $("stMission").textContent = m.name + (game.cfg.note ? "（" + game.cfg.note + "）" : "");
@@ -3974,7 +4395,9 @@
         });
       } else { tp.classList.add("hidden"); }
       renderMissionSupport(progTop);
-      var prog = progress();
+      // progress() again would rescan every tile for the identical
+      // result — nothing between here and progTop mutates tile state.
+      var prog = progTop;
       // one-shot tile animations: diff every tile's cut/info flags
       // against the previous render BEFORE checkEquipUnlocks()
       // consumes mergeWasFirstSync. Only tiles that flipped in this
@@ -4159,7 +4582,7 @@
             var noDet34 = setup.mission === "M34" && !ensureMs().weakSolved;
             var detBlocked = sergioDet || noDet27 || lazyDet || noDet34;
             var t = document.createElement("span");
-            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='hint' style='margin:0;'>" + (m58 ? "手番ごとに使用可（M58：回数制限なし・電池切れなし）" : play.detectorUsed[p] ? "使用済み" : "未使用（カット時、同じスタンド上のコード2本を同時指定できる。隣接は不要。宣言できるのは1〜12の数値のみで、黄・赤は宣言できない。指し示した2本が両方とも赤だったら爆発）") + (sergioDet ? "（セルジオはフツーノ探知機を使えません）" : "") + (noDet27 ? "（M27：このミッションでは全員フツーノ探知機を持っていません）" : "") + (lazyDet ? "（ラジネス隊長はフツーノ探知機を持ちません）" : "") + (noDet34 ? "（M34：キャラクターカードが隠されているあいだは個人装備を持っていません）" : "") + "</span>";
+            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='hint' style='margin:0;'>" + (m58 ? "手番ごとに使用可（M58：回数制限なし・電池切れなし）" : play.detectorUsed[p] ? "使用済み" : "未使用（カット時、2本同時指定が可能。黄は不可）") + (sergioDet ? "（セルジオはフツーノ探知機を使えません）" : "") + (noDet27 ? "（M27：このミッションでは全員フツーノ探知機を持っていません）" : "") + (lazyDet ? "（ラジネス隊長はフツーノ探知機を持ちません）" : "") + (noDet34 ? "（M34：キャラクターカードが隠されているあいだは個人装備を持っていません）" : "") + "</span>";
             var b = document.createElement("button");
             b.type = "button"; b.className = "btn" + (play.detectorUsed[p] ? "" : " primary");
             b.textContent = play.detectorUsed[p] ? "未使用に戻す" : "このカードを使う";
@@ -4172,6 +4595,7 @@
           })(dp);
         }
       }
+      lastRenderSig = renderSignature();
     }
 
     /* ---------- M11-66 mission support panel ----------
@@ -5742,6 +6166,7 @@
       m47Sel = [];
       prevEquipUnlocked = null;
       prevTileAnimState = null;
+      lastRenderSig = null;
       gameStartedAt = Date.now();
       resetEquipUnlockPopup();
       game = generateGame();
