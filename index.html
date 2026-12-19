@@ -322,6 +322,36 @@
       .timer-clock.expired { color: var(--red); }
       .timer-state { text-align: center; font-weight: 800; margin-top: 2px; }
       .timer-btns { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+      /* ---- M11-66 mission support panel ---- */
+      .ms-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+      .ms-cards { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+      .ms-card {
+        min-width: 64px; text-align: center; padding: 8px 6px; border-radius: 12px;
+        border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink);
+      }
+      .ms-card .ms-v { font-size: 1.7rem; font-weight: 800; line-height: 1.15; }
+      .ms-card .ms-s { font-size: .78rem; font-weight: 700; color: var(--muted); }
+      .ms-card.cur { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+      .ms-card.done { opacity: .55; }
+      .ms-card.done .ms-v { text-decoration: line-through; }
+      .ms-card.down { opacity: .45; background: var(--panel); }
+      .ms-card button { margin-top: 4px; }
+      button.ms-card { cursor: pointer; font: inherit; }
+      button.ms-card:disabled { cursor: default; }
+      .ms-big { font-size: 1.25rem; font-weight: 800; }
+      .ms-nano-track { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; margin: 8px 0; }
+      .ms-nano-cell { border: 1.5px solid var(--line); border-radius: 8px; text-align: center; padding: 6px 0; font-weight: 800; background: var(--panel-2); position: relative; }
+      .ms-nano-cell.here { border-color: var(--yellow); background: var(--yellow); color: var(--yellow-ink); }
+      .tile .x-flag {
+        position: absolute; top: -8px; right: -4px; z-index: 8;
+        background: var(--panel); border: 1.5px solid var(--ink); color: var(--ink);
+        font-size: .68rem; font-weight: 900; padding: 0 6px; border-radius: 999px; font-family: inherit;
+      }
+      .tile .rev-flag {
+        position: absolute; top: -8px; left: -4px; z-index: 8;
+        background: var(--blue); border: 1.5px solid var(--blue-dark); color: #fff;
+        font-size: .68rem; font-weight: 900; padding: 0 6px; border-radius: 999px; font-family: inherit;
+      }
     </style>
     <style>
       /* ============================================================
@@ -1144,7 +1174,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日04:38</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日05:41</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -1253,6 +1283,11 @@
         <div class="panel hidden" id="timerPanel">
           <h2>制限時間</h2>
           <div id="timerBody"></div>
+        </div>
+
+        <div class="panel hidden" id="supportPanel">
+          <h2 id="supportTitle">ミッション補助</h2>
+          <div id="supportBody"></div>
         </div>
 
         <div class="panel" id="myHandPanel">
@@ -1456,6 +1491,80 @@
     MISSIONS = MISSIONS.concat(EXTRA_MISSIONS);
     MISSIONS.push(CUSTOM_ENTRY);
     function missionById(id) { for (var i = 0; i < MISSIONS.length; i++) if (MISSIONS[i].id === id) return MISSIONS[i]; return MISSIONS[0]; }
+    /* ---------- M11-66 tool support notes (【ツール内】追記) ----------
+       M9 (Numberカード自動配布+優先順位パネル) / M10 (タイマー+
+       手番を取るボタン) と同様に、M11以降の各ミッションの核となる
+       仕組みをツール側で肩代わりする内容を、ルール文の末尾に
+       【ツール内】として足す。実際の補助UIはプレイ画面の
+       「ミッション補助」パネル (renderMissionSupport) が担う。 */
+    var TOOL_NOTES = {
+      M11: "【ツール内】Numberカード1枚は開始時に自動で引かれ、補助パネルに全員共通で表示されます。その値の青コードは「赤扱い」になり、切ると爆発します（安全化ボタンで公開できます）。",
+      M12: "【ツール内】各装備にはNumberカードの値が自動で割り当てられ、装備パネルに表示されます。解放には装備の値2本＋Numberの値2本の切断が必要です。",
+      M13: "【ツール内】補助パネルの「特殊アクション」から、未切断のタイル3本を選んで同時切断の判定ができます（3本とも赤なら成功、1本でも違えば爆発）。",
+      M14: "【ツール内】研修生（Intern）は開始時に自動で決まり、補助パネルに全員共通で表示されます。",
+      M15: "【ツール内】Numberカードの山は自動で作られ、補助パネルに現在の対象値を表示します。その値の4本が切れるごとに、装備が左から1枚ずつ解放されます（値の条件は無し）。",
+      M16: "【ツール内】Numberカード3枚は開始時に自動で引かれ、優先順位パネルに表示されます。M9と違い、前の値の4本全てを切るまで次はロックされます。",
+      M17: "【ツール内】Sergio El Mythoは開始時に自動で決まります。本人の画面にだけ「あなたがSergioです」と表示され、本人の画面では自分のInfoトークンが偽情報（≠）として表示されます。",
+      M18: "【ツール内】Numberカードの山は自動で作られ、補助パネルで「次のカードをめくる」操作が全員に同期されます。General Radar（装備8）は最初から使用可能です。",
+      M19: "【ツール内】切断に関する追加ルールはありません。音声ファイルは実物のカード／スマホで再生してください。",
+      M20: "【ツール内】各スタンドのXワイヤーは自動で決まり、タイルに「X」マークが付きます。Xワイヤーは装備の対象になりません。",
+      M21: "【ツール内】Infoトークンは数字の代わりに偶数／奇数で表示されます（青コードのみ。赤・黄は従来通り四角トークン）。",
+      M22: "【ツール内】補助パネルに「自分のゲームに無い値」の一覧が出るので、そこから2つ選んでトークンとして置けます。黄2本目が切れたら、パネルのボタンでトークンを左隣へ渡せます。",
+      M23: "【ツール内】装備は特殊アクション実行まで使えません。補助パネルでラウンド終了時の装備破棄を記録でき、特殊アクション（値を宣言して4本同時指名）の判定もできます。",
+      M24: "【ツール内】Infoトークンは数字の代わりに「×本数」（そのスタンドにその値が何本あるか）で表示されます。赤コードの前には置けません。",
+      M25: "【ツール内】補助パネルに「うっかり数字を言った」ボタンがあり、押すとミス+1します。",
+      M26: "【ツール内】Numberカード12枚は補助パネルに全て表向きで並びます。カードをタップして裏返し、その値だけを切ってください。全て裏返ったらパネルのボタンで表に戻せます。4本切れた値のカードは自動で取り除かれます。",
+      M27: "【ツール内】補助パネルで、黄2本目が切れたタイミングを記録し、ランダムに引かれたInfoトークン（人数分）から順番に選んで配置する流れを管理できます。",
+      M28: "【ツール内】Captain Lazyは開始時に自動で決まります。本人の画面にだけ表示されます（装備・個人装備は使えません）。",
+      M29: "【ツール内】Numberカードは各プレイヤーに裏向きで2枚ずつ自動で配られ、補助パネルで「右隣が出す→公開→手札に加える」の流れを全員同期で進められます。自分の手札は自分のパネルにだけ表示されます。",
+      M30: "【ツール内】補助パネルにストップウォッチがあります（全員同期）。制限時間そのものは音声ファイル側の指示に従ってください。Numberカードの山もパネルでめくれます。",
+      M31: "【ツール内】制約カード（A〜E）は自動で配られ、補助パネルに全員分が表向きで表示されます。適用できなくなった人はパネルで自分のカードを裏返せます。",
+      M32: "【ツール内】制約カードの山は補助パネルで管理します。現在の制約が表示され、ラウンド開始時にキャプテンが「次の制約に差し替える」ボタンを押せます。制約の内容は実物カードで確認してください。",
+      M33: "【ツール内】Infoトークンは数字の代わりに偶数／奇数で表示されます（M21と同系統）。",
+      M34: "【ツール内】「弱い輪」と各員の制約は自動で配られます。自分の制約は自分のパネルにだけ表示されます。補助パネルで弱い輪の指摘（プレイヤー＋制約）ができ、外れたらミス+1、当たれば解決として記録されます。引き直しボタンで再配布もできます。",
+      M35: "【ツール内】Xワイヤーは自動で決まり「X」マークが付きます。黄4本が全て切れるまでXは切れず、装備の対象にもなりません。",
+      M36: "【ツール内】Numberカード5枚とSequenceの向きは補助パネルに表示されます。先頭の値を2本切るごとにカードが外れ、キャプテンはパネルでSequenceを両端どちらへでも移せます。",
+      M37: "【ツール内】制約カードは補助パネルで管理します。いずれかの値の4本が切れるごとに「次の制約に交換」ボタンが光ります。制約の内容は実物カードで確認してください。",
+      M38: "【ツール内】キャプテンのワイヤー1本が自動で裏向きになります（本人には裏面、仲間には表向きで表示）。そのワイヤーは本人が自分で切るしかなく、装備の対象にもなりません。",
+      M39: "【ツール内】Numberカードの山（8枚）は補助パネルで管理し、ラウンド終了時の破棄も記録できます。特殊アクション（表示中の値4本の同時指名）の判定もパネルからできます。実行後は残りのカードが配られ、各員の値がパネルに表示されます。",
+      M40: "【ツール内】Infoトークンはプレイヤーごとに種類が変わります。隊長・3番目・5番目は「×本数」、2番目・4番目は偶数／奇数で自動表示されます。",
+      M41: "【ツール内】補助パネルの「特殊アクション」から仲間のタイル1本を指名してIBERIAN宣言の判定ができます（黄なら切断＋ミス-1、違えばInfo配置＋ミス+1）。",
+      M42: "【ツール内】切断に関する追加ルールはありません。音声ファイルは実物のカード／スマホで再生してください。",
+      M43: "【ツール内】Nanoロボットの位置は補助パネルのボード（1〜12）で全員同期管理できます。手番終了時に「Nanoを1マス進める」ボタンを押してください。",
+      M44: "【ツール内】酸素トークンは補助パネルで管理します（Reserve＝人数×2個）。切断前に値の区画ぶん（1〜4:1個／5〜8:2個／9〜12:3個）を支払い、ラウンド終了時に全て戻せます。",
+      M45: "【ツール内】手番は時計回りではありません（M10と同様、手番を取るボタンで進めます）。Numberカードの山は補助パネルでキャプテンがめくり、現在の値を全員に表示します。",
+      M46: "【ツール内】補助パネルに値7の切断状況が出ます。7は最後まで残し、手番開始時に7しか残っていない人はパネルの特殊アクションで4本同時切断の判定ができます。",
+      M47: "【ツール内】Numberカード12枚は補助パネルに並びます。2枚選ぶと合計／差の値が表示され、「破棄して切る」「破棄してパス（ミス+1）」を記録できます。尽きたらボタンで並べ直せます。",
+      M48: "【ツール内】補助パネルの「特殊アクション」から黄と思われるタイル3本を選んで同時切断の判定ができます（失敗時は全てにInfo配置＋ミス+1）。",
+      M49: "【ツール内】酸素トークンは補助パネルで各員ごとに管理します（2人:各7／3人:各6／4人:各5／5人:各4）。切る値と同数を選んで仲間1人に渡せます。",
+      M50: "【ツール内】失敗時のInfoトークンはスタンドの横に置く扱いです。このツールのチップ表示で代用してください。バリデーション／赤・黄ポーンは使いません。",
+      M51: "【ツール内】起爆装置は1ステップ戻した扱い（ミス上限+1）で始まります。「ボス」は手番プレイヤーです。Numberカードの山は補助パネルでボスがめくり、指名された人が切断してください。",
+      M52: "【ツール内】全てのInfoトークンが偽情報として表示されます（数字の前に「≠」が付きます＝「その値ではない」という意味）。",
+      M53: "【ツール内】このミッションでは起爆装置を使いません。Nanoの位置は補助パネルで管理し、結果ボタン（成功+1／一致成功-1／失敗+2）で進めます。12を超えたら爆発です。",
+      M54: "【ツール内】酸素トークンは補助パネルで管理します（2人:各9／3人:各6／4人:各3／5人:各2、支払いは中央リザーブへ）。バリデーションのたびに全員+1個取り戻せます。赤11本は通常通り混ざっています。",
+      M55: "【ツール内】チャレンジカードは人数分だけ補助パネルに並びます（内容は実物カードで確認）。成功したらそのカードの「成功→破棄（ミス-1）」ボタンを押してください。起爆装置は反対側スタートの扱いです。",
+      M56: "【ツール内】各プレイヤーのワイヤー1本が自動で裏向きになります（本人には裏面、仲間には表向きで表示）。裏向きワイヤーは本人が自分で切るのが基本で、装備の対象にはなりません。",
+      M57: "【ツール内】制約カードは補助パネルで管理します。バリデーション（値の4本完了）のたびに「次の制約に交換」ボタンが光ります。制約の内容は実物カードで確認してください。",
+      M58: "【ツール内】Infoトークンは一切使いません（公開してもチップは表示されません）。フツーノ探知機は全員が毎手番使える扱いで、使用済みにはなりません。装備4・7は引き直し対象として自動で差し替えられます。",
+      M59: "【ツール内】Numberカード12枚の並びとNanoの位置・向きは補助パネルで全員同期管理できます。Nanoは前方のカードまでだけ進められます。値の4本が切れたカードは自動で裏返ります。",
+      M60: "【ツール内】チャレンジカードは人数分だけ補助パネルに並びます（内容は実物カードで確認）。成功したら「成功→破棄（ミス-1）」ボタンを押してください（M55と同制）。",
+      M61: "【ツール内】制約カード（A〜E）は自動で配られ全員分が表示されます。各ラウンド、キャプテンの手番前にパネルのボタンで全カードを回転させる相談ができます。自分の制約はミス+1と引き換えにF〜Lへ交換もできます。",
+      M62: "【ツール内】Numberカードは人数分だけ自動で引かれ、補助パネルに表示されます。その値の4本が切れるごとに起爆装置を1ノッチ戻す扱いです（パネルに完了表示とミス-1ボタンが出ます）。",
+      M63: "【ツール内】酸素トークンは隊長がまとめて持ち、補助パネルで管理します（2人:14／3人:18／4人:24／5人:30個）。切る値と同数をReserveへ置き、手番終了時に残りを左隣へ渡します。",
+      M64: "【ツール内】各プレイヤーのワイヤー2本が自動で裏向きになります（本人には裏面、仲間には表向きで表示。小さい方が左端・大きい方が右端の扱い）。装備の対象にはなりません。",
+      M65: "【ツール内】Numberカードは全て自動で各プレイヤーに配られ、自分のカードは自分のパネルに表示されます（仲間の枚数だけ全員に見えます）。手番終了時にパネルで自分のカード1枚を仲間へ渡してください。4本切れた値のカードは自動で裏返ります。",
+      M66: "【ツール内】補助パネルでBomb Bustersポーンの移動を記録できます（切断のたびに、尊重した制約の方向ボタンを押す）。バンカーの壁・階層・ACTIONの内容は実物カードで確認してください。",
+      B1: "【ツール内】補助パネルにラインのペア一覧が出ます。ペアを切るごとに該当ラインをチェックでき、完成ラインの+1/-1も記録できます。",
+      B2: "【ツール内】補助パネルに5ラインが表示され、各ラインで「最も左の未チェック」だけがチェックできます。コーヒーの管理もパネルで行えます。",
+      B3: "【ツール内】補助パネルにカートリッジ一覧が出ます。STARTと線でつながったものを「接続済み」にして、その数字だけをチェックしてください。コーヒーの管理もパネルで行えます。"
+    };
+    MISSIONS.forEach(function (m) { if (TOOL_NOTES[m.id]) m.rules = (m.rules ? m.rules + "" : "") + TOOL_NOTES[m.id]; });
+    /* 装備の差し替え指定があるミッション: その値の装備を引いたら
+       交換するルールのため、配布時に未使用の値へ自動で差し替える
+       （6人以上は情報装備のみの専用デッキなので対象外）。 */
+    var EQUIP_BAN = { M20: [2], M35: [2], M26: [10], M44: [10], M45: [10, 11], M46: [7], M47: [10], M49: [10], M53: [6, 9], M54: [10], M57: [10], M58: [4, 7], M59: [10], M63: [10] };
+    /* 手番が時計回りでないミッション（宣言した人が手番を取る） */
+    function isFreeTurnMission() { return setup.mission === "M10" || setup.mission === "M45"; }
     /* 2人用ルールが無い（「記載なし」と書かれているだけの）ミッションでは、2人用ルールの行自体を表示しない */
     function hasTwoPlayerRule(tpText) { return !!tpText && tpText.indexOf("記載なし") === -1; }
 
@@ -2016,12 +2125,35 @@
         for (var s = 0; s < sp[p]; s++) stands.push({ player: p, standIdx: s, tiles: [] });
       }
       deck.forEach(function (tile, i) { stands[i % stands.length].tiles.push(tile); });
+      // M20/M35 Xワイヤー: 各スタンドで最後に配られた1本がXになる。
+      // ソート前の「最後にpushされたタイル」を記録しておく。
+      var xwireIds = [];
+      if (setup.mission === "M20" || setup.mission === "M35") {
+        stands.forEach(function (st) { if (st.tiles.length) xwireIds.push(st.tiles[st.tiles.length - 1]); });
+      }
       stands.forEach(function (st) { st.tiles.sort(function (a, b) { return a.sort - b.sort; }); });
       // Stable tile IDs (deterministic from the seed on every terminal).
       // Public state (cut/info/safe, ≠ tokens) is keyed by tile ID, and
       // swaps are recorded as ID pairs, so state travels with the tile.
       var tileSeq = 0;
       stands.forEach(function (st) { st.tiles.forEach(function (t) { t.id = "t" + (tileSeq++); }); });
+      xwireIds.forEach(function (t) { t.xwire = true; });
+      // M38/M56/M64 裏向きワイヤー: 対象プレイヤーのタイルから
+      // 専用シードで決める（配布そのものは変えない）。裏向きの
+      // タイルは本人にだけ裏面で、仲間には表向きで表示される。
+      var reversedIds = [];
+      if (setup.mission === "M38" || setup.mission === "M56" || setup.mission === "M64") {
+        var revRng = makeRng(seedStr + "|REV");
+        var revCount = setup.mission === "M64" ? 2 : 1;
+        for (var rp = 0; rp < setup.players; rp++) {
+          if (setup.mission === "M38" && rp !== capNow) continue;
+          var rTiles = [];
+          stands.forEach(function (st) { if (st.player === rp) st.tiles.forEach(function (t) { rTiles.push(t); }); });
+          var picks = shuffled(rTiles, revRng).slice(0, revCount);
+          picks.sort(function (a, b) { return a.sort - b.sort; });
+          picks.forEach(function (t) { t.reversed = true; reversedIds.push(t.id); });
+        }
+      }
 
       // equipment: one card per player, values drawn from 1..blueMax.
       // A card unlocks by cutting 2 blue wires of its value, so a
@@ -2054,6 +2186,19 @@
           for (var e = 0; e < setup.players; e++) equip.push({ value: vals[e], used: false });
         }
       }
+      // 装備の差し替え指定 (EQUIP_BAN): 指定値の装備は未使用の値へ
+      // 自動で差し替える（実物ルールの「引いたら交換する」）。
+      var banList = EQUIP_BAN[setup.mission];
+      if (banList && setup.players < 6) {
+        var usedVals = {};
+        equip.forEach(function (e) { usedVals[e.value] = true; });
+        equip.forEach(function (e) {
+          if (banList.indexOf(e.value) === -1) return;
+          for (var bv = 1; bv <= cfg.blueMax; bv++) {
+            if (!usedVals[bv] && banList.indexOf(bv) === -1) { delete usedVals[e.value]; e.value = bv; usedVals[bv] = true; break; }
+          }
+        });
+      }
       // M9: the mission is built around 3 Number cards drawn at
       // setup (face up in a row, Sequence card on the leftmost) —
       // without them there is no priority order and the mission
@@ -2063,17 +2208,82 @@
       // derives the same 3 values in the same order from the
       // shared seed (leftmost = first priority).
       var priority = null;
+      var priorityNeed = 2;
       if (setup.mission === "M9") {
         var priRng = makeRng(seedStr + "|M9PRI");
         var priPool = [];
         for (var pv = 1; pv <= cfg.blueMax; pv++) priPool.push(pv);
         priority = shuffled(priPool, priRng).slice(0, 3);
       }
+      // M16: M9と同じ3枚だが厳格版（前の値の4本全てが必要）。
+      if (setup.mission === "M16") {
+        var priRng16 = makeRng(seedStr + "|M16PRI");
+        var priPool16 = [];
+        for (var pv16 = 1; pv16 <= cfg.blueMax; pv16++) priPool16.push(pv16);
+        priority = shuffled(priPool16, priRng16).slice(0, 3);
+        priorityNeed = 4;
+      }
+      /* ---------- M11-66 support data (all deterministic) ----------
+         Numberカードの山・単独値・キャラクター・制約の割り当て等は
+         全て専用シードから導出するので、配布 (deck) は一切変わらず、
+         全端末で同じ値になる。進行で変わる分は play.ms (同期) が持つ。 */
+      var support = {};
+      function supPool() { var p = []; for (var i = 1; i <= cfg.blueMax; i++) p.push(i); return p; }
+      if (setup.mission === "M11") {
+        support.ncSingle = shuffled(supPool(), makeRng(seedStr + "|M11NC"))[0];
+      }
+      if (setup.mission === "M12") {
+        var ncRng12 = makeRng(seedStr + "|M12NC");
+        var ncPool12 = shuffled(supPool(), ncRng12);
+        support.equipNc = equip.map(function (e, i) { return ncPool12[i % ncPool12.length]; });
+      }
+      if (setup.mission === "M14") {
+        support.intern = Math.floor(makeRng(seedStr + "|M14CH")() * setup.players);
+      }
+      if (setup.mission === "M17") {
+        support.sergio = Math.floor(makeRng(seedStr + "|M17CH")() * setup.players);
+      }
+      if (setup.mission === "M28") {
+        support.lazy = Math.floor(makeRng(seedStr + "|M28CH")() * setup.players);
+      }
+      if (["M15", "M18", "M30", "M39", "M45", "M51"].indexOf(setup.mission) !== -1) {
+        support.ncDeck = shuffled(supPool(), makeRng(seedStr + "|NCDECK"));
+      }
+      if (setup.mission === "M36") {
+        support.seqCards = shuffled(supPool(), makeRng(seedStr + "|M36SEQ")).slice(0, 5);
+      }
+      if (setup.mission === "M59") {
+        support.ncRow = shuffled(supPool(), makeRng(seedStr + "|M59ROW"));
+      }
+      if (setup.mission === "M62") {
+        support.ncCards = shuffled(supPool(), makeRng(seedStr + "|M62NC")).slice(0, setup.players);
+      }
+      if (setup.mission === "M29") {
+        var hRng29 = makeRng(seedStr + "|M29H");
+        var hPool29 = shuffled(supPool(), hRng29);
+        support.hands29 = [];
+        for (var hp = 0; hp < setup.players; hp++) support.hands29.push(hPool29.slice(hp * 2, hp * 2 + 2));
+        support.deck29 = hPool29.slice(setup.players * 2);
+      }
+      if (setup.mission === "M65") {
+        var hPool65 = shuffled(supPool(), makeRng(seedStr + "|M65H"));
+        support.hands65 = [];
+        for (var hp65 = 0; hp65 < setup.players; hp65++) support.hands65.push([]);
+        hPool65.forEach(function (v, i) { support.hands65[(capNow + i) % setup.players].push(v); });
+      }
+      if (setup.mission === "M31" || setup.mission === "M61") {
+        var cPool = shuffled(["A", "B", "C", "D", "E"], makeRng(seedStr + "|M31C"));
+        support.constraintAssign = [];
+        for (var cp2 = 0; cp2 < setup.players; cp2++) support.constraintAssign.push(cPool[cp2 % cPool.length]);
+      }
+      support.xwireIds = xwireIds.map(function (t) { return t.id; });
+      support.reversedIds = reversedIds;
       return {
         cfg: cfg, stands: stands, redInfo: redInfo, yellowInfo: yellowInfo,
         equip: equip, totalTiles: deck.length, blueMax: cfg.blueMax,
         yellowUsed: yellowInfo.used.length, redUsed: redInfo.used.length,
-        priority: priority
+        priority: priority, priorityNeed: priorityNeed, support: support,
+        seedStr: seedStr
       };
     }
 
@@ -2116,6 +2326,9 @@
         lastCut: null, lastCutStamp: 0, // 直前の切断 {player, key} (key: "B<値>" / 黄は全て "Y") — 2人での切断のペア判定用に同期する。ペア成立・他の操作で null に戻る
         hintExempt: false, hintExemptStamp: 0, // ヒント付箋: while true, the NEXT 公開 (info false->true) is exempt from the auto-miss and consumes the flag (synced, stamp-aware like safe)
         timerEndsAt: 0, timerLeftMs: missionTimerMs(), timerRunning: false, timerStamp: 0, // M10制限時間タイマー: endsAt=計測中の終了時刻(epoch ms) / leftMs=停止中の残り / running / timerStamp=変更スタンプ（同期用、stamp方式）
+        ms: null, msStamp: 0, // M11-66ミッション補助状態 (Numberカードの山・酸素・Nano・制約など)。中身は freshMs()、同期はタイマーと同じ stamp 方式
+        swBase: 0, swStartAt: 0, swRunning: false, swStamp: 0, // M30ストップウォッチ: base=停止中の累計ms / startAt=計測中の開始時刻 / running / swStamp=変更スタンプ
+        noRepeat: -1, // M10/M45 自由手番: 直前に手番を取ったプレイヤー（連続取得の禁止用）
         own: {},        // SHARED public state for ALL tiles: tileId -> {cut, info, safe} (synced via MQTT)
         swaps: [],      // イレカエレシーバー: exchanged tile-ID pairs, applied over the seeded deal (synced)
         neqPairs: [],   // コトナルラベル: [{a, b}] tile-ID pairs carrying a ≠ token (synced)
@@ -2176,6 +2389,113 @@
       var m = Math.floor(s / 60), ss = s % 60;
       return m + ":" + (ss < 10 ? "0" : "") + ss;
     }
+    /* ---------- M11-66 mission support state (play.ms) ----------
+       進行で変化する補助状態は1つのオブジェクトにまとめ、タイマーと
+       同じ stamp 方式で同期する（新しいスタンプの丸ごとが勝つ）。
+       補助操作は手番に沿った逐次操作が前提なので、丸ごと方式で足りる。
+       決定的に導出できる分（山の並び・割り当て）は game.support 側。 */
+    function freshMs() {
+      return {
+        ncIndex: 0,          // Numberカードの山の位置 (M15/M18/M30/M45/M51)
+        ncCurrent: null,     // 現在めくられている値 (M18/M45/M51)
+        ncGone: [],          // M47 破棄済みの値 / M26 裏返した値 (ncDown) と共用しない
+        ncDown: [],          // M26 裏返し中の値
+        ncHands: null,       // M29/M65 現在の手札 (初期値は game.support から複製)
+        ncTable: null,       // M29 テーブルに出ている隠しカード {value, revealed}
+        ncDeckRest: null,    // M29 補充用の山の残り
+        seqSide: "L",        // M36 Sequenceカードの端 (L/R)
+        specialUsed: false,  // M23/M39 特殊アクション実行済み
+        equipBuried: 0,      // M23 ラウンド終了時に破棄した装備の枚数
+        ncBuried: 0,         // M39 ラウンド終了時に破棄したNumberカードの枚数
+        oxygen: null,        // M49/M54 各プレイヤーの酸素 (配列)
+        oxygenReserve: null, // M44 Reserve / M54 中央リザーブ / M63 Reserve累計
+        oxygenHolder: -1,    // M63 現在トークンを持っているプレイヤー
+        oxygenCount: 0,      // M63 保持者のトークン数
+        nanoPos: 1, nanoDir: 1,   // M43 Nano位置と向き (+1/-1)
+        nanoIdx: -1,              // M59 Nanoがいるカードの位置 (ncRow の index、-1=初期配置)
+        nanoFace: 1,              // M59 Nanoの向き (+1=右向き / -1=左向き)
+        constraintIdx: 0,         // M32/M37/M57 現在の制約カード番号 (山の位置)
+        constraintBase: 0,        // M37/M57 制約が最後に交換された時点の「完了した値の数」
+        constraintOff: [],        // M31 適用をやめたプレイヤー
+        constraintSwap: {},       // M61 F〜Lへ交換したプレイヤー {player: label}
+        weakRound: 0,             // M34 引き直し回数
+        weakSolved: false,        // M34 弱い輪が当たった
+        m22Picks: {},             // M22 {player: [値, 値]}
+        m22Passed: false,         // M22 トークンの受け渡し済み
+        m22Got: {},               // M22 {player: [受け取った値]}
+        m27Done: false,           // M27 トークン配布イベント済み
+        m27Pool: null,            // M27 引かれたトークンの値 (人数分)
+        m27Picks: {},             // M27 {player: 選んだ値}
+        challengeDone: [],        // M55/M60/M62 達成済みのカードindex (M62は値そのもの)
+        bChecks: {},              // B1/B2/B3 チェック状態 {key: true}
+        coffee: 1,                // B2/B3 使えるコーヒーの数
+        b3Links: {},              // B3 接続済みカートリッジ {idx: true}
+        pawnX: 0, pawnY: 0,       // M66 ポーン位置 (抽象座標)
+        bossFlip: 0               // M51 めくった回数 (表示用)
+      };
+    }
+    function ensureMs() { if (!play.ms) play.ms = freshMs(); return play.ms; }
+    function stampMs() { play.msStamp = nextStamp(play.msStamp); }
+    function updateMs(fn) { var ms = ensureMs(); fn(ms); stampMs(); publishAndRender(); }
+    /* ---------- M30 stopwatch ---------- */
+    function stampSw() { play.swStamp = nextStamp(play.swStamp); }
+    function swElapsedMs() {
+      if (!play) return 0;
+      if (play.swRunning) return (play.swBase || 0) + (Date.now() - (play.swStartAt || 0));
+      return play.swBase || 0;
+    }
+    function fmtElapsed(ms) {
+      var s = Math.floor(ms / 1000);
+      var m = Math.floor(s / 60), ss = s % 60;
+      return m + ":" + (ss < 10 ? "0" : "") + ss;
+    }
+    /* ---------- tile helpers for mission support ---------- */
+    function isXWire(tile) { return !!(tile && tile.xwire); }
+    function isReversedTile(tile) { return !!(tile && tile.reversed); }
+    function isRedLike(tile) {
+      // M11: 指定値の青コードは赤と全く同じ扱い
+      return !!(tile && tile.type === "blue" && game && game.support && game.support.ncSingle === tile.value && setup.mission === "M11");
+    }
+    function findTileById(tileId) {
+      if (!game) return null;
+      for (var si = 0; si < game.stands.length; si++) {
+        for (var ti = 0; ti < game.stands[si].tiles.length; ti++) {
+          if (game.stands[si].tiles[ti].id === tileId) return { tile: game.stands[si].tiles[ti], si: si, ti: ti, player: game.stands[si].player };
+        }
+      }
+      return null;
+    }
+    /* 装備の解放判定 (ミッション別)。prog = progress() の結果。 */
+    function equipUnlocked(idx, prog) {
+      var eq = game.equip[idx]; if (!eq) return false;
+      if (setup.mission === "M12") {
+        var nc = game.support && game.support.equipNc ? game.support.equipNc[idx] : null;
+        return (prog.blue[eq.value] || 0) >= 2 && (nc === null || (prog.blue[nc] || 0) >= 2);
+      }
+      if (setup.mission === "M15") return idx < m15UnlockedCount(prog);
+      if (setup.mission === "M23") { var ms23 = ensureMs(); return !!ms23.specialUsed && idx < game.equip.length - (ms23.equipBuried || 0); }
+      if (setup.mission === "M18" && eq.value === 8) return true; // BAT-RADARは常時使用可能
+      return (prog.blue[eq.value] || 0) >= 2;
+    }
+    function equipLockedText(idx, prog) {
+      var eq = game.equip[idx];
+      if (setup.mission === "M12") {
+        var nc = game.support && game.support.equipNc ? game.support.equipNc[idx] : null;
+        return "🔒 未解放（値" + eq.value + " をあと " + Math.max(0, 2 - (prog.blue[eq.value] || 0)) + " 本" +
+          (nc !== null ? "＋Number " + nc + " をあと " + Math.max(0, 2 - (prog.blue[nc] || 0)) + " 本" : "") + "切ると使えます）";
+      }
+      if (setup.mission === "M15") return "🔒 未解放（Numberカードの値が揃うと左から解放されます）";
+      if (setup.mission === "M23") return "🔒 未解放（特殊アクション実行後に解放されます）";
+      return "🔒 未解放（" + eq.value + " のコードをあと " + (2 - (prog.blue[eq.value] || 0)) + " 本切ると使えます）";
+    }
+    /* M15: Numberデッキの先頭から「4本揃った値」が連続する数だけ
+       装備が解放される (現在の対象はその次のカード)。 */
+    function m15UnlockedCount(prog) {
+      var deck = game.support && game.support.ncDeck ? game.support.ncDeck : [];
+      var n = 0;
+      while (n < deck.length && (prog.blue[deck[n]] || 0) >= 4) n++;
+      return n;
+    }
     /* ---------- 挑戦回数（やり直し） ----------
        「やり直し」を押した端末は attempt を +1 し、スタンプを
        更新してから applyAttemptReset() で新しい配布に作り直し、
@@ -2193,6 +2513,9 @@
     function applyAttemptReset(n, stamp) {
       activeAttempt = n;
       equipMode = null;
+      specialMode = null;
+      supportMsg = "";
+      m47Sel = [];
       prevEquipUnlocked = null;
       prevTileAnimState = null;
       gameStartedAt = Date.now();
@@ -2293,6 +2616,106 @@
     /* Local-only equipment interaction mode (never synced until completed):
        { type: "swap" | "neq" | "eq", equipIdx, firstId, msg } */
     var equipMode = null;
+    /* Local-only SPECIAL ACTION mode (M13/M23/M39/M41/M46/M48):
+       pick tiles on any stand, then judge them against the real
+       deal (every terminal holds the same seeded deal, so the
+       judgement is identical everywhere; the RESULT is applied
+       through the normal stamped tile/miss state and syncs).
+       { type: "red3" | "four" | "yellow3" | "seven4" | "iberian",
+         picks: [tileId], value: declared value for "four", msg } */
+    var specialMode = null;
+    function specialNeed() {
+      if (!specialMode) return 0;
+      return specialMode.type === "iberian" ? 1 : specialMode.type === "red3" || specialMode.type === "yellow3" ? 3 : 4;
+    }
+    function specialTitle() {
+      if (!specialMode) return "";
+      return {
+        red3: "特殊アクション：赤ワイヤー3本の同時切断",
+        four: "特殊アクション：値" + (specialMode.value || "?") + "のワイヤー4本の同時指名",
+        yellow3: "特殊アクション：黄ワイヤー3本の同時切断",
+        seven4: "特殊アクション：値7のワイヤー4本同時切断",
+        iberian: "特殊アクション：IBERIAN thread宣言"
+      }[specialMode.type] || "特殊アクション";
+    }
+    function handleSpecialTileClick(si, ti) {
+      var tile = game.stands[si].tiles[ti];
+      var o = tileState(tile);
+      if (o.cut || o.safe) { specialMode.msg = "未切断のタイルだけ選べます。"; renderPlay(); return; }
+      if (specialMode.type === "iberian" && game.stands[si].player === setup.me) {
+        specialMode.msg = "仲間のタイルを1本指名してください。"; renderPlay(); return;
+      }
+      var ix = specialMode.picks.indexOf(tile.id);
+      if (ix !== -1) specialMode.picks.splice(ix, 1);
+      else {
+        if (specialMode.picks.length >= specialNeed()) specialMode.picks.shift();
+        specialMode.picks.push(tile.id);
+      }
+      specialMode.msg = "";
+      renderPlay();
+    }
+    function judgeSpecial() {
+      if (!specialMode || specialMode.picks.length < specialNeed()) return;
+      var tiles = specialMode.picks.map(function (id) { var f = findTileById(id); return f ? f.tile : null; }).filter(Boolean);
+      var type = specialMode.type;
+      var ok = false;
+      if (type === "red3") ok = tiles.length === 3 && tiles.every(function (t) { return t.type === "red"; });
+      else if (type === "four") ok = tiles.length === 4 && tiles.every(function (t) { return t.type === "blue" && t.value === specialMode.value; });
+      else if (type === "yellow3") ok = tiles.length === 3 && tiles.every(function (t) { return t.type === "yellow"; });
+      else if (type === "seven4") ok = tiles.length === 4 && tiles.every(function (t) { return t.type === "blue" && t.value === 7; });
+      else if (type === "iberian") ok = tiles.length === 1 && tiles[0].type === "yellow";
+      if (type === "iberian") {
+        var it = tiles[0], io = ownState(it.id);
+        if (ok) {
+          io.cut = true; stampCut(it.id);
+          if (play.miss > 0) { play.miss--; stampMiss(); }
+        } else {
+          io.info = true; stampInfo(it.id);
+          if (play.miss < setup.missMax) { play.miss++; stampMiss(); }
+        }
+        clearLastCut();
+        specialMode = null;
+        autoAdvanceAfterAction();
+        publishAndRender();
+        return;
+      }
+      if (type === "yellow3" && !ok) {
+        // 失敗: 指名した全てにInfoトークン + ミス1だけ
+        tiles.forEach(function (t) { var o = ownState(t.id); if (!o.info) { o.info = true; stampInfo(t.id); } });
+        if (play.miss < setup.missMax) { play.miss++; stampMiss(); }
+        clearLastCut();
+        specialMode = null;
+        autoAdvanceAfterAction();
+        publishAndRender();
+        return;
+      }
+      if (ok) {
+        tiles.forEach(function (t) { var o = ownState(t.id); o.cut = true; stampCut(t.id); if (o.safe) { o.safe = false; stampSafe(t.id); } });
+        if (type === "four") updateMsSilentSpecial();
+        clearLastCut();
+        specialMode = null;
+        autoAdvanceAfterAction();
+        publishAndRender();
+        return;
+      }
+      // red3 / four / seven4 の失敗は爆発
+      play.miss = setup.missMax; stampMiss();
+      clearLastCut();
+      specialMode = null;
+      publishAndRender();
+    }
+    function updateMsSilentSpecial() {
+      var ms = ensureMs();
+      ms.specialUsed = true;
+      stampMs();
+    }
+    function startSpecial(type, value) {
+      equipMode = null;
+      specialMode = { type: type, picks: [], value: value || null, msg: "" };
+      renderPlay();
+      var target = $("supportPanel");
+      if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
 
     /* ---------- equipment unlock popup ----------
        An equipment card unlocks when 2 blue wires of its value have
@@ -2335,7 +2758,7 @@
     function showEquipUnlockPopup(item) {
       var pop = $("equipUnlockPopup"); if (!pop) return;
       $("equipUnlockName").textContent = "『" + item.name + "』";
-      $("equipUnlockSub").textContent = "値" + item.value + "のコードを2本切断したので、この装備が使えるようになりました。";
+      $("equipUnlockSub").textContent = item.sub || ("値" + item.value + "のコードを2本切断したので、この装備が使えるようになりました。");
       pop.classList.add("show");
       pop.setAttribute("aria-hidden", "false");
       equipUnlockShowing = true;
@@ -2364,7 +2787,7 @@
        the top and disappears by itself after EQUIP_UNLOCK_SHOW_MS */
     function checkEquipUnlocks(prog) {
       if (!game || !game.equip || !game.cfg.equip || game.equip.length === 0) { prevEquipUnlocked = null; return; }
-      var cur = game.equip.map(function (eq) { return (prog.blue[eq.value] || 0) >= 2; });
+      var cur = game.equip.map(function (eq, idx) { return equipUnlocked(idx, prog); });
       if (prevEquipUnlocked === null) { prevEquipUnlocked = cur; mergeWasFirstSync = false; return; }
       var suppress = mergeWasFirstSync || (gameStartedAt > 0 && (Date.now() - gameStartedAt) < EQUIP_UNLOCK_GRACE_MS);
       mergeWasFirstSync = false;
@@ -2375,7 +2798,10 @@
         if (seenVal[eq.value]) return;
         seenVal[eq.value] = true;
         var info = EQUIP_INFO[eq.value];
-        newly.push({ name: info ? info.name : "装備カード " + eq.value, value: eq.value });
+        var item = { name: info ? info.name : "装備カード " + eq.value, value: eq.value };
+        if (setup.mission === "M15" || setup.mission === "M23") item.sub = "ミッションの条件を満たしたので、この装備が使えるようになりました。";
+        else if (setup.mission === "M12") item.sub = "値" + eq.value + "とNumberの値を2本ずつ切断したので、この装備が使えるようになりました。";
+        newly.push(item);
       });
       prevEquipUnlocked = cur;
       if (suppress || newly.length === 0) return;
@@ -2443,11 +2869,13 @@
       var o = tileState(tile);
       if (equipMode.type === "swap") {
         if (o.cut || o.safe) return "";
+        if (isXWire(tile) || isReversedTile(tile)) return ""; // M20/M35のX・裏向きワイヤーは装備の対象外
         if (!equipMode.firstId) return mine ? " selectable" : "";
         return mine ? "" : " selectable";
       }
       if (equipMode.type === "neq" || equipMode.type === "eq") {
         if (!mine) return "";
+        if (isXWire(tile) || isReversedTile(tile)) return "";
         if (!equipMode.firstId) return " selectable";
         var fp = findTilePos(game.stands, equipMode.firstId);
         var cp = findTilePos(game.stands, tile.id);
@@ -2460,6 +2888,7 @@
       var tile = game.stands[si].tiles[ti];
       var o = tileState(tile);
       if (equipMode.type === "swap") {
+        if (isXWire(tile) || isReversedTile(tile)) { equipMode.msg = "Xワイヤー／裏向きワイヤーは装備の対象にできません。"; renderPlay(); return; }
         if (!equipMode.firstId) {
           if (!mine) { equipMode.msg = "まず自分のタイルを選んでください。"; renderPlay(); return; }
           if (o.cut || o.safe) { equipMode.msg = "未切断のタイルだけ交換できます。"; renderPlay(); return; }
@@ -2510,15 +2939,42 @@
        Yellow and red wires carry a coloured square instead of a
        number (yellow square for yellow, red square for red); only
        blue wires show their number. */
-    function infoTokenEl(tile, numText) {
+    /* Infoトークンの表示モード (ミッション別):
+       num=通常の数字 / parity=偶数・奇数 (M21/M33/M40の一部) /
+       count=×本数 (M24/M40の一部) / lie=偽情報≠ (M52全員・M17の
+       Sergio本人の画面) / none=使わない (M58)。 */
+    function tokenModeFor(tile, si, owner) {
+      if (setup.mission === "M58") return "none";
+      if (tile.type !== "blue") return "num";
+      if (setup.mission === "M52") return "lie";
+      if (setup.mission === "M21" || setup.mission === "M33") return "parity";
+      if (setup.mission === "M24") return "count";
+      if (setup.mission === "M17" && game.support && game.support.sergio === owner && owner === setup.me) return "lie";
+      if (setup.mission === "M40") {
+        var pos = (owner - effectiveCaptain() + setup.players) % setup.players;
+        return pos % 2 === 0 ? "count" : "parity";
+      }
+      return "num";
+    }
+    function infoTokenEl(tile, numText, si, owner) {
+      var mode = tokenModeFor(tile, si, owner);
+      if (mode === "none") return null;
       var t = document.createElement("span"); t.className = "info-token"; t.setAttribute("aria-hidden", "true");
       var tkSh = document.createElement("span"); tkSh.className = "tk-shadow"; t.appendChild(tkSh);
       if (tile.type === "yellow" || tile.type === "red") {
         var sq = document.createElement("span"); sq.className = "tk-sq" + (tile.type === "red" ? " red" : ""); t.appendChild(sq);
       } else {
         var n = document.createElement("span");
-        n.className = "tk-num" + ((tile.type === "blue" && (tile.value === 6 || tile.value === 9)) ? " u" : "");
-        n.textContent = numText; t.appendChild(n);
+        var txt = numText;
+        if (mode === "parity") txt = tile.value % 2 === 0 ? "偶" : "奇";
+        else if (mode === "count") {
+          var cnt = 0;
+          if (si !== null && si !== undefined && game.stands[si]) game.stands[si].tiles.forEach(function (tt) { if (tt.type === "blue" && tt.value === tile.value) cnt++; });
+          txt = "×" + cnt;
+        } else if (mode === "lie") txt = "≠" + numText;
+        n.className = "tk-num" + ((tile.type === "blue" && (tile.value === 6 || tile.value === 9) && mode === "num") ? " u" : "");
+        if (txt.length > 2) n.style.fontSize = ".78rem";
+        n.textContent = txt; t.appendChild(n);
       }
       return t;
     }
@@ -2530,15 +2986,24 @@
       b.appendChild(pos);
       if (mine) {
         var o = tileState(tile);
-        b.className = "tile " + tile.type + (o.cut ? " is-cut" : "") + (o.cut && animCutIds[tile.id] ? " anim-cut" : "") + (o.safe ? " is-safe" : "") + modeCls;
+        // M38/M56/M64 裏向きワイヤー: 本人には裏面で表示される
+        // （値は仲間にだけ見える）。切断済みなら通常の表向き。
+        var revHidden = isReversedTile(tile) && !o.cut && !o.safe;
+        b.className = "tile " + (revHidden ? "back" : tile.type) + (o.cut ? " is-cut" : "") + (o.cut && animCutIds[tile.id] ? " anim-cut" : "") + (o.safe ? " is-safe" : "") + modeCls;
         var numText, midHtml, labelText;
         if (tile.type === "blue") { numText = String(tile.value); midHtml = wireSvg(); labelText = "青コード " + tile.value; }
         else if (tile.type === "yellow") { numText = fmtSort(tile.sort); midHtml = wireYellowSvg(); labelText = "黄コード（並び値 " + numText + "）"; }
         else { numText = fmtSort(tile.sort); midHtml = wireRedSvg(); labelText = "赤コード（並び値 " + numText + "）"; }
-        tileFace(b, numText, midHtml, tile.type === "blue" && (tile.value === 6 || tile.value === 9));
-        if (o.info) { var tokMine = infoTokenEl(tile, numText); if (animInfoIds[tile.id]) tokMine.classList.add("anim-drop"); b.appendChild(tokMine); }
-        b.setAttribute("aria-label", "自分のタイル " + String.fromCharCode(65 + ti) + " " + labelText);
+        if (revHidden) {
+          var midRev = document.createElement("span"); midRev.className = "t-mid full back-mid"; midRev.innerHTML = wireBackSvg();
+          b.appendChild(midRev);
+        } else {
+          tileFace(b, numText, midHtml, tile.type === "blue" && (tile.value === 6 || tile.value === 9));
+        }
+        if (o.info) { var tokMine = infoTokenEl(tile, numText, si, game.stands[si].player); if (tokMine) { if (animInfoIds[tile.id]) tokMine.classList.add("anim-drop"); b.appendChild(tokMine); } }
+        b.setAttribute("aria-label", "自分のタイル " + String.fromCharCode(65 + ti) + " " + (revHidden ? "裏向きワイヤー（値は仲間に見えています）" : labelText));
         b.addEventListener("click", function () {
+          if (specialMode) { handleSpecialTileClick(si, ti); return; }
           if (equipMode) { handleEquipTileClick(si, ti, true); return; }
           openOwnSheet(si, ti);
         });
@@ -2554,7 +3019,7 @@
            it is face-up for everyone (front design + value). When
            安全化 is cancelled, safe clears and it returns to
            face-down. */
-        var faceUp = !!sh.cut || (tile.type === "red" && !!sh.safe);
+        var faceUp = !!sh.cut || ((tile.type === "red" || isRedLike(tile)) && !!sh.safe) || isReversedTile(tile);
         var cls2 = faceUp ? "tile " + tile.type : "tile back";
         // 公開 (info) must NOT change the tile itself in any way — no
         // extra class, no colour change: the tile keeps its exact
@@ -2564,8 +3029,9 @@
         if (sh.safe) cls2 += " is-safe";
         cls2 += modeCls;
         b.className = cls2;
-        b.style.cursor = modeCls.indexOf("selectable") >= 0 || modeCls.indexOf("selected") >= 0 ? "pointer" : "default";
+        b.style.cursor = specialMode || modeCls.indexOf("selectable") >= 0 || modeCls.indexOf("selected") >= 0 ? "pointer" : "default";
         b.addEventListener("click", function () {
+          if (specialMode) { handleSpecialTileClick(si, ti); return; }
           if (equipMode) handleEquipTileClick(si, ti, false);
         });
         var nText2, mHtml2;
@@ -2578,9 +3044,18 @@
           var midOnly = document.createElement("span"); midOnly.className = "t-mid full back-mid"; midOnly.innerHTML = wireBackSvg();
           b.appendChild(midOnly);
         }
-        if (sh.info) { var tokOther = infoTokenEl(tile, nText2); if (animInfoIds[tile.id]) tokOther.classList.add("anim-drop"); b.appendChild(tokOther); }
+        if (sh.info) { var tokOther = infoTokenEl(tile, nText2, si, game.stands[si].player); if (tokOther) { if (animInfoIds[tile.id]) tokOther.classList.add("anim-drop"); b.appendChild(tokOther); } }
         b.setAttribute("aria-label", "他人のタイル " + String.fromCharCode(65 + ti) + (sh.info ? "（チップで公開中）" : "") + (sh.cut ? "（切断済み・公開中）" : "") + (!sh.cut && tile.type === "red" && sh.safe ? "（安全化・公開中）" : ""));
       }
+      if (isXWire(tile)) {
+        var xf = document.createElement("span"); xf.className = "x-flag"; xf.textContent = "X";
+        b.appendChild(xf);
+      }
+      if (isReversedTile(tile)) {
+        var rf = document.createElement("span"); rf.className = "rev-flag"; rf.textContent = "裏";
+        b.appendChild(rf);
+      }
+      if (specialMode && specialMode.picks.indexOf(tile.id) !== -1) b.classList.add("selected");
       if (neqFlagHere(tile, si, ti)) {
         var nf = document.createElement("span"); nf.className = "neq-flag"; nf.textContent = "≠";
         b.appendChild(nf);
@@ -2738,7 +3213,18 @@
       else if (play.miss >= setup.missMax) oa.innerHTML = "<div class='banner boom'>起爆ダイヤルが最後のスペースに到達…爆発・ミッション失敗。</div>";
       // equipment interaction mode banner (local mode, visible until done/cancelled)
       var ema = $("equipModeArea");
-      if (!equipMode) { ema.innerHTML = ""; }
+      if (specialMode) {
+        var smNeed = specialNeed();
+        ema.innerHTML = "<div class='banner note'><strong>" + specialTitle() + "</strong><br>" +
+          "未切断のタイルをタップして " + smNeed + " 本選んでください（選択中 " + specialMode.picks.length + " / " + smNeed + " 本）。全員のスタンドから選べます。" +
+          (specialMode.msg ? "<br><span style='color:var(--red); font-weight:800;'>" + specialMode.msg + "</span>" : "") +
+          "<br><button type='button' class='btn danger' id='specialJudgeBtn' style='margin-top:8px;' " + (specialMode.picks.length < smNeed ? "disabled" : "") + ">判定する（" + specialMode.picks.length + " / " + smNeed + "）</button>" +
+          " <button type='button' class='btn' id='specialCancelBtn' style='margin-top:8px;'>キャンセル</button></div>";
+        var sjb = $("specialJudgeBtn");
+        if (sjb) sjb.addEventListener("click", judgeSpecial);
+        $("specialCancelBtn").addEventListener("click", function () { specialMode = null; renderPlay(); });
+      }
+      else if (!equipMode) { ema.innerHTML = ""; }
       else {
         var emTitle = equipMode.type === "swap" ? "イレカエレシーバー：入れ替え中"
           : equipMode.type === "eq" ? "イコールラベル：=トークン配置中" : "コトナルラベル：≠トークン配置中";
@@ -2783,20 +3269,21 @@
       var pp = $("priorityPanel");
       if (game.priority && game.priority.length) {
         pp.classList.remove("hidden");
+        var pNeed = game.priorityNeed || 2;
         var gateOpen = true;
         var pHtml = "<div class='priority-row'>";
         game.priority.forEach(function (v, i) {
           var c = progTop.blue[v] || 0;
-          var doneStage = c >= 2;
+          var doneStage = c >= pNeed;
           var state = doneStage ? "done" : (gateOpen ? "active" : "locked");
           if (!doneStage) gateOpen = false;
           var stTxt = doneStage ? "完了" : state === "active" ? "切断OK" : "ロック中";
           pHtml += "<div class='priority-card " + state + "'><div class='pc-order'>" + (i + 1) + "番目</div>" +
             "<div class='pc-val'>" + v + "</div>" +
-            "<div class='pc-count'>切断 " + Math.min(c, 2) + " / 2</div>" +
+            "<div class='pc-count'>切断 " + Math.min(c, pNeed) + " / " + pNeed + "</div>" +
             "<div class='pc-state'>" + stTxt + "</div></div>";
         });
-        pHtml += "</div><p class='hint' style='margin:8px 0 0;'>左の値から順に進めます。ロック中の値はまだ切れません（前の値を2本切ると開きます）。この3つ以外の値は自由に切れます。</p>";
+        pHtml += "</div><p class='hint' style='margin:8px 0 0;'>左の値から順に進めます。ロック中の値はまだ切れません（前の値を" + pNeed + "本切ると開きます）。この3つ以外の値は自由に切れます。</p>";
         $("priorityBody").innerHTML = pHtml;
       } else { pp.classList.add("hidden"); }
       // M10 timer panel: shared countdown (15 min, 12 min for 2
@@ -2805,8 +3292,30 @@
       // Expiry is a display state only — the outcome buttons stay
       // manual, as elsewhere in this tool.
       var tp = $("timerPanel");
-      if (setup.mission === "M10") {
+      if (setup.mission === "M30") {
+        // M30: 音声ファイル側が制限時間を決めるミッション。
+        // ツール側は全員同期のストップウォッチだけを提供する。
         tp.classList.remove("hidden");
+        $("timerPanel").querySelector("h2").textContent = "ストップウォッチ";
+        var swEl = swElapsedMs();
+        var swState = play.swRunning ? "計測中" : (swEl > 0 ? "一時停止中" : "未開始");
+        var swHtml = "<div class='timer-clock' id='swClock'>" + fmtElapsed(swEl) + "</div>" +
+          "<div class='timer-state'>" + swState + "</div><div class='timer-btns'>";
+        if (play.swRunning) swHtml += "<button type='button' class='btn' id='swPauseBtn'>一時停止</button>";
+        else swHtml += "<button type='button' class='btn primary' id='swStartBtn'>" + (swEl > 0 ? "再開" : "スタート") + "</button>";
+        swHtml += "<button type='button' class='btn' id='swResetBtn'>リセット</button></div>" +
+          "<p class='hint' style='text-align:center; margin:8px 0 0;'>制限時間は音声ファイルの指示に従ってください。</p>";
+        $("timerBody").innerHTML = swHtml;
+        var swsb = $("swStartBtn");
+        if (swsb) swsb.addEventListener("click", function () { play.swStartAt = Date.now(); play.swRunning = true; play._swExpShown = false; stampSw(); publishAndRender(); });
+        var swpb = $("swPauseBtn");
+        if (swpb) swpb.addEventListener("click", function () { play.swBase = swElapsedMs(); play.swStartAt = 0; play.swRunning = false; stampSw(); publishAndRender(); });
+        var swrb = $("swResetBtn");
+        if (swrb) swrb.addEventListener("click", function () { play.swRunning = false; play.swStartAt = 0; play.swBase = 0; stampSw(); publishAndRender(); });
+      }
+      else if (setup.mission === "M10") {
+        tp.classList.remove("hidden");
+        $("timerPanel").querySelector("h2").textContent = "制限時間";
         var dur = missionTimerMs();
         var rem = timerRemainingMs();
         var running = !!play.timerRunning;
@@ -2842,6 +3351,7 @@
           stampTimer(); publishAndRender();
         });
       } else { tp.classList.add("hidden"); }
+      renderMissionSupport(progTop);
       var prog = progress();
       // one-shot tile animations: diff every tile's cut/info flags
       // against the previous render BEFORE checkEquipUnlocks()
@@ -2872,10 +3382,10 @@
       mh.className = "stands-row";
       var mineList = myStands();
       $("myStandLabel").textContent = mineList.map(function (x) { return standLabelText(x); }).join("・");
-      // M10 free turn order: show a "take the turn" button on my
-      // own header whenever someone else holds the turn marker.
+      // Free turn order (M10/M45): show a "take the turn" button on
+      // my own header whenever someone else holds the turn marker.
       var mtb = $("myTurnBtn");
-      if (mtb) mtb.classList.toggle("hidden", !(setup.mission === "M10" && play.turn !== setup.me));
+      if (mtb) mtb.classList.toggle("hidden", !(isFreeTurnMission() && play.turn !== setup.me && play.noRepeat !== setup.me));
       mineList.forEach(function (x) { mh.appendChild(standBlock(x, true)); });
       // others
       var op = $("otherPlayers"); op.innerHTML = "";
@@ -2884,13 +3394,14 @@
         var block = document.createElement("div"); block.className = "other-player";
         var head = document.createElement("div"); head.className = "player-head";
         if (p === play.turn) { var bt = document.createElement("span"); bt.className = "badge turn-now"; bt.textContent = "この人の番"; head.appendChild(bt); }
-        // M10 free turn order: any player can take the turn by
-        // declaring, so every other player's header carries a
-        // "make this the turn player" button (M10 only).
-        if (setup.mission === "M10" && p !== play.turn) {
+        // Free turn order (M10/M45): any player can take the turn
+        // by declaring, so every other player's header carries a
+        // "make this the turn player" button. The same player
+        // cannot take two turns in a row (noRepeat, 2人を除く).
+        if (isFreeTurnMission() && p !== play.turn && !(setup.players > 2 && play.noRepeat === p)) {
           var tb = document.createElement("button");
           tb.type = "button"; tb.className = "mini-btn"; tb.textContent = "この人の番にする";
-          (function (pp2) { tb.addEventListener("click", function () { play.turn = pp2; clearLastCut(); publishAndRender(); }); })(p);
+          (function (pp2) { tb.addEventListener("click", function () { play.noRepeat = pp2; play.turn = pp2; clearLastCut(); publishAndRender(); }); })(p);
           head.appendChild(tb);
         }
         var nm = document.createElement("span"); nm.className = "p-name"; nm.textContent = playerLabel(p);
@@ -2938,16 +3449,22 @@
           equipSeen[eq.value] = (equipSeen[eq.value] || 0) + 1;
           var copyLabel = equipTotals[eq.value] > 1 ? "（" + equipSeen[eq.value] + "枚目）" : "";
           var cutCount = prog.blue[eq.value] || 0;
-          var unlocked = cutCount >= 2;
+          var unlocked = equipUnlocked(idx, prog);
           var card = document.createElement("div");
           card.className = "equip-card" + (unlocked && !eq.used ? " unlocked" : "") + (eq.used ? " used" : "") + (!unlocked && !eq.used ? " locked" : "");
           var val = document.createElement("span"); val.className = "e-val"; val.textContent = eq.value;
           var info = EQUIP_INFO[eq.value];
+          var ncNote = "";
+          if (setup.mission === "M12" && game.support && game.support.equipNc) {
+            ncNote = " <span class='e-timing'>Number " + game.support.equipNc[idx] + "（解放には " + game.support.equipNc[idx] + " も2本必要）</span>";
+          }
+          if (setup.mission === "M15") ncNote = " <span class='e-timing'>裏向きの装備 " + (idx + 1) + "枚目</span>";
+          var faceDown15 = setup.mission === "M15" && !unlocked && !eq.used;
           var txt = document.createElement("span");
-          txt.innerHTML = "<strong>" + (info ? escHtml(info.name) : "装備カード " + (idx + 1)) + copyLabel + "</strong>" +
-            (info ? " <span class='e-timing'>" + escHtml(info.timing) + "</span>" : "") +
+          txt.innerHTML = "<strong>" + (faceDown15 ? "？？？（裏向きの装備）" : info ? escHtml(info.name) : "装備カード " + (idx + 1)) + copyLabel + "</strong>" +
+            (!faceDown15 && info ? " <span class='e-timing'>" + escHtml(info.timing) + "</span>" : "") + ncNote +
             "<br><span class='hint' style='margin:0;'>" +
-            (eq.used ? "使用済み" : unlocked ? "使用可能 ✓" : "🔒 未解放（" + eq.value + " のコードをあと " + (2 - cutCount) + " 本切ると使えます）") + "</span>";
+            (eq.used ? "使用済み" : unlocked ? "使用可能 ✓" : equipLockedText(idx, prog)) + "</span>";
           var btn = document.createElement("button");
           btn.type = "button"; btn.className = "btn" + (eq.used ? "" : " primary");
           btn.textContent = eq.used ? "未使用に戻す" : (equipMode && equipMode.equipIdx === idx ? "キャンセル" : "このカードを使う");
@@ -2987,7 +3504,7 @@
             publishAndRender();
           });
           card.appendChild(val); card.appendChild(txt); card.appendChild(btn);
-          if (info) {
+          if (info && !faceDown15) {
             var eff = document.createElement("div");
             eff.className = "e-effect";
             eff.textContent = info.effect;
@@ -2998,18 +3515,713 @@
         var dl = $("detectorList"); dl.innerHTML = "";
         for (var dp = 0; dp < setup.players; dp++) {
           (function (p) {
-            var row = document.createElement("div"); row.className = "equip-card" + (play.detectorUsed[p] ? " used" : "");
+            var m58 = setup.mission === "M58";
+            var row = document.createElement("div"); row.className = "equip-card" + (!m58 && play.detectorUsed[p] ? " used" : "");
             var t = document.createElement("span");
-            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='hint' style='margin:0;'>" + (play.detectorUsed[p] ? "使用済み" : "未使用（カット時、2本同時指定が可能。黄は不可）") + "</span>";
+            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='hint' style='margin:0;'>" + (m58 ? "毎手番使用可（M58：電力は切れません）" : play.detectorUsed[p] ? "使用済み" : "未使用（カット時、2本同時指定が可能。黄は不可）") + "</span>";
             var b = document.createElement("button");
             b.type = "button"; b.className = "btn" + (play.detectorUsed[p] ? "" : " primary");
             b.textContent = play.detectorUsed[p] ? "未使用に戻す" : "このカードを使う";
             b.style.marginLeft = "auto";
+            if (m58) b.classList.add("hidden");
             b.addEventListener("click", function () { play.detectorUsed[p] = !play.detectorUsed[p]; stampDetector(p); publishAndRender(); });
             row.appendChild(t); row.appendChild(b);
             dl.appendChild(row);
           })(dp);
         }
+      }
+    }
+
+    /* ---------- M11-66 mission support panel ----------
+       One panel, rendered per mission from game.support (deterministic
+       deal-side data) + play.ms (synced progress state) + progress().
+       Buttons carry data-ms / data-arg and are all wired to the single
+       handleMsAction() switch, so the panel can be rebuilt freely on
+       every renderPlay like the timer panel. */
+    var supportMsg = "";
+    var m47Sel = []; // M47 local 2-card selection (not synced until discarded)
+    function completedValuesCount(prog) {
+      var n = 0;
+      for (var v = 1; v <= game.blueMax; v++) if ((prog.blue[v] || 0) >= 4) n++;
+      return n;
+    }
+    function msCardHtml(v, sub, cls) {
+      return "<div class='ms-card " + (cls || "") + "'><div class='ms-v'>" + v + "</div><div class='ms-s'>" + sub + "</div></div>";
+    }
+    function msBtn(action, arg, label, cls) {
+      return "<button type='button' class='btn " + (cls || "") + "' data-ms='" + action + "'" + (arg !== null && arg !== undefined ? " data-arg='" + arg + "'" : "") + ">" + label + "</button>";
+    }
+    function deckFlipHtml(ms, sup, label, prog) {
+      var deck = sup.ncDeck || [];
+      var cur = ms.ncCurrent;
+      var doneNote = (cur !== null && cur !== undefined && prog && (prog.blue[cur] || 0) >= 4) ? "（4本切断済み→破棄して次へ）" : "";
+      var h = "<div class='ms-row'><span class='ms-big'>現在のNumberカード：" + (cur === null || cur === undefined ? "（まだめくっていない）" : "値 " + cur + doneNote) + "</span></div>";
+      h += "<div class='ms-row'>" + msBtn("deckFlip", null, label || "次のカードをめくる") + "<span class='hint' style='margin:0;'>山は循環します（尽きたら再シャッフル扱い）</span></div>";
+      return h;
+    }
+    function renderMissionSupport(prog) {
+      var panel = $("supportPanel"), body = $("supportBody");
+      var id = setup.mission, sup = game.support || {}, ms = ensureMs();
+      var h = "";
+      var cap = effectiveCaptain();
+      var myMissing = function () {
+        var have = {};
+        myStands().forEach(function (x) { x.st.tiles.forEach(function (t) { if (t.type === "blue") have[t.value] = true; }); });
+        var out = [];
+        for (var v = 1; v <= game.blueMax; v++) if (!have[v]) out.push(v);
+        return out;
+      };
+      if (id === "M11") {
+        h = "<p>Numberカード（開始時に自動で1枚）：</p><div class='ms-cards'>" + msCardHtml(sup.ncSingle, "この値の青は赤扱い", "cur") + "</div>" +
+          "<p class='hint' style='margin:0;'>値 " + sup.ncSingle + " の青コードは赤と全く同じ扱いです。切ると爆発します。公開は、その値だけが残った状態で自分のタイルの「安全化」ボタンから行ってください。キャプテンは初期Infoトークンを置きません。</p>";
+      } else if (id === "M12") {
+        h = "<p>各装備に載っているNumberカード（解放には装備の値2本＋Numberの値2本が必要）：</p><div class='ms-cards'>";
+        game.equip.forEach(function (eq, i) {
+          var nc = sup.equipNc ? sup.equipNc[i] : null;
+          h += msCardHtml(nc, "装備 " + eq.value + " の上（" + eq.value + ":" + (prog.blue[eq.value] || 0) + "/2・" + nc + ":" + (prog.blue[nc] || 0) + "/2）", equipUnlocked(i, prog) ? "done" : "");
+        });
+        h += "</div>";
+      } else if (id === "M13") {
+        h = "<p>特殊アクション「赤ワイヤー3本の同時切断」：</p><div class='ms-row'>" + msBtn("specialStart", "red3", "特殊アクションを開始（3本選ぶ）", "danger") + "</div>" +
+          "<p class='hint' style='margin:0;'>未切断のタイルから赤だと思う3本を選んで判定します。1本でも赤でなければ爆発。赤しか残っていない人は必ずこのアクションを行ってください。</p>";
+      } else if (id === "M14") {
+        h = "<p class='ms-big'>研修生（Intern）：" + escHtml(playerLabel(sup.intern)) + "</p>" +
+          "<p class='hint' style='margin:0;'>研修生が2人での切断に失敗すると即爆発です。研修生は装備9（Stabilizer）を使用できません。</p>";
+      } else if (id === "M15") {
+        var deck15 = sup.ncDeck || [];
+        var un15 = m15UnlockedCount(prog);
+        h = "<p>Numberカードの山（上から順）：</p><div class='ms-cards'>";
+        deck15.forEach(function (v, i) {
+          h += msCardHtml(v, i < un15 ? "完了→装備解放" : i === un15 ? "現在の対象" : "まだ", i < un15 ? "done" : i === un15 ? "cur" : "");
+        });
+        h += "</div><p class='hint' style='margin:0;'>現在の対象の4本が切れるごとに、装備が左から1枚ずつ解放されます（装備の値の条件は無し）。解放済み装備：" + Math.min(un15, game.equip.length) + " / " + game.equip.length + " 枚。</p>";
+      } else if (id === "M17") {
+        if (sup.sergio === setup.me) h = "<p class='ms-big'>あなたが Sergio El Mytho です。</p><p class='hint' style='margin:0;'>あなたの置くInfoトークンは全て偽情報（「その値ではない」）です。あなたの画面では自分のトークンが「≠値」で表示されます。装備カードは使用できません（装備2・8の効果には参加できます）。2人での切断に失敗した時も、宣言値のトークンを対象の前に置いてください（偽情報）。</p>";
+        else h = "<p>Sergio El Mytho が1人います（本人の画面にだけ表示されます）。</p><p class='hint' style='margin:0;'>SergioのInfoトークンは全て偽情報（「その値ではない」という意味）です。</p>";
+      } else if (id === "M18") {
+        h = deckFlipHtml(ms, sup, "山の1枚目を公開する", prog);
+        h += "<p class='hint' style='margin:0;'>手番の流れ：①カードを公開 ②その値にGeneral Radar（装備8、このミッションでは常時使用可能）を使う ③その値を切る人を指名。過去のレーダー回答を口に出して思い出すのは禁止です。</p>";
+      } else if (id === "M19" || id === "M42") {
+        h = "<p>サウンドファイル再生型ミッションです。開始前に音声ファイルを再生してください（実物のカード／スマホを使用）。切断に関する追加ルールはありません。</p>";
+      } else if (id === "M20" || id === "M35") {
+        h = "<p>Xワイヤー（各スタンドの最後に配られた1本・タイル上の「X」マーク）：</p><div class='ms-row'>";
+        game.stands.forEach(function (st, si) {
+          st.tiles.forEach(function (t, ti) { if (t.xwire) h += "<span class='chip'>" + escHtml(playerLabel(st.player)) + " の " + String.fromCharCode(65 + ti) + "</span>"; });
+        });
+        h += "</div>";
+        if (id === "M35") h += "<p class='hint' style='margin:0;'>Xワイヤーは黄4本が全て切れた後にのみ切れます（現在 黄 " + prog.yellowCut + " / " + game.yellowUsed + " 本）。装備は一切使えません。</p>";
+        else h += "<p class='hint' style='margin:0;'>Xワイヤーは通常通り切断できますが、装備は一切使えず全ての装備の対象外です。</p>";
+      } else if (id === "M21" || id === "M33") {
+        h = "<p>このミッションではInfoトークンの代わりに偶数／奇数トークンを常に使います（チップ表示が自動で切り替わっています）。失敗時・装備4（Post-it）使用時も同様です。赤コードに「値」はありません。</p>";
+      } else if (id === "M22") {
+        var picks22 = ms.m22Picks[setup.me] || [];
+        h = "<p>自分のゲームに無い値（ここから2つ選んでトークンとして置く）：</p><div class='ms-row'>";
+        myMissing().forEach(function (v) {
+          var on = picks22.indexOf(v) !== -1;
+          h += "<button type='button' class='btn " + (on ? "primary" : "") + "' data-ms='m22Pick' data-arg='" + v + "'>" + v + (on ? " ✓" : "") + "</button>";
+        });
+        var onY = picks22.indexOf("Y") !== -1;
+        h += "<button type='button' class='btn " + (onY ? "primary" : "") + "' data-ms='m22Pick' data-arg='Y'>黄" + (onY ? " ✓" : "") + "</button></div>";
+        h += "<p>全員の選択状況：</p><div class='ms-row'>";
+        for (var p22 = 0; p22 < setup.players; p22++) h += "<span class='chip'>" + escHtml(playerLabel(p22)) + "：" + ((ms.m22Picks[p22] || []).length) + "個" + ((ms.m22Got[p22] || []).length ? "（受取：" + ms.m22Got[p22].join("・") + "）" : "") + "</span>";
+        h += "</div><div class='ms-row'>" + (ms.m22Passed ? "<span class='ms-big'>受け渡し済み</span>" : msBtn("m22Pass", null, "黄2本目が切れた：トークンを左隣へ渡す", "primary")) + "</div>" +
+          "<p class='hint' style='margin:0;'>最初の黄2本が切れた時点で、全員が盤上のトークン1つを左隣へ渡し、受け取った人は自分の前に正しく配置します（このボタンは代表者が1回だけ押してください）。</p>";
+      } else if (id === "M23") {
+        var left23 = Math.max(0, game.equip.length - (ms.equipBuried || 0));
+        h = "<p>装備の山：残り " + left23 + " 枚" + (ms.specialUsed ? "（特殊アクション実行済み：残りの装備は全て使用可能）" : "（特殊アクション実行まで装備は使えません）") + "</p>" +
+          "<div class='ms-row'>" + msBtn("buryEquip", null, "ラウンド終了：装備を1枚破棄", "") + "</div>" +
+          "<p>特殊アクション（値のワイヤー4本を同時指名）：</p><div class='ms-row'><label>宣言する値 <select id='msFourVal'>";
+        for (var v23 = 1; v23 <= game.blueMax; v23++) h += "<option value='" + v23 + "'>" + v23 + "</option>";
+        h += "</select></label>" + msBtn("specialStart", "four", "特殊アクションを開始（4本選ぶ）", "danger") + "</div>" +
+          "<p class='hint' style='margin:0;'>成功すれば4本とも切断、失敗すれば爆発。自分のゲームにその値がなくても実行できます。装備・Double Detector 2000は使えません。</p>";
+      } else if (id === "M24") {
+        h = "<p>このミッションではInfoトークンの代わりに「×1／×2／×3」トークン（その値がそのスタンドに何本あるか）を常に使います（チップ表示が自動で切り替わっています）。これらのトークンは赤コードの前には置けません。</p>";
+      } else if (id === "M25") {
+        h = "<p>ワイヤーの数字を口に出して言ってはいけません（綴る・音を出す・指で示す・言い換えるのはOK）。</p><div class='ms-row'>" + msBtn("saidNumber", null, "うっかり数字を言った（ミス+1）", "danger") + "</div>";
+      } else if (id === "M26") {
+        h = "<p>Numberカード（タップで裏返す→その値を切る。全て裏返ったら表に戻す）：</p><div class='ms-cards'>";
+        for (var v26 = 1; v26 <= game.blueMax; v26++) {
+          if ((prog.blue[v26] || 0) >= 4) { h += msCardHtml(v26, "完了・取り除き", "done"); continue; }
+          var down26 = ms.ncDown.indexOf(v26) !== -1;
+          h += "<button type='button' class='ms-card " + (down26 ? "down" : "cur") + "' data-ms='m26Flip' data-arg='" + v26 + "'><div class='ms-v'>" + (down26 ? "裏" : v26) + "</div><div class='ms-s'>" + (down26 ? "裏向き" : "表向き") + "</div></button>";
+        }
+        h += "</div><div class='ms-row'>" + msBtn("m26Reset", null, "全てのカードを表向きに戻す") + "</div>" +
+          "<p class='hint' style='margin:0;'>以降のラウンドでは表向きの値しか切れません。見えている値を持たない人は起爆装置を進めずにパスできます。</p>";
+      } else if (id === "M27") {
+        if (!ms.m27Done) {
+          h = "<p>最初の黄2本が切れたら（現在 黄 " + prog.yellowCut + " / " + game.yellowUsed + " 本）、代表者がトークンを引きます：</p><div class='ms-row'>" + msBtn("m27Trigger", null, "Infoトークンを人数分引く", "primary") + "</div>";
+        } else {
+          h = "<p>引かれたInfoトークン（キャプテンから順に1つずつ選ぶ）：</p><div class='ms-row'>";
+          (ms.m27Pool || []).forEach(function (v) {
+            var takenBy = -1;
+            Object.keys(ms.m27Picks).forEach(function (k) { if (ms.m27Picks[k] === v) takenBy = parseInt(k, 10); });
+            if (takenBy === -1) h += "<button type='button' class='btn' data-ms='m27Pick' data-arg='" + v + "'>" + (v === "Y" ? "黄" : v) + "</button>";
+            else h += "<span class='chip'>" + (v === "Y" ? "黄" : v) + " → " + escHtml(playerLabel(takenBy)) + "</span>";
+          });
+          h += "</div><p class='hint' style='margin:0;'>選んだトークンは自分の前に正しく配置してください（その値を持たなければ横に置く）。自分の分の値のタイルは「公開」でチップを置けます。</p>";
+        }
+      } else if (id === "M28") {
+        if (sup.lazy === setup.me) h = "<p class='ms-big'>あなたが Captain Lazy です。</p><p class='hint' style='margin:0;'>装備カードは使用できず、個人装備も持ちません。2人での切断に失敗すると即爆発です。装備2・8の効果には参加できます。</p>";
+        else h = "<p>Captain Lazy が1人います（本人の画面にだけ表示されます）。Captain Lazyは装備・個人装備を使えず、失敗すると即爆発します。</p>";
+      } else if (id === "M29") {
+        if (!ms.ncHands) { ms.ncHands = JSON.parse(JSON.stringify(sup.hands29 || [])); ms.ncDeckRest = (sup.deck29 || []).slice(); }
+        var turnP29 = play.turn;
+        var src29 = (turnP29 - 1 + setup.players) % setup.players;
+        h = "<p>手番の流れ（手番：" + escHtml(playerLabel(turnP29)) + "）：①右隣（" + escHtml(playerLabel(src29)) + "）が隠しカードを出す ②手番を行う ③カードを公開（その値を切っていたらミス+1） ④手番プレイヤーがカードを手札に加える</p>";
+        h += "<div class='ms-row'>";
+        if (!ms.ncTable) h += msBtn("m29Put", null, "① 右隣がカードを出す", "primary");
+        else if (!ms.ncTable.revealed) h += "<span class='ms-big'>テーブルに隠しカードあり" + (src29 === setup.me ? "（あなたが出した " + ms.ncTable.value + "）" : "") + "</span>" + msBtn("m29Reveal", null, "③ 公開する", "primary");
+        else h += "<span class='ms-big'>公開された値：" + ms.ncTable.value + "</span>" + msBtn("m29Take", null, "④ 手札に加える", "primary");
+        h += "</div>";
+        h += "<p>自分のNumberカード手札：</p><div class='ms-cards'>";
+        (ms.ncHands[setup.me] || []).forEach(function (v) { h += msCardHtml(v, (prog.blue[v] || 0) >= 4 ? "切断済み" : "手札", (prog.blue[v] || 0) >= 4 ? "done" : "cur"); });
+        h += "</div><div class='ms-row'>";
+        for (var p29 = 0; p29 < setup.players; p29++) if (p29 !== setup.me) h += "<span class='chip'>" + escHtml(playerLabel(p29)) + "：手札 " + ((ms.ncHands[p29] || []).length) + "枚</span>";
+        h += "</div><p class='hint' style='margin:0;'>手札が1枚だけになったら自動で補充されます（切断済みの値は引き直し）。切るべき値が残り1つになったら最後のカードは破棄されます。</p>";
+      } else if (id === "M30") {
+        h = deckFlipHtml(ms, sup, "Numberカードをめくる", prog);
+        h += "<p class='hint' style='margin:0;'>制限時間は上のストップウォッチで計ってください（詳細は音声ファイル側）。</p>";
+      } else if (id === "M31") {
+        h = "<p>制約カード（全員が自分の制約を適用する）：</p><div class='ms-cards'>";
+        for (var p31 = 0; p31 < setup.players; p31++) {
+          var off31 = ms.constraintOff.indexOf(p31) !== -1;
+          h += msCardHtml(sup.constraintAssign[p31], escHtml(playerLabel(p31)) + (off31 ? "（適用終了）" : ""), off31 ? "done" : "cur");
+        }
+        h += "</div><div class='ms-row'>" + msBtn("constraintOff", setup.me, ms.constraintOff.indexOf(setup.me) !== -1 ? "自分の制約を適用中に戻す" : "自分の制約を適用できなくなった（裏返す）") + "</div>" +
+          "<p class='hint' style='margin:0;'>制約の内容は実物カードで確認してください。2人時は A+B / C+D の組み合わせを選ばないよう推奨されています。</p>";
+      } else if (id === "M32") {
+        h = "<p class='ms-big'>現在の制約カード：#" + ((ms.constraintIdx % 12) + 1) + "（山の " + (ms.constraintIdx + 1) + " 枚目）</p>" +
+          "<div class='ms-row'>" + msBtn("constraintNext", null, "ラウンド開始時：次の制約に差し替える（キャプテン）") + "</div>" +
+          "<p class='hint' style='margin:0;'>制約の内容は実物カードで確認してください。制約でプレイできない人はパスできます（起爆装置は進みません）。制約は「赤の公開」には適用されません。</p>";
+      } else if (id === "M34") {
+        var wRng = makeRng(game.seedStr + "|M34W|" + (ms.weakRound || 0));
+        var weakP = Math.floor(wRng() * setup.players);
+        var wLabels = shuffled(["A", "B", "C", "D", "E"], wRng);
+        var wLabelOf = function (p) { return wLabels[p % wLabels.length]; };
+        if (ms.weakSolved) {
+          h = "<p class='ms-big'>弱い輪は " + escHtml(playerLabel(weakP)) + "（制約 " + wLabelOf(weakP) + "）でした。当たったので全員のキャラクターが表向きになり、通常ルールで続行します。</p>";
+        } else {
+          h = "<p>自分の制約カード：" + wLabelOf(setup.me) + (weakP === setup.me ? "　<strong>あなたが「弱い輪」です。</strong>この制約を誰にも話さず適用してください。制約でプレイできない場合は申告してください（起爆装置+2・全員引き直しになります）。" : "（あなたは弱い輪ではありません。他の人の制約は無視して通常通りプレイしてください）") + "</p>" +
+            "<p>弱い輪の指摘（自分の手番開始時に、相談せず1人で）：</p><div class='ms-row'><label>プレイヤー <select id='msWeakPlayer'>";
+          for (var pw = 0; pw < setup.players; pw++) h += "<option value='" + pw + "'>" + escHtml(playerLabel(pw)) + "</option>";
+          h += "</select></label><label>制約 <select id='msWeakLabel'>";
+          ["A", "B", "C", "D", "E"].forEach(function (L) { h += "<option value='" + L + "'>" + L + "</option>"; });
+          h += "</select></label>" + msBtn("weakAccuse", null, "指摘する", "primary") + "</div>" +
+            "<div class='ms-row'>" + msBtn("weakRedraw", null, "全員引き直す（制約でプレイ不能／引き直し時）") + "</div>" +
+            "<p class='hint' style='margin:0;'>指摘が外れたら起爆装置+1。当たれば全員のキャラクターが表向きになり、弱い輪は制約を適用しなくてよくなります。2人プレイ不可のミッションです。</p>";
+        }
+      } else if (id === "M36") {
+        var cards36 = sup.seqCards || [];
+        var order36 = ms.seqSide === "L" ? cards36.slice() : cards36.slice().reverse();
+        var target36 = null;
+        order36.forEach(function (v) { if (target36 === null && (prog.blue[v] || 0) < 2) target36 = v; });
+        h = "<p>Numberカードの列（Sequenceは " + (ms.seqSide === "L" ? "左端" : "右端") + "・矢印の向きに進む）：</p><div class='ms-cards'>";
+        h += msCardHtml("SEQ", ms.seqSide === "L" ? "左端" : "右端", "");
+        order36.forEach(function (v) {
+          var c36 = prog.blue[v] || 0;
+          h += msCardHtml(v, c36 >= 2 ? "取り除き済み" : "切断 " + c36 + " / 2", c36 >= 2 ? "done" : v === target36 ? "cur" : "");
+        });
+        h += "</div><div class='ms-row'>" + msBtn("seqSide", "L", "Sequenceを左端へ") + msBtn("seqSide", "R", "Sequenceを右端へ") + "</div>" +
+          "<p class='hint' style='margin:0;'>先頭の値を2本切るごとにそのカードを取り除き、キャプテン（相談なし）がSequenceを両端どちらへでも移せます。この5枚以外の値は自由に切れます。</p>";
+      } else if (id === "M37" || id === "M57") {
+        var compN = completedValuesCount(prog);
+        var due = compN > (ms.constraintBase || 0);
+        h = "<p class='ms-big'>現在の制約カード：#" + ((ms.constraintIdx % 12) + 1) + "</p>" +
+          "<div class='ms-row'>" + msBtn("constraintNext", null, due ? "値が完成した：次の制約に交換する" : "次の制約に交換する", due ? "primary" : "") + "</div>" +
+          "<p class='hint' style='margin:0;'>" + (due ? "いずれかの値の4本が揃いました。制約を交換してください。" : "いずれかの値の4本が揃うごとに制約が交換されます。") + "制約の内容は実物カードで確認してください。制約でプレイできない人はパスできます（起爆装置は進みません）。誰もプレイできないラウンドが丸ごと発生した場合は" + (id === "M37" ? "起爆装置+1して制約を交換" : "爆発") + "します。制約は「赤の公開」には適用されません。</p>";
+      } else if (id === "M38" || id === "M56" || id === "M64") {
+        h = "<p>裏向きワイヤー（タイル上の「裏」マーク）：</p><div class='ms-row'>";
+        game.stands.forEach(function (st, si) {
+          st.tiles.forEach(function (t, ti) { if (t.reversed) h += "<span class='chip'>" + escHtml(playerLabel(st.player)) + " の " + String.fromCharCode(65 + ti) + (st.player === setup.me ? "（あなたには裏面）" : "（値 " + (t.type === "blue" ? t.value : t.type === "yellow" ? "黄" : "赤") + "）") + "</span>"; });
+        });
+        h += "</div><p class='hint' style='margin:0;'>裏向きワイヤーは本人が通常の切断で自分で切らなければならず、失敗すると爆発します。装備・個人装備は使えません。" +
+          (id === "M38" ? "他の人はキャプテンの裏向きワイヤーを切れません（それが唯一の選択肢ならパスして起爆装置+1）。" : id === "M56" ? "仲間の裏向きワイヤーとの2人での切断は可能ですが、その場合は起爆装置+1します。" : "小さい方が左端・大きい方が右端の扱いです。仲間の裏向きワイヤーとの2人での切断は可能ですが起爆装置+1します。") + "</p>";
+      } else if (id === "M39") {
+        var deck39 = (sup.ncDeck || []).slice(0, 8);
+        var cur39 = deck39[ms.ncBuried || 0];
+        if (!ms.specialUsed) {
+          h = "<p>Numberカードの山：残り " + Math.max(0, deck39.length - (ms.ncBuried || 0)) + " 枚／表示中：" + (cur39 !== undefined ? "値 " + cur39 : "なし") + "</p>" +
+            "<div class='ms-row'>" + msBtn("buryNc", null, "ラウンド終了：山から1枚破棄") + "</div>" +
+            "<p>特殊アクション（表示中の値4本の同時指名）：</p><div class='ms-row'>" + msBtn("specialStart", "four:" + cur39, "特殊アクションを開始（4本選ぶ）", "danger") + "</div>" +
+            "<p class='hint' style='margin:0;'>成功すれば4本とも切断、失敗すれば爆発。個人装備は使えません。自分のゲームにその値がなくても実行できます。</p>";
+        } else {
+          h = "<p>特殊アクション実行済み。残りのカードは各プレイヤーに1枚ずつ配られました：</p><div class='ms-cards'>";
+          var rest39 = deck39.slice(ms.ncBuried || 0);
+          for (var p39 = 0; p39 < setup.players; p39++) {
+            var idx39 = (p39 - cap + setup.players * 2) % setup.players;
+            h += msCardHtml(rest39[idx39] !== undefined ? rest39[idx39] : "—", escHtml(playerLabel(p39)) + " のInfo値", "cur");
+          }
+          h += "</div><p class='hint' style='margin:0;'>各員は受け取った値に対応するInfoトークンを自分の前に置いてください（このツールのチップ表示で代用できます。その値のInfoが残っていなければ無視）。</p>";
+        }
+      } else if (id === "M40") {
+        h = "<p>Infoトークンはプレイヤーごとに種類が変わります（自動で切り替わっています）：</p><div class='ms-row'>";
+        for (var p40 = 0; p40 < setup.players; p40++) {
+          var pos40 = (p40 - cap + setup.players) % setup.players;
+          h += "<span class='chip'>" + escHtml(playerLabel(p40)) + "：" + (pos40 % 2 === 0 ? "×本数トークン" : "偶数／奇数トークン") + "</span>";
+        }
+        h += "</div><p class='hint' style='margin:0;'>どちらのトークンも赤コードの前には置けません。</p>";
+      } else if (id === "M41") {
+        h = "<p>黄ワイヤー（IBERIAN thread）は通常通りには切らず、1本ずつ宣言して切ります：</p><div class='ms-row'>" + msBtn("specialStart", "iberian", "特殊アクション：仲間のタイル1本を指名", "primary") + "</div>" +
+          "<p class='hint' style='margin:0;'>「これはIBERIAN threadだ」と宣言し、成功すればその黄が切れて起爆装置が1ノッチ戻り、失敗すればInfo配置＋起爆装置+1。自分のゲームに黄（と赤）しか残っていない人は手番をパスします。</p>";
+      } else if (id === "M43") {
+        h = "<p>Nanoロボットの位置（手番終了時に前方へ1マス進み、12で反転）：</p><div class='ms-nano-track'>";
+        for (var nv = 1; nv <= 12; nv++) h += "<div class='ms-nano-cell" + (ms.nanoPos === nv ? " here" : "") + "'>" + nv + "</div>";
+        h += "</div><div class='ms-row'><span class='ms-big'>現在 " + ms.nanoPos + "（向き：" + (ms.nanoDir > 0 ? "→ 増加方向" : "← 減少方向") + "）</span>" + msBtn("nanoStep", null, "手番終了：Nanoを1マス進める", "primary") + "</div>" +
+          "<p class='hint' style='margin:0;'>Nanoのいる位置の値を切った人は、ロボットからワイヤー1本を受け取って自分のゲームに分類してください（実物のボード側で処理）。勝つにはNanoの分も含め全て切る必要があります。</p>";
+      } else if (id === "M44") {
+        if (ms.oxygenReserve === null || ms.oxygenReserve === undefined) ms.oxygenReserve = setup.players * 2;
+        h = "<p class='ms-big'>酸素 Reserve：" + ms.oxygenReserve + " 個（処理員1人につき2個）</p>" +
+          "<div class='ms-row'><span>切断前に支払う：</span>" + msBtn("oxyPay44", 1, "1個（値1〜4）") + msBtn("oxyPay44", 2, "2個（値5〜8）") + msBtn("oxyPay44", 3, "3個（値9〜12）") + "</div>" +
+          "<div class='ms-row'>" + msBtn("oxyReset44", null, "ラウンド終了：全てReserveに戻す") + "</div>" +
+          "<p class='hint' style='margin:0;'>酸素不足でプレイできない人はパスし、起爆装置が1ステップ進みます。水中設定：会話禁止（ジェスチャーは親指の上げ／下げのみ）。</p>";
+      } else if (id === "M45") {
+        h = deckFlipHtml(ms, sup, "キャプテンがカードをめくる", prog);
+        h += "<p class='hint' style='margin:0;'>めくった値を手札に持つ人が最初に「Squeak!」と言ったら、その人が手番を取ってください（上の「この人の番にする」ボタン）。持たないのに言ったり、ほのめかしをしたら起爆装置+1。誰も手を挙げなければキャプテンが指名し、持たなければInfo配置＋起爆装置+1。値の4本が切れたらそのカードは破棄して次をめくってください。</p>";
+      } else if (id === "M46") {
+        h = "<p class='ms-big'>値7のワイヤー：切断 " + (prog.blue[7] || 0) + " / 4</p>" +
+          "<p>「007」は最後に切らなければなりません。手番開始時に値7しか残っていない人は、4本同時切断を行います：</p><div class='ms-row'>" + msBtn("specialStart", "seven4", "特殊アクションを開始（7を4本選ぶ）", "danger") + "</div>" +
+          "<p class='hint' style='margin:0;'>途中で7を指名した場合は通常の失敗処理（Info配置＋起爆装置+1）です。同時切断に失敗すると爆発します。</p>";
+      } else if (id === "M47") {
+        var gone47 = ms.ncGone || [];
+        var rest47 = [];
+        for (var v47 = 1; v47 <= game.blueMax; v47++) if (gone47.indexOf(v47) === -1) rest47.push(v47);
+        h = "<p>Numberカード（2枚選んで加算／減算した値を切る。選んだ2枚は破棄）：</p><div class='ms-cards'>";
+        rest47.forEach(function (v) {
+          var sel47 = m47Sel.indexOf(v) !== -1;
+          h += "<button type='button' class='ms-card " + (sel47 ? "cur" : "") + "' data-ms='m47Sel' data-arg='" + v + "'><div class='ms-v'>" + v + "</div><div class='ms-s'>" + (sel47 ? "選択中" : "") + "</div></button>";
+        });
+        h += "</div>";
+        if (m47Sel.length === 2) {
+          var a47 = m47Sel[0], b47 = m47Sel[1];
+          h += "<p class='ms-big'>" + a47 + " と " + b47 + " → 合計 " + (a47 + b47) + " ／ 差 " + Math.abs(a47 - b47) + "</p>" +
+            "<div class='ms-row'>" + msBtn("m47Discard", null, "この2枚を破棄して切る", "primary") + msBtn("m47Pass", null, "この2枚を破棄してパス（ミス+1）", "danger") + "</div>";
+        }
+        if (rest47.length < 2) h += "<div class='ms-row'>" + msBtn("m47Reset", null, "捨て札を戻して12枚並べ直す", "primary") + "</div>";
+        h += "<p class='hint' style='margin:0;'>切る値が決まったら、通常通りタイルの切断操作で切ってください。</p>";
+      } else if (id === "M48") {
+        h = "<p>黄ワイヤーは通常通りには切りません。特殊アクション「黄3本の同時切断」：</p><div class='ms-row'>" + msBtn("specialStart", "yellow3", "特殊アクションを開始（3本選ぶ）", "danger") + "</div>" +
+          "<p class='hint' style='margin:0;'>4〜5人時は黄を持たない人でも実行できます。失敗した場合、指名した全てにInfoトークンが置かれますが、起爆装置は1ステップだけ進みます。</p>";
+      } else if (id === "M49") {
+        if (!ms.oxygen) { var init49 = { 2: 7, 3: 6, 4: 5, 5: 4 }; ms.oxygen = []; for (var po = 0; po < setup.players; po++) ms.oxygen.push(init49[setup.players] || 4); }
+        h = "<p>酸素トークン（切断前に、切る値と同数を仲間1人へ渡す）：</p><div class='ms-row'>";
+        for (var p49 = 0; p49 < setup.players; p49++) h += "<span class='chip'>" + escHtml(playerLabel(p49)) + "：" + ms.oxygen[p49] + "個</span>";
+        h += "</div><div class='ms-row'><label>渡す数（＝切る値） <select id='msOxyVal'>";
+        for (var ov = 1; ov <= 12; ov++) h += "<option value='" + ov + "'>" + ov + "</option>";
+        h += "</select></label><label>渡す相手 <select id='msOxyTo'>";
+        for (var pt49 = 0; pt49 < setup.players; pt49++) if (pt49 !== setup.me) h += "<option value='" + pt49 + "'>" + escHtml(playerLabel(pt49)) + "</option>";
+        h += "</select></label>" + msBtn("oxyGive49", null, "酸素を渡す", "primary") + "</div>" +
+          "<p class='hint' style='margin:0;'>自分の酸素は " + ms.oxygen[setup.me] + " 個。不足でプレイできない人はパスし、起爆装置が1ステップ進みます。水中設定：会話禁止（親指の上げ／下げ＝酸素が必要）。</p>";
+      } else if (id === "M50") {
+        h = "<p>記憶ミッションです。バリデーショントークン・赤ポーン・黄ポーンは使いません。切断に失敗した場合、Infoトークンは対象ワイヤーの前ではなく、そのスタンドの横に置く扱いです（このツールのチップ表示で代用してください）。覚えた情報を処理員同士で交換してはいけません。</p>";
+      } else if (id === "M51") {
+        h = "<p class='ms-big'>現在のボス：" + escHtml(playerLabel(play.turn)) + "（手番プレイヤー）</p>";
+        h += deckFlipHtml(ms, sup, "ボスが山の1枚目を公開する", prog);
+        h += "<p class='hint' style='margin:0;'>ボスは相談せずに、その値を切る人を決めます（自分でも可）。指名された人は「Leader, yes, leader」と宣言して切断してください。持たない人を指名した場合は、その人がInfoを置いて起爆装置+1。その後ボスは左隣へ移ります（手番の進行通り）。起爆装置は1ステップ戻した状態（ミス上限+1）で始まっています。手番開始時に青しか残っていない人は「赤の公開」を行ってください。</p>";
+      } else if (id === "M52") {
+        h = "<p>このミッションでは全てのInfoトークンが偽情報です（チップに「≠」が付いて表示されます＝「その値ではない」という意味）。2人での切断が失敗した時も、宣言値のトークンをちょうど1つ置いてください（それが偽情報になります）。</p>";
+      } else if (id === "M53") {
+        h = "<p>Nanoの位置（このミッションでは起爆装置を使いません）：</p><div class='ms-nano-track'>";
+        for (var n53 = 1; n53 <= 12; n53++) h += "<div class='ms-nano-cell" + (ms.nanoPos === n53 ? " here" : "") + "'>" + n53 + "</div>";
+        h += "</div>";
+        if (ms.nanoPos > 12) h += "<p class='ms-big' style='color:var(--red);'>Nanoが12を超えました…爆発です。</p>";
+        h += "<div class='ms-row'><span>手番の結果：</span>" + msBtn("nanoMove53", 1, "切断成功 +1") + msBtn("nanoMove53", -1, "Nanoの位置と一致する切断成功 -1") + msBtn("nanoMove53", 2, "切断失敗 +2") + "</div>" +
+          "<p class='hint' style='margin:0;'>各プレイヤーの手番終了時にNanoが移動します。12マスを超えたら爆弾が爆発します。</p>";
+      } else if (id === "M54") {
+        if (!ms.oxygen) { var init54 = { 2: 9, 3: 6, 4: 3, 5: 2 }; ms.oxygen = []; for (var po54 = 0; po54 < setup.players; po54++) ms.oxygen.push(init54[setup.players] || 2); ms.oxygenReserve = 0; }
+        h = "<p>酸素トークン（切断前に中央リザーブへ支払う）：</p><div class='ms-row'>";
+        for (var p54 = 0; p54 < setup.players; p54++) h += "<span class='chip'>" + escHtml(playerLabel(p54)) + "：" + ms.oxygen[p54] + "個</span>";
+        h += "<span class='chip'>中央リザーブ：" + (ms.oxygenReserve || 0) + "個</span></div>" +
+          "<div class='ms-row'><span>自分が支払う：</span>" + msBtn("oxyPay54", 1, "1個（値1〜4）") + msBtn("oxyPay54", 2, "2個（値5〜8）") + msBtn("oxyPay54", 3, "3個（値9〜12）") + "</div>" +
+          "<div class='ms-row'>" + msBtn("oxyValid54", null, "バリデーション：全員+1個取り戻す") + "</div>" +
+          "<p class='hint' style='margin:0;'>自分の酸素は " + ms.oxygen[setup.me] + " 個。不足でプレイできない人はパスし、起爆装置が1ステップ進みます。開始前に音声ファイル（QR）を再生してください。</p>";
+      } else if (id === "M55" || id === "M60") {
+        h = "<p>チャレンジカード（人数分・内容は実物カードで確認）。成功したら破棄して起爆装置を1ノッチ戻します：</p><div class='ms-cards'>";
+        for (var ci = 0; ci < setup.players; ci++) {
+          var doneC = ms.challengeDone.indexOf(ci) !== -1;
+          h += "<div class='ms-card " + (doneC ? "done" : "cur") + "'><div class='ms-v'>?</div><div class='ms-s'>チャレンジ " + (ci + 1) + (doneC ? "（達成・破棄済み）" : "") + "</div>" + (doneC ? "" : "<button type='button' class='btn primary' data-ms='challengeHit' data-arg='" + ci + "'>成功→破棄（ミス-1）</button>") + "</div>";
+        }
+        h += "</div><p class='hint' style='margin:0;'>起爆装置は反対側のノッチに置く扱いです（ミス上限は通常通り、成功のたびに戻してください）。</p>";
+      } else if (id === "M58") {
+        h = "<p>Infoトークンは一切使いません（セットアップ時も含む）。切断に失敗しても情報は得られません。その代わり、全員が毎手番フツーノ探知機を使えます（下の探知機リストは使用済みになりません）。新キャラクターは取りません（全員の個人装備はDouble Detector 2000扱い）。装備4（Post-it）と装備7（Emergency Batteries）は自動で差し替えられています。</p>";
+      } else if (id === "M59") {
+        var row59 = sup.ncRow || [];
+        if (ms.nanoIdx === -1 || ms.nanoIdx === undefined || ms.nanoIdx === null) ms.nanoIdx = row59.indexOf(7);
+        h = "<p>Numberカードの並びとNano（カード7の上からスタート・向き：" + (ms.nanoFace > 0 ? "右向き" : "左向き") + "）：</p><div class='ms-cards'>";
+        row59.forEach(function (v, ix) {
+          var done59 = (prog.blue[v] || 0) >= 4;
+          var canMove = !done59 && ix !== ms.nanoIdx && (ms.nanoFace > 0 ? ix > ms.nanoIdx : ix < ms.nanoIdx);
+          h += "<div class='ms-card " + (done59 ? "done" : ix === ms.nanoIdx ? "cur" : "") + "'><div class='ms-v'>" + v + "</div><div class='ms-s'>" + (ix === ms.nanoIdx ? "Nanoここ" : done59 ? "裏向き（完了）" : "") + "</div>" +
+            (canMove ? "<button type='button' class='btn' data-ms='nano59Move' data-arg='" + ix + "'>ここへ移動</button>" : "") + "</div>";
+        });
+        h += "</div><div class='ms-row'>" + msBtn("nano59Face", 1, "Nanoを右向きに") + msBtn("nano59Face", -1, "Nanoを左向きに") + "</div>" +
+          "<p class='hint' style='margin:0;'>切断するには：①Nanoを前方（向きの方向）へ自分の値のカードまで移動（その場でも可・後方不可） ②その値で切断 ③Nanoの向きを決め直す。手元でプレイできない場合はNanoを裏返して起爆装置を進めてプレイしてください。装備11は手番全体をパスします。</p>";
+      } else if (id === "M61") {
+        var rot61 = ms.constraintRot || 0;
+        h = "<p>制約カード（全員が自分の制約を適用する）：</p><div class='ms-cards'>";
+        for (var p61 = 0; p61 < setup.players; p61++) {
+          var lab61 = ms.constraintSwap[p61] || sup.constraintAssign[(p61 - rot61 + setup.players * 2) % setup.players];
+          h += msCardHtml(lab61, escHtml(playerLabel(p61)), "cur");
+        }
+        h += "</div><div class='ms-row'>" + msBtn("constraintRotate", null, "全ての制約カードを回転させる（ラウンド・キャプテンの手番前）") +
+          msBtn("constraintSwap61", setup.me, "自分の制約を破棄してF〜Lと交換（ミス+1）", "danger") + "</div>" +
+          "<p class='hint' style='margin:0;'>制約の内容は実物カードで確認してください。適用できない人はパスできます（起爆装置は進みません）が、全員がラウンドを通してパスしたら爆発です。制約は「赤の公開」には適用されません。</p>";
+      } else if (id === "M62") {
+        h = "<p>Numberカード（人数分）。その値の4本が切れるごとに起爆装置を1ノッチ戻します：</p><div class='ms-cards'>";
+        (sup.ncCards || []).forEach(function (v) {
+          var done62 = (prog.blue[v] || 0) >= 4;
+          var claimed62 = ms.challengeDone.indexOf(v) !== -1;
+          h += "<div class='ms-card " + (done62 ? "done" : "cur") + "'><div class='ms-v'>" + v + "</div><div class='ms-s'>切断 " + (prog.blue[v] || 0) + " / 4" + (claimed62 ? "（戻し済み）" : "") + "</div>" +
+            (done62 && !claimed62 ? "<button type='button' class='btn primary' data-ms='challengeHit' data-arg='" + v + "'>起爆装置を戻す（ミス-1）</button>" : "") + "</div>";
+        });
+        h += "</div><p class='hint' style='margin:0;'>起爆装置は反対側のノッチに置く扱いです（ミス上限は通常通り）。</p>";
+      } else if (id === "M63") {
+        var init63 = { 2: 14, 3: 18, 4: 24, 5: 30 };
+        if (ms.oxygenHolder === -1 || ms.oxygenHolder === undefined) { ms.oxygenHolder = cap; ms.oxygenCount = init63[setup.players] || (30 + 6 * (setup.players - 5)); ms.oxygenReserve = 0; }
+        h = "<p class='ms-big'>酸素の保持者：" + escHtml(playerLabel(ms.oxygenHolder)) + "（" + ms.oxygenCount + " 個）／Reserve：" + (ms.oxygenReserve || 0) + " 個</p>" +
+          "<div class='ms-row'><label>切る値と同数をReserveへ <select id='msOxyVal63'>";
+        for (var ov63 = 1; ov63 <= 12; ov63++) h += "<option value='" + ov63 + "'>" + ov63 + "</option>";
+        h += "</select></label>" + msBtn("oxyPay63", null, "支払う", "primary") + "</div>" +
+          "<div class='ms-row'>" + msBtn("oxyPass63", null, "手番終了：残りを左隣へ渡す") + msBtn("oxyRound63", null, "ラウンド後：Reserveを隊長へ回収") + "</div>" +
+          "<p class='hint' style='margin:0;'>酸素不足でプレイできない人はパスし、起爆装置が1ステップ進みます。水中設定：会話禁止（ジェスチャーは親指の上げのみ）。</p>";
+      } else if (id === "M65") {
+        if (!ms.ncHands) ms.ncHands = JSON.parse(JSON.stringify(sup.hands65 || []));
+        h = "<p>Numberカード（全て表向きで配布済み）。切れるのは自分のカードの値だけ。手番終了時に自分のカード1枚を仲間へ渡してください：</p>";
+        for (var p65 = 0; p65 < setup.players; p65++) {
+          h += "<div class='ms-row'><span class='chip'>" + escHtml(playerLabel(p65)) + (p65 === setup.me ? "（あなた）" : "") + "</span>";
+          (ms.ncHands[p65] || []).forEach(function (v) {
+            var done65 = (prog.blue[v] || 0) >= 4;
+            h += "<span class='chip " + (done65 ? "" : "yellow") + "'>" + v + (done65 ? "（裏）" : "") + "</span>";
+          });
+          h += "</div>";
+        }
+        h += "<div class='ms-row'><label>渡すカード <select id='ms65Card'>";
+        (ms.ncHands[setup.me] || []).forEach(function (v) { h += "<option value='" + v + "'>" + v + "</option>"; });
+        h += "</select></label><label>渡す相手 <select id='ms65To'>";
+        for (var pt65 = 0; pt65 < setup.players; pt65++) if (pt65 !== setup.me) h += "<option value='" + pt65 + "'>" + escHtml(playerLabel(pt65)) + "</option>";
+        h += "</select></label>" + msBtn("m65Pass", null, "渡す", "primary") + "</div>" +
+          "<p class='hint' style='margin:0;'>一致するワイヤーを持たない人はパスし、起爆装置が1ノッチ進みます。裏向きのカードも渡せます。装備11は全員の手番をパスします。2人プレイ不可のミッションです。</p>";
+      } else if (id === "M66") {
+        h = "<p class='ms-big'>ポーン位置：(" + ms.pawnX + ", " + ms.pawnY + ")</p>" +
+          "<p>切断アクションの後（成功・失敗を問わず）、尊重した制約の方向へポーンを必ず移動させてください：</p>" +
+          "<div class='ms-row'>" + msBtn("pawnMove", "N", "↑ 北の制約") + msBtn("pawnMove", "S", "↓ 南の制約") + msBtn("pawnMove", "W", "← 西の制約") + msBtn("pawnMove", "E", "→ 東の制約") + "</div>" +
+          "<p class='hint' style='margin:0;'>黄は指示されたときのみ切ります。壁は通過できません（全方向が壁ならその場）。斜線マスでは「ACTION」制約を尊重した切断でACTIONを実行（その場合は移動なし・成功が必要）。ワイヤー4本の単独解除は2回の切断として数えます。雷アイコン＝起爆装置+1。バンカーの壁・階層・制約の内容は実物カードで確認してください。</p>";
+      } else if (id === "B1") {
+        var linesB1 = [[1, "J"], [2, 12], [3, 11], [4, 10], [5, 9], [6, 8], [7, 7], [8, 1], [9, 2], [10, 3], [11, 4], [12, 5], ["J", 6]];
+        h = "<p>ラインのペア（ペアを切るごとに、その数字にチェック。単独解除は両方にチェック）：</p>";
+        linesB1.forEach(function (pr, i) {
+          var onB1 = !!ms.bChecks["b1-" + i];
+          h += "<div class='ms-row'><button type='button' class='btn " + (onB1 ? "primary" : "") + "' data-ms='bCheck' data-arg='b1-" + i + "'>" + pr[0] + " / " + pr[1] + (onB1 ? " ✓ ライン完成" : "") + "</button><span class='hint' style='margin:0;'>完成したら対応表の +1 / -1 を実行（ミス±ボタンで調整）</span></div>";
+        });
+        h += "<p class='hint' style='margin:0;'>ダイヤルがドクロに到達するか、開始エリアより後ろに戻ると爆発します。+1/-1の対応は実物カードの対応表で確認してください。</p>";
+      } else if (id === "B2") {
+        var linesB2 = [[1, 12, 8, 2, "J"], [6, 2, 11, 7, 3], [10, 7, 3, 10, 6], [5, 11, 8, 4, 9], [12, 4, 1, 9, 5]];
+        h = "<p>ライン（チェックできるのは各ラインで最も左の未チェックのみ。ライン完成でコーヒー+1）：</p>";
+        linesB2.forEach(function (line, li) {
+          h += "<div class='ms-row'>";
+          var blocked = false;
+          line.forEach(function (v, pos) {
+            var key = "b2-" + li + "-" + pos;
+            var onB2 = !!ms.bChecks[key];
+            if (onB2) h += "<span class='chip yellow'>" + v + " ✓</span>";
+            else if (!blocked) { h += "<button type='button' class='btn' data-ms='b2Check' data-arg='" + key + "'>" + v + "</button>"; blocked = true; }
+            else h += "<span class='chip'>" + v + "</span>";
+          });
+          h += "</div>";
+        });
+        h += "<div class='ms-row'><span class='ms-big'>コーヒー：" + (ms.coffee || 0) + " 個</span>" + msBtn("coffeeUse", null, "コーヒーを使って手番をスキップ") + "</div>" +
+          "<p class='hint' style='margin:0;'>単独解除（4本全て）では対応する2つの数字の両方にチェックできます（少なくとも1つがアクセス可能なら可）。切れるワイヤーがない人は起爆装置+1かコーヒー使用です。コーヒーは手番開始時にチェックして手番をスキップし、次の人を指名できます。</p>";
+      } else if (id === "B3") {
+        var cartsB3 = [[[5, 6], "コーヒー"], [[1, 11], ""], [[5, 12], ""], [[2, 10], "Bonus"], [[3, 9], ""], [[6, 7], ""], [[4, 8], "Bonus"], [[2, 8], "コーヒー"], [[1, 12], ""], [[4, 11], ""], [[3, 10], "コーヒー"], [["J", "J"], ""], [[7, 9], "Bonus"]];
+        h = "<p>カートリッジ（STARTと線でつながったものだけアクセス可能。切断できるのはアクセス可能なカートリッジ内の数字のみ）：</p>";
+        cartsB3.forEach(function (c, ci3) {
+          var linked = !!ms.b3Links[ci3];
+          h += "<div class='ms-row'><button type='button' class='btn " + (linked ? "primary" : "") + "' data-ms='b3Link' data-arg='" + ci3 + "'>" + (linked ? "接続済み" : "未接続") + "</button>";
+          c[0].forEach(function (v, pos) {
+            var key3 = "b3-" + ci3 + "-" + pos;
+            var onB3 = !!ms.bChecks[key3];
+            if (onB3) h += "<span class='chip yellow'>" + v + " ✓</span>";
+            else if (linked) h += "<button type='button' class='btn' data-ms='bCheck' data-arg='" + key3 + "'>" + v + "</button>";
+            else h += "<span class='chip'>" + v + "</span>";
+          });
+          if (c[1]) h += "<span class='chip'>" + c[1] + "</span>";
+          h += "</div>";
+        });
+        h += "<div class='ms-row'><span class='ms-big'>コーヒー：" + (ms.coffee || 0) + " 個</span>" + msBtn("coffeeUse", null, "コーヒーを使って手番をスキップ") + "</div>" +
+          "<p class='hint' style='margin:0;'>カートリッジの最後の数字にチェックすると、STARTから新しい線を引く権利を得ます（接続済みにしてください）。切れない人は起爆装置+1かコーヒー使用です。</p>";
+      }
+      if (!h) { panel.classList.add("hidden"); body.innerHTML = ""; return; }
+      panel.classList.remove("hidden");
+      $("supportTitle").textContent = "ミッション補助（" + id + "）";
+      body.innerHTML = (supportMsg ? "<p style='color:var(--red); font-weight:800;'>" + escHtml(supportMsg) + "</p>" : "") + h;
+      body.querySelectorAll("[data-ms]").forEach(function (btn) {
+        btn.addEventListener("click", function () { handleMsAction(btn.getAttribute("data-ms"), btn.getAttribute("data-arg")); });
+      });
+    }
+    function handleMsAction(action, arg) {
+      supportMsg = "";
+      var sup = game.support || {};
+      if (action === "specialStart") {
+        if (arg === "four") { var sel = $("msFourVal"); startSpecial("four", sel ? parseInt(sel.value, 10) : 1); return; }
+        if (arg && arg.indexOf("four:") === 0) { startSpecial("four", parseInt(arg.slice(5), 10) || 1); return; }
+        startSpecial(arg, null); return;
+      }
+      if (action === "deckFlip") {
+        updateMs(function (ms) {
+          var deck = sup.ncDeck || [];
+          if (!deck.length) return;
+          ms.ncCurrent = deck[ms.ncIndex % deck.length];
+          ms.ncIndex++;
+        });
+        return;
+      }
+      if (action === "seqSide") { updateMs(function (ms) { ms.seqSide = arg; }); return; }
+      if (action === "buryEquip") { updateMs(function (ms) { if ((ms.equipBuried || 0) < game.equip.length) ms.equipBuried = (ms.equipBuried || 0) + 1; }); return; }
+      if (action === "buryNc") { updateMs(function (ms) { if ((ms.ncBuried || 0) < 8) ms.ncBuried = (ms.ncBuried || 0) + 1; }); return; }
+      if (action === "saidNumber") { if (play.miss < setup.missMax) { play.miss++; stampMiss(); } publishAndRender(); return; }
+      if (action === "m26Flip") {
+        var v26 = parseInt(arg, 10);
+        updateMs(function (ms) {
+          var ix = ms.ncDown.indexOf(v26);
+          if (ix === -1) ms.ncDown.push(v26); else ms.ncDown.splice(ix, 1);
+        });
+        return;
+      }
+      if (action === "m26Reset") { updateMs(function (ms) { ms.ncDown = []; }); return; }
+      if (action === "m22Pick") {
+        var val22 = arg === "Y" ? "Y" : parseInt(arg, 10);
+        updateMs(function (ms) {
+          var arr = ms.m22Picks[setup.me] || [];
+          var ix = arr.indexOf(val22);
+          if (ix !== -1) arr.splice(ix, 1);
+          else { if (arr.length >= 2) arr.shift(); arr.push(val22); }
+          ms.m22Picks[setup.me] = arr;
+        });
+        return;
+      }
+      if (action === "m22Pass") {
+        updateMs(function (ms) {
+          if (ms.m22Passed) return;
+          ms.m22Passed = true;
+          for (var p = 0; p < setup.players; p++) {
+            var arr = ms.m22Picks[p] || [];
+            if (!arr.length) continue;
+            var left = (p + 1) % setup.players;
+            if (!ms.m22Got[left]) ms.m22Got[left] = [];
+            ms.m22Got[left].push(arr[0]);
+          }
+        });
+        return;
+      }
+      if (action === "m27Trigger") {
+        var pool27 = shuffled([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, "Y"], makeRng(game.seedStr + "|M27")).slice(0, setup.players);
+        updateMs(function (ms) { ms.m27Done = true; ms.m27Pool = pool27; ms.m27Picks = {}; });
+        return;
+      }
+      if (action === "m27Pick") {
+        var val27 = arg === "Y" ? "Y" : parseInt(arg, 10);
+        updateMs(function (ms) { ms.m27Picks[setup.me] = val27; });
+        return;
+      }
+      if (action === "m29Put") {
+        updateMs(function (ms) {
+          if (ms.ncTable) return;
+          var src = (play.turn - 1 + setup.players) % setup.players;
+          var hand = ms.ncHands[src] || [];
+          if (!hand.length) return;
+          ms.ncTable = { value: hand.shift(), revealed: false };
+          ms.ncHands[src] = hand;
+        });
+        return;
+      }
+      if (action === "m29Reveal") { updateMs(function (ms) { if (ms.ncTable) ms.ncTable.revealed = true; }); return; }
+      if (action === "m29Take") {
+        var progT = progress();
+        updateMs(function (ms) {
+          if (!ms.ncTable) return;
+          var v = ms.ncTable.value;
+          ms.ncTable = null;
+          if ((progT.blue[v] || 0) < 4) {
+            if (!ms.ncHands[play.turn]) ms.ncHands[play.turn] = [];
+            ms.ncHands[play.turn].push(v);
+          }
+          // 補充: 手札1枚だけのプレイヤーは山から引く (切断済みの値は引き直す)
+          for (var p = 0; p < setup.players; p++) {
+            var hand = ms.ncHands[p] || [];
+            while (hand.length === 1 && (ms.ncDeckRest || []).length) {
+              var nv = ms.ncDeckRest.shift();
+              if ((progT.blue[nv] || 0) >= 4) continue;
+              hand.push(nv);
+            }
+            ms.ncHands[p] = hand;
+          }
+        });
+        return;
+      }
+      if (action === "constraintOff") {
+        var pOff = parseInt(arg, 10);
+        updateMs(function (ms) {
+          var ix = ms.constraintOff.indexOf(pOff);
+          if (ix === -1) ms.constraintOff.push(pOff); else ms.constraintOff.splice(ix, 1);
+        });
+        return;
+      }
+      if (action === "constraintNext") {
+        var compN2 = completedValuesCount(progress());
+        updateMs(function (ms) { ms.constraintIdx++; ms.constraintBase = compN2; });
+        return;
+      }
+      if (action === "constraintRotate") { updateMs(function (ms) { ms.constraintRot = ((ms.constraintRot || 0) + 1) % setup.players; }); return; }
+      if (action === "constraintSwap61") {
+        var pSw = parseInt(arg, 10);
+        var poolFL = ["F", "G", "H", "I", "J", "K", "L"];
+        if (play.miss < setup.missMax) { play.miss++; stampMiss(); }
+        updateMs(function (ms) {
+          var used = Object.keys(ms.constraintSwap).length;
+          ms.constraintSwap[pSw] = poolFL[used % poolFL.length];
+        });
+        return;
+      }
+      if (action === "weakAccuse") {
+        var wpSel = $("msWeakPlayer"), wlSel = $("msWeakLabel");
+        var wp = wpSel ? parseInt(wpSel.value, 10) : -1;
+        var wl = wlSel ? wlSel.value : "";
+        var wRng2 = makeRng(game.seedStr + "|M34W|" + (ensureMs().weakRound || 0));
+        var weakP2 = Math.floor(wRng2() * setup.players);
+        var wLabels2 = shuffled(["A", "B", "C", "D", "E"], wRng2);
+        var correct = wp === weakP2 && wl === wLabels2[wp % wLabels2.length];
+        if (correct) { updateMs(function (ms) { ms.weakSolved = true; }); }
+        else {
+          if (play.miss < setup.missMax) { play.miss++; stampMiss(); }
+          supportMsg = "指摘は外れました（起爆装置+1）。";
+          publishAndRender();
+        }
+        return;
+      }
+      if (action === "weakRedraw") { updateMs(function (ms) { ms.weakRound = (ms.weakRound || 0) + 1; ms.weakSolved = false; }); return; }
+      if (action === "oxyPay44") {
+        var cost44 = parseInt(arg, 10);
+        var ms44 = ensureMs();
+        if ((ms44.oxygenReserve || 0) < cost44) { supportMsg = "酸素が足りません。"; renderPlay(); return; }
+        updateMs(function (ms) { ms.oxygenReserve -= cost44; });
+        return;
+      }
+      if (action === "oxyReset44") { updateMs(function (ms) { ms.oxygenReserve = setup.players * 2; }); return; }
+      if (action === "oxyGive49") {
+        var vSel = $("msOxyVal"), tSel = $("msOxyTo");
+        var amt = vSel ? parseInt(vSel.value, 10) : 0;
+        var to = tSel ? parseInt(tSel.value, 10) : -1;
+        var ms49 = ensureMs();
+        if (to < 0 || !ms49.oxygen || (ms49.oxygen[setup.me] || 0) < amt) { supportMsg = "酸素が足りません。"; renderPlay(); return; }
+        updateMs(function (ms) { ms.oxygen[setup.me] -= amt; ms.oxygen[to] += amt; });
+        return;
+      }
+      if (action === "oxyPay54") {
+        var cost54 = parseInt(arg, 10);
+        var ms54 = ensureMs();
+        if (!ms54.oxygen || (ms54.oxygen[setup.me] || 0) < cost54) { supportMsg = "酸素が足りません。"; renderPlay(); return; }
+        updateMs(function (ms) { ms.oxygen[setup.me] -= cost54; ms.oxygenReserve = (ms.oxygenReserve || 0) + cost54; });
+        return;
+      }
+      if (action === "oxyValid54") { updateMs(function (ms) { if (ms.oxygen) ms.oxygen = ms.oxygen.map(function (n) { return n + 1; }); }); return; }
+      if (action === "oxyPay63") {
+        var vSel63 = $("msOxyVal63");
+        var amt63 = vSel63 ? parseInt(vSel63.value, 10) : 0;
+        var ms63 = ensureMs();
+        if ((ms63.oxygenCount || 0) < amt63) { supportMsg = "酸素が足りません。"; renderPlay(); return; }
+        updateMs(function (ms) { ms.oxygenCount -= amt63; ms.oxygenReserve = (ms.oxygenReserve || 0) + amt63; });
+        return;
+      }
+      if (action === "oxyPass63") { updateMs(function (ms) { ms.oxygenHolder = ((ms.oxygenHolder || 0) + 1) % setup.players; }); return; }
+      if (action === "oxyRound63") {
+        updateMs(function (ms) {
+          ms.oxygenCount = (ms.oxygenCount || 0) + (ms.oxygenReserve || 0);
+          ms.oxygenReserve = 0;
+          ms.oxygenHolder = effectiveCaptain();
+        });
+        return;
+      }
+      if (action === "nanoStep") {
+        updateMs(function (ms) {
+          var np = ms.nanoPos + ms.nanoDir;
+          if (np >= 12) { np = 12; ms.nanoDir = -1; }
+          if (np <= 1) { np = 1; ms.nanoDir = 1; }
+          ms.nanoPos = np;
+        });
+        return;
+      }
+      if (action === "nanoMove53") {
+        var d53 = parseInt(arg, 10);
+        var newPos = ensureMs().nanoPos + d53;
+        updateMs(function (ms) { ms.nanoPos = ms.nanoPos + d53; });
+        if (newPos > 12 && !play.outcome) { play.outcome = "boom"; publishAndRender(); }
+        return;
+      }
+      if (action === "nano59Move") { updateMs(function (ms) { ms.nanoIdx = parseInt(arg, 10); }); return; }
+      if (action === "nano59Face") { updateMs(function (ms) { ms.nanoFace = parseInt(arg, 10); }); return; }
+      if (action === "challengeHit") {
+        var keyC = isNaN(parseInt(arg, 10)) ? arg : parseInt(arg, 10);
+        if (play.miss > 0) { play.miss--; stampMiss(); }
+        updateMs(function (ms) { if (ms.challengeDone.indexOf(keyC) === -1) ms.challengeDone.push(keyC); });
+        return;
+      }
+      if (action === "m47Sel") {
+        var v47 = parseInt(arg, 10);
+        var ix47 = m47Sel.indexOf(v47);
+        if (ix47 !== -1) m47Sel.splice(ix47, 1);
+        else { if (m47Sel.length >= 2) m47Sel.shift(); m47Sel.push(v47); }
+        renderPlay();
+        return;
+      }
+      if (action === "m47Discard" || action === "m47Pass") {
+        var pair47 = m47Sel.slice();
+        m47Sel = [];
+        if (action === "m47Pass" && play.miss < setup.missMax) { play.miss++; stampMiss(); }
+        updateMs(function (ms) { pair47.forEach(function (v) { if (ms.ncGone.indexOf(v) === -1) ms.ncGone.push(v); }); });
+        return;
+      }
+      if (action === "m47Reset") { m47Sel = []; updateMs(function (ms) { ms.ncGone = []; }); return; }
+      if (action === "m65Pass") {
+        var cSel = $("ms65Card"), tSel65 = $("ms65To");
+        var cv = cSel ? parseInt(cSel.value, 10) : null;
+        var to65 = tSel65 ? parseInt(tSel65.value, 10) : -1;
+        if (cv === null || to65 < 0) return;
+        updateMs(function (ms) {
+          var hand = ms.ncHands[setup.me] || [];
+          var ix = hand.indexOf(cv);
+          if (ix === -1) return;
+          hand.splice(ix, 1);
+          if (!ms.ncHands[to65]) ms.ncHands[to65] = [];
+          ms.ncHands[to65].push(cv);
+        });
+        return;
+      }
+      if (action === "bCheck") { updateMs(function (ms) { ms.bChecks[arg] = !ms.bChecks[arg]; }); return; }
+      if (action === "b2Check") {
+        updateMs(function (ms) {
+          ms.bChecks[arg] = true;
+          var parts = arg.split("-");
+          var li = parseInt(parts[1], 10);
+          var complete = true;
+          for (var pos = 0; pos < 5; pos++) if (!ms.bChecks["b2-" + li + "-" + pos]) complete = false;
+          if (complete && !ms.bChecks["b2line-" + li]) { ms.bChecks["b2line-" + li] = true; ms.coffee = (ms.coffee || 0) + 1; }
+        });
+        return;
+      }
+      if (action === "b3Link") { updateMs(function (ms) { ms.b3Links[arg] = !ms.b3Links[arg]; }); return; }
+      if (action === "coffeeUse") {
+        var msCf = ensureMs();
+        if ((msCf.coffee || 0) <= 0) { supportMsg = "使えるコーヒーがありません。"; renderPlay(); return; }
+        updateMs(function (ms) { ms.coffee = (ms.coffee || 0) - 1; });
+        return;
+      }
+      if (action === "pawnMove") {
+        updateMs(function (ms) {
+          if (arg === "N") ms.pawnY++;
+          else if (arg === "S") ms.pawnY--;
+          else if (arg === "E") ms.pawnX++;
+          else if (arg === "W") ms.pawnX--;
+        });
+        return;
       }
     }
 
@@ -3038,21 +4250,40 @@
           (parent || body).appendChild(b);
         }
         var actionRow = document.createElement("div"); actionRow.className = "action-row";
-        mkBtn(o.cut ? "切断済みを<br>取り消す" : "切る", o.cut, function () { var wasCut = o.cut; o.cut = !o.cut; stampCut(tile.id); if (o.cut) { if (o.safe) stampSafe(tile.id); o.safe = false; if (tile.type === "red" && play.miss !== setup.missMax) { play.miss = setup.missMax; stampMiss(); } } if (!wasCut && o.cut) handleCutAdvance(tile, game.stands[si].player); else if (wasCut && !o.cut) clearLastCut(); }, true, actionRow, "danger", true);
+        mkBtn(o.cut ? "切断済みを<br>取り消す" : "切る", o.cut, function () { var wasCut = o.cut; o.cut = !o.cut; stampCut(tile.id); if (o.cut) { if (o.safe) stampSafe(tile.id); o.safe = false; if ((tile.type === "red" || isRedLike(tile)) && play.miss !== setup.missMax) { play.miss = setup.missMax; stampMiss(); } } if (!wasCut && o.cut) handleCutAdvance(tile, game.stands[si].player); else if (wasCut && !o.cut) clearLastCut(); }, true, actionRow, "danger", true);
         // 公開: 赤コードの公開は「安全化」の仕上げ（ルール要約の
         // 「赤を公開して終わり」）であって失敗した予想ではないので、
         // 自動ミス (autoMissOnReveal) の対象にしない。赤を公開した
         // だけで起爆ダイヤルが進み、最後のスペースに届いて
         // 爆発表示になることは絶対にないようにする。
-        mkBtn(o.info ? "情報公開を<br>取り消す" : "公開", o.info, function () { var wasInfo = o.info; o.info = !o.info; stampInfo(tile.id); if (!wasInfo && o.info) { if (tile.type !== "red") autoMissOnReveal(game.stands[si].player); clearLastCut(); autoAdvanceAfterAction(); } else if (wasInfo && !o.info) clearLastCut(); }, true, actionRow, "success", true);
+        if (setup.mission === "M58") {
+          var m58Note = document.createElement("p");
+          m58Note.className = "yellow-first-note";
+          m58Note.textContent = "M58：Infoトークンは使いません（公開ボタンはありません）。";
+          body.appendChild(m58Note);
+        } else {
+          mkBtn(o.info ? "情報公開を<br>取り消す" : "公開", o.info, function () { var wasInfo = o.info; o.info = !o.info; stampInfo(tile.id); if (!wasInfo && o.info) { if (tile.type !== "red" && !isRedLike(tile)) autoMissOnReveal(game.stands[si].player); clearLastCut(); autoAdvanceAfterAction(); } else if (wasInfo && !o.info) clearLastCut(); }, true, actionRow, "success", true);
+        }
         if (tile.type === "yellow") {
           var yellowNote = document.createElement("p");
           yellowNote.className = "yellow-first-note";
           yellowNote.textContent = "黄コードは初手の公開はできません。";
           body.appendChild(yellowNote);
         }
+        if (isXWire(tile) && setup.mission === "M35") {
+          var xNote = document.createElement("p");
+          xNote.className = "yellow-first-note";
+          xNote.textContent = "Xワイヤー：黄4本が全て切れるまで切れません（現在 黄 " + progress().yellowCut + " / " + game.yellowUsed + " 本）。";
+          body.appendChild(xNote);
+        }
+        if (isRedLike(tile)) {
+          var rlNote = document.createElement("p");
+          rlNote.className = "yellow-first-note";
+          rlNote.textContent = "M11：この値の青コードは赤扱いです。切ると爆発します。";
+          body.appendChild(rlNote);
+        }
         body.appendChild(actionRow);
-        if (tile.type === "red" && game.cfg.equip) {
+        if ((tile.type === "red" || isRedLike(tile)) && game.cfg.equip) {
           mkBtn(o.safe ? "安全化を取り消す" : "安全化", o.safe, function () { applySafeToggle(tile); }, true, actionRow);
         }
       });
@@ -3122,6 +4353,9 @@
         lastCutStamp: play.lastCutStamp || 0,
         hintExempt: !!play.hintExempt, hintExemptStamp: play.hintExemptStamp || 0,
         timer: { endsAt: play.timerEndsAt || 0, leftMs: play.timerLeftMs || 0, running: !!play.timerRunning, stamp: play.timerStamp || 0 },
+        msState: { ms: play.ms || null, stamp: play.msStamp || 0 },
+        sw: { base: play.swBase || 0, startAt: play.swStartAt || 0, running: !!play.swRunning, stamp: play.swStamp || 0 },
+        noRepeat: typeof play.noRepeat === "number" ? play.noRepeat : -1,
         tiles: play.own,
         swaps: play.swaps.map(function (p) { return p.slice(); }),
         neqPairs: play.neqPairs.map(function (p) { return { a: p.a, b: p.b }; }),
@@ -3286,6 +4520,30 @@
         if (hrs > hls) { play.hintExempt = !!msg.hintExempt; play.hintExemptStamp = hrs; }
         else if (hrs === hls && msg.hintExempt) play.hintExempt = true;
       }
+      // M11-66ミッション補助状態 (play.ms): stamp merge, same
+      // scheme as the timer — 補助操作のたびにスタンプが進むので、
+      // 新しいスタンプの状態が丸ごと勝ち、古いスナップショットが
+      // 山の位置や酸素を巻き戻すことはない。
+      if (msg.msState && typeof msg.msState === "object") {
+        var mss = typeof msg.msState.stamp === "number" ? msg.msState.stamp : 0;
+        var msl = play.msStamp || 0;
+        if (mss > msl) {
+          play.ms = (msg.msState.ms && typeof msg.msState.ms === "object") ? msg.msState.ms : null;
+          play.msStamp = mss;
+        }
+      }
+      // M30ストップウォッチ: stamp merge, same scheme as the timer.
+      if (msg.sw && typeof msg.sw === "object") {
+        var sws = typeof msg.sw.stamp === "number" ? msg.sw.stamp : 0;
+        var swl = play.swStamp || 0;
+        if (sws > swl) {
+          play.swBase = typeof msg.sw.base === "number" ? msg.sw.base : 0;
+          play.swStartAt = typeof msg.sw.startAt === "number" ? msg.sw.startAt : 0;
+          play.swRunning = !!msg.sw.running;
+          play.swStamp = sws;
+        }
+      }
+      if (typeof msg.noRepeat === "number") play.noRepeat = msg.noRepeat;
       // M10タイマー: stamp merge, same scheme as hintExempt —
       // スタート/一時停止/リセットのたびにスタンプが進むので、
       // 新しいスタンプの状態がそのまま勝ち、古いスナップショット
@@ -3491,10 +4749,10 @@
        として扱う); red wires have no key and never pair. */
     var AUTO_ADVANCE_COOLDOWN_MS = 8000;
     function autoAdvanceAfterAction() {
-      // M10 is free turn order (whoever declares "Quack!" takes
-      // the turn), NOT clockwise: never auto-advance there. The
-      // turn marker moves only via 次の人へ / この人の番にする.
-      if (setup.mission === "M10") return;
+      // Free turn order missions (M10 "Quack!" / M45 "Squeak!")
+      // are NOT clockwise: never auto-advance there. The turn
+      // marker moves only via 次の人へ / この人の番にする.
+      if (isFreeTurnMission()) return;
       if (Date.now() < (play.turnCooldownUntil || 0)) return;
       advanceTurn();
       play.turnCooldownUntil = Date.now() + AUTO_ADVANCE_COOLDOWN_MS;
@@ -3520,14 +4778,19 @@
       autoAdvanceAfterAction();
     }
     $("nextTurnBtn").addEventListener("click", nextTurn);
-    $("myTurnBtn").addEventListener("click", function () { play.turn = setup.me; clearLastCut(); publishAndRender(); });
+    $("myTurnBtn").addEventListener("click", function () { play.noRepeat = setup.me; play.turn = setup.me; clearLastCut(); publishAndRender(); });
     /* M10 timer tick: while the countdown runs, refresh only the
        clock readout (a full renderPlay every second would rebuild
        the whole board); when it reaches zero, render once so the
        panel flips to its 時間切れ state. */
     function tickMissionTimer() {
-      if (!game || !play || setup.mission !== "M10" || !play.timerRunning) return;
+      if (!game || !play) return;
       var pv = $("playView"); if (!pv || pv.classList.contains("hidden")) return;
+      if (setup.mission === "M30" && play.swRunning) {
+        var swEl2 = $("swClock"); if (swEl2) swEl2.textContent = fmtElapsed(swElapsedMs());
+        return;
+      }
+      if (setup.mission !== "M10" || !play.timerRunning) return;
       var el = $("timerClock"); if (!el) return;
       var r = timerRemainingMs();
       el.textContent = fmtTimer(r);
@@ -3571,7 +4834,8 @@
     function startGame() {
       // Same guarantee at game start: unless the miss stepper was used
       // by hand, the miss limit entering the game is the player count + 1.
-      if (!setup.missMaxManual) setup.missMax = setup.players + 1;
+      // M51だけは「起爆装置を1ステップ戻す」ルールで上限がもう1つ増える。
+      if (!setup.missMaxManual) setup.missMax = setup.players + 1 + (setup.mission === "M51" ? 1 : 0);
       setup.code = ($("codeInput").value || "").trim().toUpperCase();
       if (!setup.code) {
         var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
@@ -3584,6 +4848,9 @@
       activeAttempt = 1; // セットアップからの開始は常に挑戦1回目から
       remoteNames = {};
       equipMode = null;
+      specialMode = null;
+      supportMsg = "";
+      m47Sel = [];
       prevEquipUnlocked = null;
       prevTileAnimState = null;
       gameStartedAt = Date.now();
