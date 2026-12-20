@@ -120,6 +120,9 @@
       .mission-card {
         text-align: left; padding: 12px; border-radius: 12px; cursor: pointer; width: 100%;
         border: 1.5px solid var(--line); background: var(--panel); color: var(--ink);
+        /* ダブルタップ入室が効くよう、ブラウザのダブルタップ
+           ズーム判定でタップが保留・没収されないようにする */
+        touch-action: manipulation;
       }
       .mission-card[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); box-shadow: inset 0 0 0 1px var(--blue); }
       .mission-card .m-name { font-weight: 800; font-size: .98rem; }
@@ -2510,9 +2513,11 @@
          328px card ≈ 18%, bottom end ~48px past the card's
          bottom edge). It covers the timing chip, the effect
          panel and the use button while it is there (just like
-         the real card hides them); the moment its value is
-         cut twice the card is removed and the equipment card
-         shows in full again. The small chip along its bottom
+         the real card hides them); only when BOTH the
+         equipment's value and the 数値カード's value have
+         been cut twice is the card removed — the equipment
+         card itself stays and becomes usable, showing in
+         full again. The small chip along its bottom
          edge carries the cut progress. Absolute positioning +
          the shared .ms-card face only — no filters, no
          animation (performance rule). */
@@ -2789,7 +2794,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日23:22</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月21日0:31</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3523,8 +3528,8 @@
     var TOOL_NOTES = {
       M9: "【ツール内】数値カード3枚は開始時に自動で引かれ、プレイ画面の「優先順位（数値カード）」に全員共通で表示されます。手番の人の残りの未切断コードが、今は切れないロック中の値だけになった場合（赤の公開もできない場合）は、パネルに警告が出て爆発判定になります。",
       M10: "【ツール内】制限時間タイマーはプレイ画面右上のポップアップにあります。手番は自動では進まないので、「チョキン！」と言った人が「チョキン！」ボタンで手番を取ってください。残りのプレイヤーが3人以上のときは、同じ人の連続取得はボタンが押せないようになっています。装備11（いつでもコーヒー）は配布時に自動で別のカードに差し替えられます。",
-      M11: "【ツール内】数値カードは補助パネルに裏向き12枚のデッキとして置かれ、最初に隊長が1枚引きます（引いたカードは全員に同期して公開されます。引けるのは隊長だけです）。引いた値の青コードは「赤扱い」になり、切ると爆発します（その値だけが残った状態で、安全化ボタンから公開できます）。引いた値と同じ値の装備カードは、配布時に自動で別のカードに差し替えられます。その値のコードの外側に情報トークンを置くこともできます（任意）。",
-      M12: "【ツール内】各装備には数値カードの値が自動で割り当てられ、装備パネルに表示されます。解放には装備の値2本＋数値カードの値2本の切断が必要です。ある値のコードを2本切断すると、対応する装備と対応する数値カードの両方が解除されます。ヒミツ底は装備カードの1枚として登場します。ヒミツ底を使うと、まだ場に出ていない通常の装備カード2枚が数値カード付きで自動で追加されます（選出はシード由来で全端末で一致します）。",
+      M11: "【ツール内】数値カードは補助パネルに裏向き12枚のデッキとして置かれ、最初に隊長が1枚引きます（引いたカードは全員に同期して公開されます。引けるのは隊長だけです）。引いた値の青コードは「赤扱い」になり、切ると爆発します（その値だけが残った状態で、安全化ボタンから公開できます）。引いた値と同じ値の装備カードは、配布時に自動で別のカードに差し替えられます。赤扱いのコードに公開ボタンは無く（赤の情報チップは無いため）、表向きにするのは安全化だけです。",
+      M12: "【ツール内】各装備には数値カードの値が自動で割り当てられ、装備パネルに表示されます。解放には装備の値2本＋数値カードの値2本の切断が必要です。両方の切断が終わった時点で、装備カードの上の数値カードだけが取り除かれ、その装備が使えるようになります（どちらか一方だけでは数値カードは残ります）。ヒミツ底は装備カードの1枚として登場します。ヒミツ底を使うと、まだ場に出ていない通常の装備カード2枚が数値カード付きで自動で追加されます（選出はシード由来で全端末で一致します）。",
       M13: "【ツール内】赤コード3本は、隊長から時計回り順に1本ずつ（2人ゲームでは隊長に2本・各スタンドに1本ずつ）先に配られてから、残りのコードが配られます。補助パネルの「特殊アクション」から、未切断のタイル3本を選んで同時切断の判定ができます（3本とも赤なら成功、1本でも違えば爆発）。赤の切断に装備／個人装備は使えません。探知機類で「赤」と宣言することもできません。情報トークンは公式ではランダムに1枚得ます（このツールでは各自の最初の公開で代用してください）。",
       M14: "【ツール内】新人（隊長カードのプレイヤー）は開始時に自動で決まり、補助パネルに全員共通で表示されます。新人が切断に失敗して公開（ミス）が発生すると、即座に爆発判定になります。新人は装備9（万能氷）を使えません（新人本人の画面では使用ボタンが押せません）。",
       M15: "【ツール内】数値カードの山は自動で作られ、補助パネルに現在の対象値を表示します。対象の値の4本が全部切れたら、装備が左から1枚ずつ表向きになります（値の条件は無し）。表向きにした時点でその値がすでに全部切れていたカードは、装備を表向きにせずスキップされます。",
@@ -4054,8 +4059,30 @@
     // (starts the game) with that mission. The tracker lives
     // outside the cards because selecting a mission re-renders
     // the grid — the second tap lands on a freshly built button.
-    var missionTapId = null;
-    var missionTapAt = 0;
+    // The interval is measured between PRESSES (pointerdown),
+    // not between click events: on touch devices a click is only
+    // dispatched after the finger lifts, and it can be delayed
+    // or dropped entirely when the browser holds it back for a
+    // possible double-tap-zoom gesture or the main thread is
+    // busy (e.g. sync traffic from a full room re-rendering the
+    // play view). The old click-to-click check with a 400ms
+    // window therefore missed real double taps on phones even
+    // though a desktop double-click worked. Presses are instant
+    // and always fire, so two presses on the same card within
+    // 600ms arm the join, and the click that follows the second
+    // press carries it out. Keyboard / programmatic clicks have
+    // no presses, so a click-to-click fallback is kept for them.
+    var missionTapId = null;   // mission of the most recent press
+    var missionTapAt = 0;      // time of the most recent press
+    var missionPrevTapAt = 0;  // time of the press before it (same mission, in-window)
+    var missionClickId = null; // fallback tracker for clicks without presses
+    var missionClickAt = 0;
+    function noteMissionPress(id) {
+      var now = Date.now();
+      if (missionTapId === id && now - missionTapAt < 600) missionPrevTapAt = missionTapAt;
+      else missionPrevTapAt = 0;
+      missionTapId = id; missionTapAt = now;
+    }
 
     // Fill a mission grid element with one page (8 cards). Used for
     // the resting grid and for the incoming page on the paging reel.
@@ -4072,18 +4099,34 @@
         var ds = document.createElement("div"); ds.className = "m-desc"; ds.textContent = missionDescText(m);
         body.appendChild(ds);
         b.appendChild(idEl); b.appendChild(body);
+        // 押し始めを記録する (ダブルタップ判定は click ではなく
+        // こちら基準。理由は上の missionTapId のコメント参照)。
+        // 対象は静止グリッドのカードのみ (ページ送りリールの
+        // 複製カードは除く)。
+        var notePress = function () { if (gridEl.id === "missionGrid") noteMissionPress(m.id); };
+        if (window.PointerEvent) b.addEventListener("pointerdown", notePress);
+        else {
+          b.addEventListener("touchstart", notePress, { passive: true });
+          b.addEventListener("mousedown", notePress);
+        }
         b.addEventListener("click", function () {
           // 2回連続タップ (ダブルタップ) でそのまま入室する。
-          // 判定は再描画をまたいで効くよう missionTapId /
-          // missionTapAt で行い、対象は静止グリッドのカード
-          // のみ (ページ送りリールの複製カードは除く)。
+          // 判定は再描画をまたいで効くよう外部のトラッカーで
+          // 行う: 押し始め同士が600ms以内で、この click が
+          // 2回目の押し始めの直後 (800ms以内) なら成立。
+          // 押し始めの無い click (キーボード等) は click 同士の
+          // 間隔で代替判定する。
           var nowTap = Date.now();
+          var pressDouble = missionTapId === m.id && missionPrevTapAt > 0 &&
+            missionTapAt - missionPrevTapAt < 600 && nowTap - missionTapAt < 800;
+          var clickDouble = missionClickId === m.id && nowTap - missionClickAt < 600;
           var isDoubleTap = gridEl.id === "missionGrid" && !missionSlideBusy &&
-            missionTapId === m.id && nowTap - missionTapAt < 400;
-          missionTapId = m.id; missionTapAt = nowTap;
+            (pressDouble || clickDouble);
+          missionClickId = m.id; missionClickAt = nowTap;
           setup.mission = m.id; saveSetupChoice(); renderSetup();
           if (isDoubleTap) {
-            missionTapId = null; missionTapAt = 0;
+            missionTapId = null; missionTapAt = 0; missionPrevTapAt = 0;
+            missionClickId = null; missionClickAt = 0;
             startGame();
           }
         });
@@ -4260,13 +4303,19 @@
       reel.style.transition = "transform .6s cubic-bezier(.2, .7, .25, 1)";
       reel.style.transform = dir > 0 ? "translateY(" + (-step) + "px)" : "translateY(0px)";
       setTimeout(function () {
-        missionPage = target;
-        renderSetup();
-        incoming.remove();
-        reel.style.transition = "none";
-        reel.style.transform = "";
-        reel.classList.remove("flowing");
-        missionSlideBusy = false;
+        // missionSlideBusy はダブルタップ入室の門番でもあるので、
+        // 再描画で例外が出ても必ず解除する (固着すると入室が
+        // 二度と効かなくなる)。
+        try {
+          missionPage = target;
+          renderSetup();
+        } finally {
+          incoming.remove();
+          reel.style.transition = "none";
+          reel.style.transform = "";
+          reel.classList.remove("flowing");
+          missionSlideBusy = false;
+        }
       }, 640);
     }
     $("missionPageBtn").addEventListener("click", function () { slideMissionPage(1); });
@@ -5166,6 +5215,19 @@
       var eq = game.equip ? game.equip[idx] : null;
       return eq && typeof eq.nc === "number" ? eq.nc : null;
     }
+    /* M12: 装備カードの上の数値カードが取り除かれるのは、
+       装備の値2本と数値カードの値2本の両方の切断が終わった
+       時だけ (どちらか一方だけが2本切れても、数値カードは
+       装備の上に残り続ける)。両方が揃った時点で数値カード
+       だけが消え、装備カードはそのまま残って使えるように
+       なる (解放判定 equipUnlocked と同じ物差し)。 */
+    function m12NcRemoved(idx, prog) {
+      if (!game || setup.mission !== "M12" || !game.equip) return false;
+      var eq = game.equip[idx]; if (!eq) return false;
+      var nc = equipNcOf(idx);
+      if (nc === null || nc === undefined) return false;
+      return (prog.blue[eq.value] || 0) >= 2 && (prog.blue[nc] || 0) >= 2;
+    }
     /* ヒミツ底を使ったら、まだ場に出ていない通常の装備カード
        2枚が新たに登場する (公式ENカード M12: "Double Bottom
        Equipment: If this equipment is used, a Number card is
@@ -5181,11 +5243,11 @@
        追加分は一度出たら残る: ヒミツ底を未使用に戻しても
        取り除かない (実物でも出した装備は盤面に残る)。再使用
        で重複しないよう、ヒミツ底ごとに1回だけ出す。追加分の
-       数値カードの値がすでに2本切断済みなら、その数値カード
-       は登場した時点で取り除かれた扱いになる — 解放判定
-       (equipUnlocked) が「装備の値2本＋数値カードの値2本」の
-       合算なので、切断済みの値はそのまま条件を満たし、表示側
-       も取り除かれた状態を示す。 */
+       数値カードが取り除かれるのは、装備の値2本＋数値カード
+       の値2本の両方が切断済みの時だけ (m12NcRemoved) —
+       登場時点で両方とも切断済みなら最初から取り除かれた
+       状態で出て装備はすぐ使え、片方だけ切断済みなら数値
+       カードは装備の上に残る。 */
     function syncM12Hz() {
       if (!game || setup.mission !== "M12" || !game.equip) return;
       for (var i = 0; i < game.equip.length; i++) {
@@ -5451,7 +5513,7 @@
       if (!tile) return null;
       var o = tileState(tile);
       if (o.info) return null; // 取り消しは常にできる
-      if (tile.type === "yellow" && revealedCountForPlayer(owner) === 0) return "黄コードは最初の公開には使えません。先に青か赤のコードを1本公開してください。";
+      if (tile.type === "yellow" && revealedCountForPlayer(owner) === 0) return "黄コードは最初の公開には使えません。先に青コードを1本公開してください。";
       if (tile.type === "red") {
         if (setup.mission === "M17" && game.support && game.support.sergio === owner) return "M17：セルジオの情報トークンは赤コードの外側には置けません。";
         if (["M21", "M24", "M33", "M40"].indexOf(setup.mission) !== -1) return setup.mission + "：赤コードには、このミッションの情報トークン（偶数／奇数・×本数）を置けません。";
@@ -6038,10 +6100,11 @@
       return "num";
     }
     function infoTokenEl(tile, numText, si, owner) {
-      // 赤コードにはチップを置かない (赤公開を知らせるチップは
-      // 実物にも無い)。赤は「安全化」でタイル自体を表向きにする
-      // だけなので、info が立っていてもチップは表示しない。
-      if (tile.type === "red") return null;
+      // 赤コードにはチップを置かない (赤の情報チップは実物にも
+      // 存在しない)。M11で赤扱いになった青コードも同じで、赤系は
+      // 「安全化」でタイル自体を表向きにするだけなので、info が
+      // 立っていてもチップは表示しない。
+      if (tile.type === "red" || isRedLike(tile)) return null;
       var mode = tokenModeFor(tile, si, owner);
       if (mode === "none") return null;
       var t = document.createElement("span"); t.className = "info-token"; t.setAttribute("aria-hidden", "true");
@@ -6149,7 +6212,14 @@
         b.appendChild(rf);
       }
       if (specialMode && specialMode.picks.indexOf(tile.id) !== -1) b.classList.add("selected");
-      if (!mine && isSelectedTile(tile)) {
+      /* 指さし表示は持ち主の画面でも出す: 以前は !mine の時だけ
+         付けていたため、同期 (play.sel) は全端末に届いているのに
+         「指された本人の画面でだけ」自分のタイルが光らず、手も
+         出なかった（他の全員には見えるので「見えない人もいる」
+         状態になっていた）。選択は常に他人のタイルに付くが、
+         描画は見る側ごとに mine が変わるので、ここで mine で
+         絞ってはいけない。 */
+      if (isSelectedTile(tile)) {
         b.classList.add("is-pointed");
         var pf = document.createElement("span"); pf.className = "point-mark"; pf.setAttribute("aria-hidden", "true"); pf.innerHTML = '<svg viewBox="0 0 64 64" fill="#ffffff" stroke="#0b1220" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20 4 h20 a8 8 0 0 1 8 8 v6 l10 4 a5.5 5.5 0 0 1 -1 10 l-9 0 v6 h-2 v14 a6.5 6.5 0 0 1 -13 0 v-9 a3.5 3.5 0 0 1 -7 0 a3.5 3.5 0 0 1 -7 0 a3.5 3.5 0 0 1 -7 0 v-31 a8 8 0 0 1 8 -8 Z"/></svg>';
         b.appendChild(pf);
@@ -6669,12 +6739,14 @@
           var ncNote = "";
           if (setup.mission === "M12") {
             var ncVal = equipNcOf(idx);
-            if (ncVal !== null && ncVal !== undefined && (prog.blue[ncVal] || 0) >= 2) {
-              // その値のコードを2本切断した時点で、数値カードは
-              // 取り除かれる (公式)。残っている間は文字ラベルでは
-              // なく、実物どおり数値カード自体を装備カードの上に
-              // 重ねて表示する (下の .e-nc オーバーレイ)。
-              ncNote = " <span class='e-timing'>数値カード " + ncVal + "（2本切断済み・取り除かれました）</span>";
+            if (m12NcRemoved(idx, prog)) {
+              // 装備の値2本＋数値カードの値2本の両方が切れた
+              // 時点で、数値カードだけが取り除かれ、装備は
+              // 使えるようになる。残っている間は文字ラベル
+              // ではなく、実物どおり数値カード自体を装備
+              // カードの上に重ねて表示する (下の .e-nc
+              // オーバーレイ)。
+              ncNote = " <span class='e-timing'>数値カード " + ncVal + "（取り除かれました）</span>";
             }
           }
           var faceDown15 = setup.mission === "M15" && !unlocked && !eq.used;
@@ -6827,10 +6899,13 @@
             card.addEventListener("click", function () { showBlockedNote(blockedReason); });
           }
           /* M12: 数値カードそのものを装備カードの上に重ねて
-             置く (実物の置き方)。数値カードの値が2本切断された
-             時点で取り除かれるので、その間だけ表示する。
+             置く (実物の置き方)。取り除かれるのは、装備の値
+             2本と数値カードの値2本の両方の切断が終わった時
+             だけ (m12NcRemoved) — どちらか一方だけが終わって
+             も数値カードは上に残り、両方が揃った時点で数値
+             カードだけが消えて装備が使えるようになる。
              数値カードの顔 (.ms-card) をそのまま小さく使う。 */
-          if (setup.mission === "M12" && ncVal !== null && ncVal !== undefined && (prog.blue[ncVal] || 0) < 2) {
+          if (setup.mission === "M12" && ncVal !== null && ncVal !== undefined && !m12NcRemoved(idx, prog)) {
             // has-nc: 装備カードと同サイズの数値カードが下端から
             // はみ出して重なるための印 (CSS の .has-nc を参照)。
             // 装備カード自体の寸法は変えない。
@@ -6838,12 +6913,14 @@
             var ncEl = document.createElement("div");
             ncEl.className = "ms-card e-nc";
             ncEl.setAttribute("role", "img");
-            ncEl.setAttribute("aria-label", "数値カード " + ncVal + "（解放にはこの値のコードも2本必要）");
+            ncEl.setAttribute("aria-label", "数値カード " + ncVal + "（解放には装備の値とこの値のコードが2本ずつ必要）");
             var ncNum = document.createElement("div");
             ncNum.className = "ms-v"; ncNum.textContent = ncVal;
             var ncCnt = document.createElement("div");
             ncCnt.className = "e-nc-count";
-            ncCnt.textContent = "あと" + (2 - (prog.blue[ncVal] || 0)) + "本";
+            // 残り本数は装備の値と数値カードの値の合計
+            // (両方が0になった時だけカードが消える)。
+            ncCnt.textContent = "あと" + ((2 - Math.min(2, prog.blue[eq.value] || 0)) + (2 - Math.min(2, prog.blue[ncVal] || 0))) + "本";
             ncEl.appendChild(ncNum); ncEl.appendChild(ncCnt);
             card.appendChild(ncEl);
           }
@@ -7098,10 +7175,10 @@
         h += "<p>各装備に載っている数値カード：</p><div class='ms-cards'>";
         game.equip.forEach(function (eq, i) {
           var nc = equipNcOf(i);
-          var ncGone12 = nc !== null && nc !== undefined && (prog.blue[nc] || 0) >= 2;
+          var ncGone12 = m12NcRemoved(i, prog);
           h += msCardHtml(nc, (isHzEquip(i) ? "ヒミツ底 " : "装備 ") + eq.value + " の上（" + eq.value + ":" + (prog.blue[eq.value] || 0) + "/2・" + nc + ":" + (prog.blue[nc] || 0) + "/2）" + (ncGone12 ? "・数値カードは取り除かれました" : ""), equipUnlocked(i, prog) ? "done" : "");
         });
-        h += "</div><p class='hint' style='margin:0;'>ある値のコードを2本切断すると、対応する装備と対応する数値カードの両方が解除されます（数値カードは取り除かれます）。ヒミツ底を使うと、まだ場に出ていない装備カードが2枚登場し、各カードに数値カードが1枚ずつ載ります。その値がすでに2本切断されていた数値カードは、登場した時点で取り除かれます。</p>";
+        h += "</div><p class='hint' style='margin:0;'>装備の値2本と、その上の数値カードの値2本の、両方の切断が終わった時点で、数値カードだけが取り除かれて装備が使えるようになります（どちらか一方だけでは数値カードは残ります）。ヒミツ底を使うと、まだ場に出ていない装備カードが2枚登場し、各カードに数値カードが1枚ずつ載ります（登場時点で両方の値がすでに2本ずつ切断されていた場合のみ、その数値カードは最初から取り除かれた状態になります）。</p>";
       } else if (id === "M13") {
         h = msStatusHtml([
           ["特殊アクション", "赤コード 3本を同時に切断"],
@@ -8368,15 +8445,16 @@
         }
         var actionRow = document.createElement("div"); actionRow.className = "action-row";
         mkBtn(o.cut ? "切断済みを<br>取り消す" : "切る", o.cut, function () { if (!o.cut) { var cutReason = cutBlockedReason(tile, game.stands[si].player); if (cutReason) { showBlockedNote(cutReason); return false; } } var wasCut = o.cut; o.cut = !o.cut; stampCut(tile.id); if (o.cut) { if (o.safe) stampSafe(tile.id); o.safe = false; if ((tile.type === "red" || isRedLike(tile)) && play.miss !== setup.missMax) { play.miss = setup.missMax; stampMiss(); } } if (!wasCut && o.cut) handleCutAdvance(tile, game.stands[si].player); else if (wasCut && !o.cut) clearLastCut(); }, true, actionRow, "danger", true);
-        // 公開: 赤コードには公開ボタンを出さない。赤の公開は
-        // チップではなく「安全化」でタイル自体を表向きにする
-        // 扱いなので、赤のシートのボタンは「切る」と「安全化」
-        // だけにする (安全化は下で追加される)。
-        // それ以外 (青・黄・赤扱いの青) の公開は失敗した予想として
-        // 自動ミス (autoMissOnReveal) の対象になるが、赤扱いの青は
-        // 安全化の仕上げなので対象にしない。
-        if (tile.type === "red") {
-          // 赤: 公開ボタンなし (ボタンは切ると安全化だけ)
+        // 公開: 赤コードにも、M11で赤扱いになった青コードにも
+        // 公開ボタンは出さない。ゲームに赤の情報チップは存在
+        // せず、チップを置いても赤のチップにはならないので、
+        // 赤系 (赤・赤扱い) を表向きにする手段は全ミッション
+        // 共通で「安全化」だけ。赤系のシートのボタンは
+        // 「切る」と「安全化」だけにする (安全化は下で追加)。
+        // それ以外 (青・黄) の公開は失敗した予想として自動ミス
+        // (autoMissOnReveal) の対象になる。
+        if (tile.type === "red" || isRedLike(tile)) {
+          // 赤・赤扱い: 公開ボタンなし (ボタンは切ると安全化だけ)
         } else if (setup.mission === "M58") {
           var m58Note = document.createElement("p");
           m58Note.className = "yellow-first-note";
@@ -8417,7 +8495,7 @@
         }
         body.appendChild(actionRow);
         if (tile.type === "red" || isRedLike(tile)) {
-          mkBtn(o.safe ? "安全化を取り消す" : "安全化", o.safe, function () { if (!o.safe) { var safeReason = safeBlockedReason(tile, game.stands[si].player); if (safeReason) { showBlockedNote(safeReason); return false; } } applySafeToggle(tile); }, true, actionRow);
+          mkBtn(o.safe ? "安全化を取り消す" : "安全化", o.safe, function () { if (!o.safe) { var safeReason = safeBlockedReason(tile, game.stands[si].player); if (safeReason) { showBlockedNote(safeReason); return false; } } var wasSafe = o.safe; applySafeToggle(tile); if (!wasSafe && o.safe) autoAdvanceAfterAction(); }, true, actionRow);
         }
       });
     }
@@ -8954,7 +9032,17 @@
       syncDisconnect();
       syncConfig = syncConfigStr();
       syncTopic = "teremi-bombbusters/v1/" + encodeURIComponent(setup.code) + "/state";
-      syncSeq = 0; syncLastSeq = {}; syncGotRemote = false; syncWarnedConfig = ""; lastRemoteMsg = null; syncBase = null; syncRemoteTurnSeen = {}; syncAwaitFirst = true; syncAwaitToken++; showSyncWarn("");
+      /* syncSeq はここで 0 に戻さない: ページを開いている間ずっと
+         単調増加させる。以前は開始のたびに 0 へ戻していたため、
+         「次のミッションへ」で飛んだ端末の seq が 1 から再開し、
+         受信側が保持する送信者ごとの最大 seq (syncLastSeq — config
+         不一致の旧ミッションメッセージでも更新される) を下回る
+         メッセージがすべて「古い」として捨てられ続けた。ジャンプ
+         直前にチップを置くなど送信回数が多かった人ほど最大 seq が
+         大きく、その人の名前通知とチップ配置がいつまでも他の
+         端末に反映されなかった。seq を戻さなければ、ジャンプ後の
+         メッセージは必ずジャンプ前の全メッセージより大きくなる。 */
+      syncLastSeq = {}; syncGotRemote = false; syncWarnedConfig = ""; lastRemoteMsg = null; syncBase = null; syncRemoteTurnSeen = {}; syncAwaitFirst = true; syncAwaitToken++; showSyncWarn("");
       if (typeof mqtt === "undefined") { setSyncStatus("ライブラリ読み込み失敗（この端末のみで動作）"); return; }
       syncBrokerIdx = 0;
       syncTryBroker();
@@ -9045,7 +9133,10 @@
        the turn player, the next player, or anyone else: some actions
        can only be performed by someone other than the turn player,
        so every 公開 / 切断 advances the turn by one step. 安全化
-       never auto-advances. The advance happens inside the action
+       (safe false -> true) advances the same way — revealing the
+       red IS that player's action for the turn, and the safed
+       player is finished while the others play on; only taking
+       安全化 back does not advance. The advance happens inside the action
        itself, before publishAndRender(), so the new turn goes out
        in the same synced publish as the action.
        COOLDOWN (8s): in a 2人での切断 the partner cuts their own
