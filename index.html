@@ -450,7 +450,13 @@
         color: #ff4a33; text-shadow: 0 0 6px rgba(255, 62, 32, .9), 0 0 18px rgba(255, 62, 32, .45);
         box-shadow: inset 0 0 18px rgba(0, 0, 0, .9), inset 0 0 4px rgba(255, 62, 32, .25);
       }
-      input.code-input::placeholder { color: #6e2a20; text-shadow: none; }
+      /* placeholder shows the example code lit like a real generated
+         code (same red LED glow), just a touch dimmer so it still
+         reads as a hint rather than an entered value */
+      input.code-input::placeholder {
+        color: #ff5a40; opacity: .82;
+        text-shadow: 0 0 6px rgba(255, 62, 32, .8), 0 0 18px rgba(255, 62, 32, .4);
+      }
       /* code input shrinks so ランダム生成 sits beside it on the same row */
       .code-row { flex-wrap: nowrap; }
       .code-row > input.code-input { flex: 1 1 auto; min-width: 0; width: auto; }
@@ -1320,27 +1326,31 @@
       .tile.selectable { outline: 3px solid var(--yellow); outline-offset: 2px; cursor: pointer !important; }
       .tile.selected { outline: 3px solid var(--green); outline-offset: 2px; box-shadow: 0 0 16px rgba(47, 191, 151, .65); }
       /* pointed-at tile (a player tapped a partner's tile):
-         yellow frame + a white pointing-down hand bobbing above
-         the tile (inline SVG, white fill + dark outline — the
-         same style as the white figures in the how-to). Synced
-         state (play.sel), so every terminal shows the same
-         frame. The hand's bob is transform-only
-         (translateX/translateY) — no filters, no layout work —
-         and the hand floats high enough that its fingertip
-         never touches the tile, even at the bottom of the bob. */
+         yellow frame + a white hand with its index finger
+         pointing down, bobbing above the tile — modelled on
+         the 👇 emoji hand (thumb out to the right, the three
+         curled fingers as bumps along the bottom of the palm,
+         one long index finger down), drawn as a flat white
+         inline-SVG silhouette with a dark outline so it stays
+         readable over any background. Synced state (play.sel), so
+         every terminal shows the same frame. The mark's bob
+         is transform-only (translateX/translateY) — no
+         filters, no layout work — and the mark floats high
+         enough that it never touches the tile, even at the
+         bottom of the bob. */
       .tile.is-pointed { outline: 3px solid var(--yellow); outline-offset: 2px; z-index: 2; }
-      .tile .point-finger {
-        position: absolute; left: 50%; bottom: calc(100% + 16px); z-index: 9;
+      .tile .point-mark {
+        position: absolute; left: 50%; bottom: calc(100% + 9px); z-index: 9;
         transform: translateX(-50%);
         line-height: 0; pointer-events: none;
         animation: point-bob .85s ease-in-out infinite;
       }
-      .tile .point-finger svg { width: 30px; height: auto; display: block; }
+      .tile .point-mark svg { display: block; width: 1.5rem; height: auto; }
       @keyframes point-bob {
         0%, 100% { transform: translateX(-50%) translateY(0); }
         50% { transform: translateX(-50%) translateY(5px); }
       }
-      @media (prefers-reduced-motion: reduce) { .tile .point-finger { animation: none; } }
+      @media (prefers-reduced-motion: reduce) { .tile .point-mark { animation: none; } }
       /* ≠ token: faithful to the physical game — a chunky yellow-orange
          square token with a black ≠, centred on the shared edge of the two
          tiles so half of it lies on each card. It is drawn on the pair's
@@ -1745,9 +1755,9 @@
       .howto .mtile.is-cut::after { content: "✂"; position: absolute; bottom: 1px; right: 3px; font-size: .72rem; }
       .howto .mtile.is-point { outline: 3px solid var(--yellow); outline-offset: 1px; }
       .howto .mtile.is-open { outline: 3px solid var(--green); outline-offset: 1px; }
-      .howto .mtile .m-point { position: absolute; top: -31px; left: 50%; transform: translateX(-50%); line-height: 0; }
-      .howto .mtile .m-point svg { width: 19px; height: auto; display: block; }
-      .howto .fig .fig-tiles.has-point { margin-top: 34px; }
+      .howto .mtile .m-point { position: absolute; top: -36px; left: 50%; transform: translateX(-50%); line-height: 0; }
+      .howto .mtile .m-point svg { display: block; width: 1.05rem; height: auto; }
+      .howto .fig .fig-tiles.has-point { margin-top: 40px; }
       /* mini detonator gauge inside a figure */
       .howto .fig .fig-gauge { display: inline-flex; align-items: center; gap: 3px; }
       .howto .fig .fig-gauge .g-seg { width: 20px; height: 14px; }
@@ -1962,7 +1972,7 @@
       .equip-card.detector-card .det-art {
         position: absolute; inset: 0; z-index: 0;
         display: flex; justify-content: center; align-items: center;
-        padding: 6px; opacity: .16; pointer-events: none;
+        padding: 6px; opacity: .09; pointer-events: none;
       }
       .equip-card.detector-card .det-art svg {
         display: block; width: min(94%, 210px); height: auto;
@@ -1974,21 +1984,64 @@
         background: transparent; box-shadow: none; padding: 2px 4px; color: #241300;
         text-align: center;
       }
-      .equip-card.detector-card > span:not(.e-val) strong { font-size: 1.05rem; color: #1c1200; }
-      /* the example question only: underlined, at 80% of the
-         strong size above */
-      .equip-card.detector-card > span:not(.e-val) strong.det-q { font-size: calc(1.05rem * .8); text-decoration: underline; text-underline-offset: 2px; }
-      /* furigana (ruby) on the detector card's kanji */
-      .equip-card.detector-card rt { font-size: .52em; font-weight: 600; }
-      /* description text at 80% size, centred; the example now
-         reads 使用例：/ AかBは1ですか？(太字・下線・80%) / ※黄色は選べない。 */
-      .equip-card.detector-card > span:not(.e-val) .hint { color: #38200a; font-weight: 600; font-size: calc(.82rem * .8); }
-      /* equipment name inside the card, directly under the player label (1P):
-         80% of the previous clamp size, centred with the rest of the text */
+      .equip-card.detector-card > span:not(.e-val) strong { font-size: 1.12rem; color: #1c1200; }
+      /* equipment name inside the card, directly under the player
+         label (1P): as large as the card width allows (7 full-width
+         chars ギリギリ). NO horizontal rule under the name (removed
+         on request) and NO ruby anywhere on this card — the 使用例
+         block below packs up tight against the name instead. */
       .equip-card.detector-card .det-name {
-        display: inline-block; margin-top: 4px; white-space: nowrap;
-        font-family: var(--head-font); font-weight: 800; font-size: clamp(.68rem, 1.4vw, 1.08rem);
-        line-height: 1.25; color: #1c1200; letter-spacing: 0;
+        display: block; margin-top: 6px; white-space: nowrap;
+        font-family: var(--head-font); font-weight: 800; font-size: min(2.1vw, 1.18rem);
+        line-height: 1.3; color: #1c1200; letter-spacing: .02em;
+      }
+      /* ---- 使用例 block: a solid near-black plaque on the orange
+         card, so the white question text sits on maximum contrast
+         (and the plaque covers the watermark art behind it).
+         The gap above it is small — the block packs up right
+         under フツーノ探知機 now that the rule between them is
+         gone. Sizes are vw-based with a rem cap, each tuned so
+         its line just fits the card width:
+         the question (約7.7em wide) at min(1.8vw, 1.02rem),
+         the note (約8.5em wide) at min(1.5vw, .88rem). ---- */
+      .equip-card.detector-card .det-example {
+        display: block; margin-top: 10px;
+        background: #171208; border: 2px solid #000; border-radius: 10px;
+        padding: 12px 7px 11px;
+        box-shadow: inset 0 1px 0 rgba(255, 220, 150, .25), 0 2px 5px rgba(60, 30, 0, .35);
+      }
+      /* 使用例 label: a yellow pill on the dark plaque */
+      .equip-card.detector-card .det-ex-label {
+        display: inline-block; background: var(--yellow); color: #191200;
+        font-weight: 800; font-size: .8rem; line-height: 1.35;
+        padding: 2px 12px; border-radius: 999px; letter-spacing: .1em;
+      }
+      /* the example question: white with a thick black outline
+         (text-shadow ring only — no filters, performance rule),
+         underlined, as large as the plaque width allows */
+      .equip-card.detector-card > span:not(.e-val) strong.det-q {
+        display: block; margin-top: 11px;
+        font-size: min(1.8vw, 1.02rem); line-height: 1.4; letter-spacing: .01em;
+        text-decoration: underline; text-underline-offset: 3px; color: #fff;
+        text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, -2px 0 0 #000, 2px 0 0 #000, 0 -2px 0 #000, 0 2px 0 #000, 0 3px 4px rgba(0, 0, 0, .9);
+      }
+      /* (数字のみ): its own line under the question, bold
+         white on the dark plaque */
+      .equip-card.detector-card .det-note {
+        display: block; margin-top: 11px;
+        color: #fff; font-weight: 800; font-size: min(1.5vw, .88rem); line-height: 1.45;
+      }
+      .equip-card.detector-card .det-note .det-yel { color: #ffd94d; text-decoration: underline; text-underline-offset: 2px; }
+      /* 使用済み / M58 status lines: same small gap under the
+         name as the 使用例 block, big and bold (no ruby) */
+      .equip-card.detector-card .det-status {
+        display: block; margin-top: 10px;
+        color: #241300; font-weight: 800; font-size: min(1.7vw, 1rem); line-height: 1.55;
+      }
+      /* blocked-detector notes (セルジオ / M27 / ラジネス隊長 / M34) */
+      .equip-card.detector-card .det-block-note {
+        display: block; margin-top: 10px;
+        color: #38200a; font-weight: 700; font-size: min(1.45vw, .85rem); line-height: 1.5;
       }
       /* ---- Number cards: light card face, big number in the
          centre (priority panel, deck flips, M59 rows, and every
@@ -2099,9 +2152,14 @@
         #equipGrid .equip-card .e-effect { padding: 4px 5px; font-size: .6rem; line-height: 1.45; }
         #equipGrid .equip-card .e-timing { font-size: .55rem; padding: 0 5px; }
         #equipGrid .equip-card .btn { font-size: .6rem; padding: 5px 2px; min-height: 1.7rem; }
-        #equipGrid .equip-card.detector-card > span:not(.e-val) strong { font-size: .68rem; }
-        #equipGrid .equip-card.detector-card > span:not(.e-val) strong.det-q { font-size: calc(.68rem * .8); }
-        #equipGrid .equip-card.detector-card .det-name { font-size: 1.5vw; }
+        #equipGrid .equip-card.detector-card > span:not(.e-val) strong { font-size: .72rem; }
+        #equipGrid .equip-card.detector-card .det-name { font-size: 2.9vw; }
+        #equipGrid .equip-card.detector-card .det-example { margin-top: 6px; padding: 8px 4px 7px; border-radius: 8px; }
+        #equipGrid .equip-card.detector-card .det-ex-label { font-size: .6rem; padding: 1px 7px; }
+        #equipGrid .equip-card.detector-card > span:not(.e-val) strong.det-q { font-size: .8rem; margin-top: 7px; }
+        #equipGrid .equip-card.detector-card .det-note { font-size: .66rem; margin-top: 7px; }
+        #equipGrid .equip-card.detector-card .det-status { font-size: .7rem; margin-top: 6px; }
+        #equipGrid .equip-card.detector-card .det-block-note { font-size: .6rem; }
         #equipGrid .equip-card.detector-card .det-art svg { width: 96%; }
       }
       /* --- shared equip cards (numbered 1–12) --- */
@@ -2144,14 +2202,55 @@
          (黄〜橙の四角に黒い ≠) の画像を文中に埋め込む。サイズは
          em 指定なので、効果文のフォント縮小 (fitEquipEffects) に
          連動してトークンも一緒に小さくなる */
-      #equipList .equip-card .e-effect .neq-token-img {
+      #equipList .equip-card .e-effect .neq-token-img,
+      #equipList .equip-card .e-effect .eq-token-img {
         width: 1.7em; height: 1.7em; object-fit: contain;
         vertical-align: -0.48em; margin: 0 1px;
       }
       #equipList .equip-card .btn { order: 4; flex: 0 0 auto; width: 100%; margin: 0; }
-      /* --- personal equipment (detector) cards: same box, own design --- */
-      #detectorList .equip-card > span { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+      /* per-card artwork watermark (装備1〜12, 公式原画の再現):
+         pushed right up into the top-right corner of the card
+         (slight bleed past the corner, clipped by the card's
+         overflow: hidden) and sized up so it runs behind the
+         header — the card title / timing text is allowed to sit
+         ON the illustration. Same treatment as the
+         フツーノ探知機 watermark — opacity only, no filters,
+         no animation, never takes pointer events — and every
+         piece of card content is raised above it (z-index 1),
+         so the text stays fully readable. */
+      #equipList .equip-card .e-art {
+        position: absolute; top: -10px; right: -10px; z-index: 0;
+        width: 76%; max-width: 168px; padding: 0;
+        opacity: .18; pointer-events: none;
+      }
+      #equipList .equip-card .e-art svg { display: block; width: 100%; height: auto; }
+      #equipList .equip-card .e-head, #equipList .equip-card > span:not(.e-val),
+      #equipList .equip-card .e-effect, #equipList .equip-card .btn {
+        position: relative; z-index: 1;
+      }
+      /* --- personal equipment (detector) cards: same box, own design ---
+         The text column NEVER scrolls (overflow: hidden, so no
+         scrollbar can ever appear inside the card); instead
+         fitEquipEffects() shrinks the detector text stepwise
+         until it fits the card in full. */
+      #detectorList .equip-card > span { flex: 1 1 auto; min-height: 0; overflow: hidden; }
       #detectorList .equip-card .btn { flex: 0 0 auto; width: 100%; margin: 0; }
+      /* 使用済み label: pulled out of the top-packed flow and
+         centred vertically in the text column (the span fills
+         the card above the button), so on a used detector card
+         the word sits at the middle of the card instead of
+         right under the name. Only the used state moves — the
+         使用例 layout and the M58 status are untouched. Static
+         transform only, no animation (performance rule). */
+      /* the card itself is the positioning context for the
+         centred 使用済み label below (detector cards had no
+         position of their own, so the absolute label used to
+         anchor to some outer box instead of the card) */
+      #detectorList .equip-card.detector-card { position: relative; }
+      #detectorList .equip-card.detector-card.used .det-status {
+        position: absolute; left: 0; right: 0; top: 50%;
+        transform: translateY(-50%); margin-top: 0; text-align: center;
+      }
     </style>
     <style>
       /* ============================================================
@@ -2268,7 +2367,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日12:10</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日14:24</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -2282,7 +2381,7 @@
             <div class="top-field">
               <label class="field" for="codeInput">ゲームコード（全員で同じものを入力）</label>
               <div class="row code-row">
-                <input type="text" id="codeInput" class="code-input" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例: BOMB" />
+                <input type="text" id="codeInput" class="code-input" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例：BOMB" />
                 <button type="button" class="btn" id="randomCodeBtn">ランダム生成</button>
               </div>
             </div>
@@ -2386,7 +2485,7 @@
               <span class="fig-group">
                 <span class="fig-tiles has-point">
                   <span class="mtile"><span class="m-num">2</span><span class="m-wire"></span></span>
-                  <span class="mtile blue is-point"><span class="m-point" aria-hidden="true"><svg viewBox="0 0 44 52" aria-hidden="true" focusable="false"><path d="M14 5 H30 C33 5 35 7.5 35 11 V19.5 C38 20 39.6 22.3 39.4 25 C39.2 27.6 37.1 29 35 28.5 C36.7 29.9 36.8 32.2 35.3 33.6 C33.8 35 31.4 34.7 30.3 33 C29.4 31.7 29.3 30.1 29.6 28.7 C27.9 30.4 25.6 30.6 24 29.3 V41.5 C24 45.5 22.5 48.2 19.9 48.2 C17.3 48.2 16 45.5 16 41.5 V26.5 C13.9 28.3 11 27.9 9.3 25.7 C7.4 23.2 7.9 19.7 10.3 17.9 C11.7 16.8 13.4 16.5 14.8 17.2 Z" fill="#fff" stroke="#0b1220" stroke-width="2.6" stroke-linejoin="round"/><path d="M17.4 35.5 H22.6" fill="none" stroke="#0b1220" stroke-width="2" stroke-linecap="round"/></svg></span><span class="m-num">6</span><span class="m-wire"></span></span>
+                  <span class="mtile blue is-point"><span class="m-point" aria-hidden="true"><svg viewBox="0 0 64 64" fill="#ffffff" stroke="#0b1220" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20 4 h20 a8 8 0 0 1 8 8 v6 l10 4 a5.5 5.5 0 0 1 -1 10 l-9 0 v6 h-2 v14 a6.5 6.5 0 0 1 -13 0 v-9 a3.5 3.5 0 0 1 -7 0 a3.5 3.5 0 0 1 -7 0 a3.5 3.5 0 0 1 -7 0 v-31 a8 8 0 0 1 8 -8 Z"/></svg></span><span class="m-num">6</span><span class="m-wire"></span></span>
                   <span class="mtile"><span class="m-num">10</span><span class="m-wire"></span></span>
                 </span>
                 <span class="fig-label mate">仲間のタイル</span>
@@ -2624,7 +2723,6 @@
         </div>
 
         <div class="panel">
-          <p class="hint" style="margin:0 0 8px;">演出用</p>
           <div class="outcome-row">
             <button type="button" class="btn success" id="winBtn">切断成功！</button>
             <button type="button" class="btn danger" id="boomBtn">爆発した…</button>
@@ -3905,40 +4003,73 @@
       '<rect x="8" y="24" width="32" height="27" rx="6" fill="#f2c41c" stroke="#7a5b00" stroke-width="2.5"/>' +
       '<circle cx="24" cy="34" r="4.2" fill="#331b00"/>' +
       '<rect x="22.1" y="35" width="3.8" height="8.5" rx="1.9" fill="#331b00"/></svg>';
+    /* 装備カード1〜12のイラスト (公式カード原画の再現): 各カードの
+       右上の空きスペースに透かしとして薄く表示する (.e-art)。
+       1=≠タグ / 2=トランシーバー2台 / 3=×3探知機 / 4=ドクロ付箋 /
+       5=ALL探知機+クリップ群 / 6=ゲージ式帳消し機 / 7=電池2本 /
+       8=レーダーラップトップ / 9=氷に包まれたゲージ / 10=光線銃 /
+       11=水筒とマグ / 12==タグ。フィルターは使わない。 */
+    var EQUIP_ART = {
+      1: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M52 4 C68 4 78 14 76 26 C74 36 66 41 57 39" fill="none" stroke="#8a6d3b" stroke-width="4.5" stroke-linecap="round"/><g transform="rotate(-16 50 60)"><path d="M31 32 h38 v54 a7 7 0 0 1 -7 7 h-24 a7 7 0 0 1 -7 -7 Z" fill="#f5b921" stroke="#14181e" stroke-width="3.5" stroke-linejoin="round"/><circle cx="50" cy="41" r="4.5" fill="#fff3d6" stroke="#14181e" stroke-width="2.5"/><path d="M38 59 h24 M38 70 h24 M65 55 L35 74" stroke="#14181e" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M39 83 v6 M44 83 v6 M49 83 v6 M55 83 v6 M60 83 v6" stroke="#14181e" stroke-width="2"/></g></svg>',
+      2: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M40 6 q6 7 0 14 M49 3 q9 10 0 20" fill="none" stroke="#7fd4e8" stroke-width="3.5" stroke-linecap="round"/><path d="M80 28 V12" stroke="#14181e" stroke-width="5" stroke-linecap="round"/><rect x="58" y="28" width="30" height="54" rx="7" fill="#3a4048" stroke="#14181e" stroke-width="3.5"/><rect x="64" y="36" width="18" height="13" rx="2" fill="#9fd8c9" stroke="#14181e" stroke-width="2"/><text x="73" y="46.5" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="800" fill="#14181e">42</text><path d="M65 58 h16 M65 64 h16 M65 70 h16" stroke="#79828d" stroke-width="2.5"/><path d="M25 34 V13" stroke="#14181e" stroke-width="5" stroke-linecap="round"/><rect x="13" y="34" width="33" height="58" rx="7" fill="#26292f" stroke="#14181e" stroke-width="3.5"/><rect x="20" y="42" width="19" height="14" rx="2" fill="#9fd8c9" stroke="#14181e" stroke-width="2"/><text x="29.5" y="52.5" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="800" fill="#14181e">42</text><circle cx="41" cy="38.5" r="2.6" fill="#14181e"/><path d="M21 64 h17 M21 70 h17 M21 76 h17 M21 82 h17" stroke="#79828d" stroke-width="2.5"/></svg>',
+      3: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M37 74 C26 78 19 74 14 68" fill="none" stroke="#20242a" stroke-width="3"/><path d="M63 74 C74 78 81 74 86 68" fill="none" stroke="#20242a" stroke-width="3"/><g transform="translate(2 60) rotate(24)"><path d="M2 2 L17 4 L18 11 L4 9 Z" fill="#26292f" stroke="#0b0b0b" stroke-width="2" stroke-linejoin="round"/><path d="M17 4 L28 0 L29 7 L18 10 Z" fill="#454c58" stroke="#0b0b0b" stroke-width="2" stroke-linejoin="round"/></g><g transform="translate(98 60) scale(-1 1) rotate(24)"><path d="M2 2 L17 4 L18 11 L4 9 Z" fill="#c22412" stroke="#4d0a03" stroke-width="2" stroke-linejoin="round"/><path d="M17 4 L28 0 L29 7 L18 10 Z" fill="#f0563f" stroke="#4d0a03" stroke-width="2" stroke-linejoin="round"/></g><path d="M41 28 V21 a10 8 0 0 1 18 0 V28" fill="none" stroke="#e8402f" stroke-width="6" stroke-linecap="round"/><rect x="33" y="26" width="34" height="58" rx="8" fill="#aeb6bf" stroke="#14181e" stroke-width="3.5"/><rect x="38" y="32" width="24" height="17" rx="3" fill="#14181e"/><text x="50" y="45.5" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="800" fill="#ffffff">×3</text><path d="M39 56 H61 M39 61 H61" stroke="#79828d" stroke-width="2.5"/><circle cx="50" cy="72" r="8" fill="#e0301e" stroke="#14181e" stroke-width="3"/><path d="M50 72 L56 66" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/></svg>',
+      4: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="rotate(-4 50 55)"><path d="M26 34 h50 v44 a6 6 0 0 1 -6 6 h-44 Z" fill="#d9ae1e" stroke="#14181e" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 28 h50 v46 h-50 Z" fill="#ffd94d" stroke="#14181e" stroke-width="3.5" stroke-linejoin="round"/><path d="M72 60 L58 74 L72 74 Z" fill="#fff3b0" stroke="#14181e" stroke-width="2.5" stroke-linejoin="round"/><circle cx="47" cy="44" r="10" fill="none" stroke="#d92c1a" stroke-width="3.5"/><circle cx="43.5" cy="44" r="2.4" fill="#d92c1a"/><circle cx="50.5" cy="44" r="2.4" fill="#d92c1a"/><path d="M41 52 v6 M47 53 v6 M53 52 v6" stroke="#d92c1a" stroke-width="3" stroke-linecap="round"/><text x="47" y="69" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="800" fill="#d92c1a">DANGER</text></g></svg>',
+      5: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M38 40 C28 34 22 28 18 20 M38 56 C27 54 19 50 13 44 M38 70 C28 74 21 80 17 88 M62 40 C72 34 78 28 82 20 M62 56 C73 54 81 50 87 44 M62 70 C72 74 79 80 83 88" fill="none" stroke="#20242a" stroke-width="2.5"/><g fill="#2a9d8f" stroke="#0e3a34" stroke-width="1.8" stroke-linejoin="round"><path d="M8 8 L20 11 L21 17 L10 15 Z"/><path d="M2 34 L14 38 L14 44 L3 41 Z"/><path d="M8 78 L20 76 L22 82 L11 85 Z"/><path d="M92 8 L80 11 L79 17 L90 15 Z"/><path d="M98 34 L86 38 L86 44 L97 41 Z"/><path d="M92 78 L80 76 L78 82 L89 85 Z"/></g><path d="M43 24 V18 a7 6 0 0 1 14 0 V24" fill="none" stroke="#e8402f" stroke-width="5.5" stroke-linecap="round"/><rect x="37" y="22" width="26" height="56" rx="7" fill="#ffc81f" stroke="#14181e" stroke-width="3.5"/><rect x="41" y="28" width="18" height="14" rx="2.5" fill="#14181e"/><text x="50" y="38.5" text-anchor="middle" font-family="sans-serif" font-size="8.5" font-weight="800" fill="#ffffff">ALL</text><path d="M42 48 H58" stroke="#b78a00" stroke-width="2.5"/><circle cx="50" cy="61" r="7.5" fill="#e0301e" stroke="#14181e" stroke-width="3"/><path d="M50 61 L55 56" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/><circle cx="50" cy="72" r="2" fill="#14181e"/></svg>',
+      6: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="rotate(4 50 50)"><rect x="24" y="14" width="52" height="72" rx="9" fill="#232a3d" stroke="#14181e" stroke-width="3.5"/><circle cx="50" cy="45" r="20" fill="#e8eef4" stroke="#14181e" stroke-width="3"/><path d="M33 36 a20 20 0 0 1 9 -9" fill="none" stroke="#37b24d" stroke-width="6"/><path d="M59 27 a20 20 0 0 1 9 11" fill="none" stroke="#e8402f" stroke-width="6"/><path d="M45 30 a20 20 0 0 1 8 -2" fill="none" stroke="#ffc81f" stroke-width="6"/><path d="M59 51 L43 35" stroke="#14181e" stroke-width="7" stroke-linecap="round"/><path d="M31 27 L47 26 L42 42 Z" fill="#14181e" stroke-linejoin="round"/><circle cx="50" cy="45" r="3.5" fill="#14181e"/><path d="M50 66 L59 79 H41 Z" fill="#ffc81f" stroke="#14181e" stroke-width="2.5" stroke-linejoin="round"/><text x="50" y="76.5" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="900" fill="#14181e">!</text><circle cx="68" cy="21" r="2.6" fill="#e8402f"/></g></svg>',
+      7: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 26 l7 2 M8 44 l7 0 M86 22 l6 -3 M90 40 l6 1" stroke="#ffd94d" stroke-width="3.5" stroke-linecap="round"/><g transform="rotate(-13 62 52)"><rect x="50" y="24" width="25" height="56" rx="11" fill="#7cc4e8" stroke="#14597e" stroke-width="3.5"/><path d="M65 36 L54 54 L61 54 L55 68 L71 48 L63 48 Z" fill="#ffc81f" stroke="#7a5b00" stroke-width="2" stroke-linejoin="round"/></g><g transform="rotate(-13 36 55)"><rect x="24" y="27" width="25" height="56" rx="11" fill="#a8d8f2" stroke="#14597e" stroke-width="3.5"/><path d="M39 39 L28 57 L35 57 L29 71 L45 51 L37 51 Z" fill="#ffc81f" stroke="#7a5b00" stroke-width="2" stroke-linejoin="round"/></g></svg>',
+      8: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M31 14 V5 M69 14 V5" stroke="#14181e" stroke-width="4.5" stroke-linecap="round"/><rect x="21" y="13" width="58" height="45" rx="5" fill="#123524" stroke="#14181e" stroke-width="3.5"/><circle cx="50" cy="35.5" r="15" fill="none" stroke="#37e08b" stroke-width="2"/><circle cx="50" cy="35.5" r="9.5" fill="none" stroke="#37e08b" stroke-width="2"/><circle cx="50" cy="35.5" r="4" fill="none" stroke="#37e08b" stroke-width="2"/><path d="M35 35.5 H65 M50 20.5 V50.5" stroke="#37e08b" stroke-width="1.8"/><path d="M50 35.5 L61 25 a15 15 0 0 1 4 10.5 Z" fill="#37e08b" opacity=".5"/><circle cx="58" cy="30" r="2.2" fill="#37e08b"/><path d="M15 62 h70 l8 15 a5 5 0 0 1 -4.5 7 h-77 a5 5 0 0 1 -4.5 -7 Z" fill="#1d2b26" stroke="#14181e" stroke-width="3.5" stroke-linejoin="round"/><path d="M27 69 h46 M30 76 h40" stroke="#37e08b" stroke-width="2.2" stroke-linecap="round"/></svg>',
+      9: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M50 8 C73 8 90 25 90 48 C90 73 73 92 50 92 C27 92 10 73 10 48 C10 25 27 8 50 8 Z" fill="#aee6fa" stroke="#3a7ca5" stroke-width="3.5"/><path d="M28 24 L39 39 M66 18 L75 31 M24 66 L33 78" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="21" fill="#e8eef4" stroke="#14181e" stroke-width="3"/><path d="M32 41 a21 21 0 0 1 10 -10" fill="none" stroke="#37b24d" stroke-width="5.5"/><path d="M60 31 a21 21 0 0 1 10 11" fill="none" stroke="#e8402f" stroke-width="5.5"/><path d="M44 30 a21 21 0 0 1 9 -1" fill="none" stroke="#ffc81f" stroke-width="5.5"/><path d="M58 56 L44 42" stroke="#14181e" stroke-width="6.5" stroke-linecap="round"/><path d="M33 34 L48 33 L43 48 Z" fill="#14181e" stroke-linejoin="round"/><circle cx="63" cy="45" r="4.6" fill="#ffffff" stroke="#14181e" stroke-width="2"/><circle cx="61.6" cy="44.6" r="1.2" fill="#14181e"/><circle cx="64.6" cy="44.6" r="1.2" fill="#14181e"/></svg>',
+      10: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M81 32 l8 7 l-8 7 l8 7" fill="none" stroke="#ffc81f" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 34 h52 a11 11 0 0 1 11 11 v3 a11 11 0 0 1 -11 11 H37 L31 79 a7.5 7.5 0 0 1 -14 -3 L12 55 a11 11 0 0 1 -2 -6 Z" fill="#bfe3f2" stroke="#14597e" stroke-width="3.5" stroke-linejoin="round"/><circle cx="33" cy="46" r="8.5" fill="#2ec4b6" stroke="#14597e" stroke-width="3"/><path d="M18 62 l10 -3 M20 69 l10 -3" stroke="#14597e" stroke-width="2.5" stroke-linecap="round"/><path d="M40 60 q5 7 12 5" fill="none" stroke="#d92c1a" stroke-width="4" stroke-linecap="round"/><text x="59" y="44" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#14181e">X</text><text x="53" y="58" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#14181e">Y</text></svg>',
+      11: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M63 36 q5 -7 0 -13 M77 36 q5 -7 0 -13" fill="none" stroke="#cfe8f5" stroke-width="3.5" stroke-linecap="round"/><rect x="29" y="9" width="23" height="13" rx="4" fill="#e8eef4" stroke="#14597e" stroke-width="3"/><rect x="25" y="22" width="31" height="60" rx="9" fill="#57b6ec" stroke="#14597e" stroke-width="3.5"/><path d="M25 35 h31" stroke="#14597e" stroke-width="3"/><circle cx="40.5" cy="57" r="6.5" fill="none" stroke="#14597e" stroke-width="2.5"/><path d="M40.5 46 v4 M40.5 64 v4 M29.5 57 h4 M47.5 57 h4" stroke="#14597e" stroke-width="2.2" stroke-linecap="round"/><path d="M50 46 h36 v21 a11 11 0 0 1 -11 11 h-14 a11 11 0 0 1 -11 -11 Z" fill="#ffffff" stroke="#14181e" stroke-width="3.5"/><path d="M86 52 q11 5 0 15" fill="none" stroke="#14181e" stroke-width="3.5"/><ellipse cx="68" cy="46" rx="18" ry="3.6" fill="#6b4226"/><path d="M68 55 c-3.2 -5.4 -12.5 -2.4 -10.6 3.8 c1.1 3.9 6.2 6.1 10.6 9.4 c4.4 -3.3 9.5 -5.5 10.6 -9.4 c1.9 -6.2 -7.4 -9.2 -10.6 -3.8 Z" fill="#e8402f"/><text x="68" y="76" text-anchor="middle" font-family="sans-serif" font-size="7.5" font-weight="800" fill="#14181e">BOMB</text></svg>',
+      12: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M52 4 C68 4 78 14 76 26 C74 36 66 41 57 39" fill="none" stroke="#4a7a72" stroke-width="4.5" stroke-linecap="round"/><g transform="rotate(-16 50 60)"><path d="M31 32 h38 v54 a7 7 0 0 1 -7 7 h-24 a7 7 0 0 1 -7 -7 Z" fill="#4fc3ae" stroke="#14181e" stroke-width="3.5" stroke-linejoin="round"/><circle cx="50" cy="41" r="4.5" fill="#d8f5ee" stroke="#14181e" stroke-width="2.5"/><path d="M38 59 h24 M38 70 h24" stroke="#14181e" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="M39 83 v6 M44 83 v6 M49 83 v6 M55 83 v6 M60 83 v6" stroke="#14181e" stroke-width="2"/></g></svg>'
+    };
     var EQUIP_INFO = {
       1:  { name: "コトナルラベル", timing: "いつでも",
             effect: "隣り合う数字の違う2本のコードの前に「≠」トークンを置く。片方は切断済みでもよい。黄2本・赤2本は不可。" },
       2:  { name: "イレカエレシーバー", timing: "いつでも",
             effect: "自分と相手の未切断コードを交換する。黄・赤も交換可。" },
       3:  { name: "ミッツケル探知機", timing: "自分のターン",
-            effect: "カット時、数字を宣言してコードを3本指定できる。" },
+            effect: "例「AかBかCは3ですか？」コードを3本指定できる。(数字のみ)" },
       4:  { name: "ヒント付箋", timing: "いつでも",
             effect: "自分の数字を1つ公開する。" },
       5:  { name: "スーパー探知機", timing: "自分のターン",
-            effect: "「この中のどれかは〇(数字)ですか？」など、1人の手札全部を指定できる。(黄は不可)" },
+            effect: "例「この中のどれかは5ですか？」 1人の手札全部を指定できる。(数字のみ)" },
       6:  { name: "失敗帳消し機", timing: "いつでも",
             effect: "ミスを1減らす。" },
       7:  { name: "非常電池", timing: "いつでも",
-            effect: "使用済みのフツーノ探知機を2枚まで未使用に戻せる。" },
+            effect: "使用済みのフツーノ探知機を2枚まで復活させる。" },
       8:  { name: "なんでもレーダー", timing: "いつでも",
-            effect: "「誰か〇(数字)を持っていますか？」と聞ける。持ってる人は、切断前の〇(数字)があれば「はい」と答える。スタンド2台のプレイヤーはどちらのスタンドか教える。" },
-      9:  { name: "万能氷", timing: "ターン開始時",
-            effect: "カットの前に使用。このターンは失敗してもミスにならず、赤を指しても爆発しない。間違えた時は公開する。" },
+            effect: "例「誰か8を持っていますか？」と全員に聞ける。切断前のコードがあれば「はい」と答える。スタンド2台のプレイヤーはどちらのスタンドか教える。",
+            effectShort: "例「誰か8を持っていますか？」と全員に聞ける。切断前のコードがあれば「はい」と答える。" },
+      9:  { name: "万能氷", timing: "自分のターン",
+            effect: "カットの前に使用。このターンはミスにならない。赤も爆発しない。間違いは公開する。" },
       10: { name: "ドッチカアタ・レイ", timing: "自分のターン",
-            effect: "カット時、1つのコードに数字or黄を2つ宣言できる。(宣言2つのコードを両方とも持っている場合のみ)" },
+            effect: "例「Aは9か10ですか？」 (片方黄色も可。2つのコードを両方とも持っていること)" },
       11: { name: "いつでもコーヒー", timing: "自分のターン",
             effect: "自分のターンをパスし、次に行動する人を選べる。" },
       12: { name: "イコールラベル", timing: "いつでも",
             effect: "隣り合う同じ数字の2本のコードの前に「=」トークンを置く。片方は切断済みでもよい。黄2本・赤2本も可" }
     };
+    /* 例「…」で始まる説明文は、例「…」の部分だけを太字で表示する
+       (装備3・5・8・10)。それ以外はそのままテキストで出す。 */
+    function appendEffectText(eff, text) {
+      var m = /^例「[^」]*」/.exec(text);
+      if (!m) { eff.textContent = text; return; }
+      var b = document.createElement("strong");
+      b.textContent = m[0];
+      eff.appendChild(b);
+      eff.appendChild(document.createTextNode(text.slice(m[0].length)));
+    }
 
     /* ---------- play state ---------- */
     var game = null;
     var play = null;
     function freshPlay() {
       return {
-        turn: effectiveCaptain(), miss: 0, missStamp: 0, outcome: null,
-        sel: null, selStamp: 0, // タイル選択の視覚表示: 手番プレイヤーが指した仲間のタイル {tile, by}（by=指したプレイヤー）。lastCut と同じ stamp 方式で同期し、新しいスタンプの状態（解除の null 含む）が勝つので古い状態で巻き戻らない
+        turn: effectiveCaptain(), turnSeq: 0, // 手番の通し番号: 手番が1回進む（手動・自動・自由手番の取得すべて）たびに +1 して turn と一緒に同期する。turn の値そのものには新旧の情報が無いため、古い画面のまま操作した端末のスナップショットが新しい手番を巻き戻し、「〇〇の番です」表示と実際の順番がズレていた。turnSeq が大きい手番チェーンだけが勝つマージ（mergeRemoteState 参照）にすることで、巻き戻りは構造的に起きない
+        miss: 0, missStamp: 0, outcome: null,
+        sel: [], selStamp: 0, // タイル選択の視覚表示: 指した仲間のタイルのリスト [{tile, by}]（古い順→新しい順、by=指したプレイヤー）。通常は直近1つだけだが、フツーノ探知機使用時は直近2つ、ミッツケル探知機（装備3）使用時は直近3つが光る（selLimit() 参照）。lastCut と同じ stamp 方式で同期し、新しいスタンプの状態（解除の空リスト含む）が勝つので古い状態で巻き戻らない
+        boostDetTurn: -1, boostMitsuTurn: -1, boostStamp: 0, // 選択上限ブーストの「使用中」記録: フツーノ探知機／ミッツケル探知機を「使った手番」の turnSeq。カードの使用済みフラグ（detectorUsed / equip.used は消費記録として残り続ける）とは別に持ち、上限が上がるのは boost の手番と現在の手番が一致する間だけ。手番が移れば自動で失効して上限は通常の1本に戻り、「未使用に戻す」で使い終わりにした場合もその場で失効する（setDetBoost / setMitsuBoost 参照）。stamp 方式で同期
         attempt: activeAttempt, attemptStamp: 0, // 挑戦回数とその変更スタンプ（同期用。下の attempt 参照）
         turnCooldownUntil: 0, // auto-advance cooldown deadline (ms epoch, synced): no auto-advance before this time
         lastCut: null, lastCutStamp: 0, // 直前の切断 {player, key} (key: "B<値>" / 黄は全て "Y") — 2人での切断のペア判定用に同期する。ペア成立・他の操作で null に戻る
@@ -3978,10 +4109,19 @@
        仲間のタイルをタップすると、そのタイルが「選択中」になる
        （黄色枠＋白い手）。選択はあくまで表示であり、公開／切断
        などの既存操作の流れには一切干渉しない。
-       状態は play.sel {tile, by} + selStamp で、lastCut と同じ
-       stamp 方式で MQTT 同期する: 付け替えも解除（null）も
-       スタンプを進めて送るので、全端末で同じ枠が見え、古い
-       スナップショットで巻き戻ることはない。
+       状態は play.sel [{tile, by} のリスト] + selStamp で、
+       lastCut と同じ stamp 方式で MQTT 同期する: 付け替えも
+       解除（空リスト）もスタンプを進めて送るので、全端末で
+       同じ枠が見え、古いスナップショットで巻き戻ることはない。
+       【本数】通常は黄枠＋手は1本だけ。フツーノ探知機を
+       使っている間は2本に増え、ミッツケル探知機（装備3）を
+       使っている間は3本に増える。「使っている間」とはどち
+       らも「使ったその手番の中」だけ: 使用済みにした手番が
+       終われば（手番が移れば）上限は通常の1本に戻る。仕組み
+       はどちらの場合も同じで「直近に触ったコードだけが
+       光る」: 新しく触るたびにリストの末尾へ追加し、上限を
+       超えた分は古いものから消える（上限は selLimit() の
+       1か所で決める）。
        【出る／出ないの条件は isPointableTile() の1か所に統一】
        以前は「指せる条件」と「表示する条件」が別々に書かれ、
        表示側にだけ手番チェック（sel.by === play.turn）と
@@ -3994,7 +4134,59 @@
        （clearSelection が同期付きで解除）」「対象タイルが
        公開・切断・安全化で解決済みになった時」だけ。 */
     function stampSel() { play.selStamp = nextStamp(play.selStamp); }
-    function clearSelection() { if (play && play.sel) { play.sel = null; stampSel(); } }
+    // play.sel は通常 [{tile, by}] のリスト。旧形式（単体オブジェクト
+    // のスナップショットが残っている場合）に触れても壊れないよう、
+    // 読み取りは必ずこの正規化を通す。
+    function selList() {
+      if (!play || !play.sel) return [];
+      return Array.isArray(play.sel) ? play.sel : [play.sel];
+    }
+    function clearSelection() { if (play && selList().length) { play.sel = []; stampSel(); } }
+    function stampBoost() { if (play) play.boostStamp = nextStamp(play.boostStamp); }
+    // 上限が下がった瞬間に、光っている選択も新しい上限まで
+    // 切り詰める（古いものから消し、直近だけ残す）。これを
+    // やらないと上限が1に戻っても画面には3本光ったままになる。
+    function trimSelectionToLimit() {
+      if (!play) return;
+      var lim = selLimit();
+      var list = selList();
+      if (list.length > lim) { play.sel = list.slice(list.length - lim); stampSel(); }
+    }
+    // フツーノ探知機の「使用中」の開始／終了。使用済みフラグ
+    // （消費記録）とは切り離し、ここで記録した手番の間だけ
+    // 上限が2本になる。終了時は選択も1本に切り詰める。
+    function setDetBoost(on) {
+      if (!play) return;
+      play.boostDetTurn = on ? (play.turnSeq || 0) : -1;
+      stampBoost();
+      if (!on) trimSelectionToLimit();
+    }
+    // ミッツケル探知機（装備3）の「使用中」の開始／終了。
+    // フツーノ探知機と同じ仕組みで、使った手番の間だけ3本。
+    function setMitsuBoost(on) {
+      if (!play) return;
+      play.boostMitsuTurn = on ? (play.turnSeq || 0) : -1;
+      stampBoost();
+      if (!on) trimSelectionToLimit();
+    }
+    // 同時に光る黄枠＋手の上限: 通常1本 / フツーノ探知機を
+    // 「今の手番で使っている間」だけ2本 / ミッツケル探知機
+    // （装備3）を「今の手番で使っている間」だけ3本（両方
+    // 使用中なら大きい方）。以前はカードの使用済みフラグを
+    // そのまま上限にしていたため、一度使うと使用済みが残る
+    // 限りずっと2本／3本選べてしまった。今は boost の手番
+    // （boostDetTurn / boostMitsuTurn）と現在の手番が一致
+    // する時だけ上がるので、使用が終われば（手番が移るか、
+    // 未使用に戻して使い終わりにすれば）上限は1本に戻る。
+    // 使用済みフラグ自体は消費記録として今まで通り残る。
+    function selLimit() {
+      var n = 1;
+      if (!play) return n;
+      var cur = play.turnSeq || 0;
+      if (typeof play.boostDetTurn === "number" && play.boostDetTurn === cur) n = 2;
+      if (typeof play.boostMitsuTurn === "number" && play.boostMitsuTurn === cur) n = 3;
+      return n;
+    }
     // 指さしできる（＝選択表示を出せる）タイルの唯一の判定:
     // まだ公開（info）・切断（cut）・安全化（safe）されていない
     // 未解決のタイルだけ。タップ側・表示側・カーソル側は全部
@@ -4007,18 +4199,28 @@
     // 選択が付いていて、タイルがまだ未解決なら常に表示する
     // （手番やモードで隠したりしない — 枠と手は必ずセット）。
     function isSelectedTile(tile) {
-      if (!play || !play.sel || play.sel.tile !== tile.id) return false;
+      if (!play) return false;
+      var list = selList(), found = false;
+      for (var i = 0; i < list.length; i++) if (list[i].tile === tile.id) { found = true; break; }
+      if (!found) return false;
       return isPointableTile(tile);
     }
     function handleTileSelect(si, ti) {
       if (!play || play.outcome) return;
       var tile = game.stands[si].tiles[ti];
       if (!isPointableTile(tile)) return; // 解決済みのタイルは指さない
-      if (play.sel && play.sel.tile === tile.id && play.sel.by === setup.me) {
-        play.sel = null; stampSel(); // 同じタイルをもう一度タップで解除
+      var list = selList().slice();
+      var ix = -1;
+      for (var i = 0; i < list.length; i++) if (list[i].tile === tile.id) { ix = i; break; }
+      if (ix !== -1 && list[ix].by === setup.me) {
+        list.splice(ix, 1); // 同じタイルをもう一度タップで解除（その1本だけ消える）
       } else {
-        play.sel = { tile: tile.id, by: setup.me }; stampSel();
+        if (ix !== -1) list.splice(ix, 1); // 既に光っているタイルは「直近」として並べ直す
+        list.push({ tile: tile.id, by: setup.me });
+        var lim = selLimit();
+        while (list.length > lim) list.shift(); // 上限を超えた分は古いものから消え、直近 lim 本だけが光る
       }
+      play.sel = list; stampSel();
       publishAndRender();
     }
     /* 安全化（赤コード専用）: safe フラグの付け外し「だけ」を行う、
@@ -4530,7 +4732,7 @@
         attempt: activeAttempt, names: remoteNames,
         turn: play.turn, miss: play.miss, outcome: play.outcome,
         noRepeat: typeof play.noRepeat === "number" ? play.noRepeat : -1,
-        sel: play.sel, lastCut: play.lastCut, hintExempt: !!play.hintExempt, debugUnlock: !!play.debugUnlock,
+        sel: play.sel, boost: [play.boostDetTurn, play.boostMitsuTurn], lastCut: play.lastCut, hintExempt: !!play.hintExempt, debugUnlock: !!play.debugUnlock,
         own: play.own, swaps: play.swaps, neq: play.neqPairs, eq: play.eqPairs,
         equipUsed: game.equip.map(function (e) { return !!e.used; }),
         detectorUsed: play.detectorUsed, ms: play.ms || null,
@@ -4886,7 +5088,7 @@
       if (specialMode && specialMode.picks.indexOf(tile.id) !== -1) b.classList.add("selected");
       if (!mine && isSelectedTile(tile)) {
         b.classList.add("is-pointed");
-        var pf = document.createElement("span"); pf.className = "point-finger"; pf.setAttribute("aria-hidden", "true"); pf.innerHTML = "<svg viewBox=\"0 0 44 52\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M14 5 H30 C33 5 35 7.5 35 11 V19.5 C38 20 39.6 22.3 39.4 25 C39.2 27.6 37.1 29 35 28.5 C36.7 29.9 36.8 32.2 35.3 33.6 C33.8 35 31.4 34.7 30.3 33 C29.4 31.7 29.3 30.1 29.6 28.7 C27.9 30.4 25.6 30.6 24 29.3 V41.5 C24 45.5 22.5 48.2 19.9 48.2 C17.3 48.2 16 45.5 16 41.5 V26.5 C13.9 28.3 11 27.9 9.3 25.7 C7.4 23.2 7.9 19.7 10.3 17.9 C11.7 16.8 13.4 16.5 14.8 17.2 Z\" fill=\"#fff\" stroke=\"#0b1220\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><path d=\"M17.4 35.5 H22.6\" fill=\"none\" stroke=\"#0b1220\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>";
+        var pf = document.createElement("span"); pf.className = "point-mark"; pf.setAttribute("aria-hidden", "true"); pf.innerHTML = '<svg viewBox="0 0 64 64" fill="#ffffff" stroke="#0b1220" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20 4 h20 a8 8 0 0 1 8 8 v6 l10 4 a5.5 5.5 0 0 1 -1 10 l-9 0 v6 h-2 v14 a6.5 6.5 0 0 1 -13 0 v-9 a3.5 3.5 0 0 1 -7 0 a3.5 3.5 0 0 1 -7 0 a3.5 3.5 0 0 1 -7 0 v-31 a8 8 0 0 1 8 -8 Z"/></svg>';
         b.appendChild(pf);
         b.setAttribute("aria-label", b.getAttribute("aria-label") + "（選択中）");
       }
@@ -5022,6 +5224,32 @@
           if (size < base * 0.6) { el.style.lineHeight = "1.25"; el.style.padding = "3px 4px"; }
           if (size < base * 0.45) { el.style.lineHeight = "1.18"; el.style.padding = "2px 3px"; }
           guard++;
+        }
+      }
+      /* ---------- 探知機カードのフィット ----------
+         探知機カードのテキスト列は overflow: hidden でカード内
+         スクロール (スクロールバー) が絶対に出ない作り。その代わり、
+         はみ出すカードだけプレイヤー名・探知機名・使用例・注記などの
+         文字を一律の比率で段階的に小さくし、詰まったら使用例プレートの
+         余白も詰めて、全文がカード内に収まるようにする。 */
+      var detSpans = document.querySelectorAll("#detectorList .equip-card > span");
+      for (var d = 0; d < detSpans.length; d++) {
+        var span = detSpans[d];
+        var parts = span.querySelectorAll("strong, .det-name, .det-ex-label, .det-note, .det-status, .det-block-note");
+        for (var k = 0; k < parts.length; k++) parts[k].style.fontSize = "";
+        var plaque = span.querySelector(".det-example");
+        if (plaque) { plaque.style.padding = ""; plaque.style.marginTop = ""; }
+        if (!span.clientHeight || !span.clientWidth) continue;
+        if (span.scrollHeight <= span.clientHeight + 1 && span.scrollWidth <= span.clientWidth + 1) continue;
+        var bases = [];
+        for (var b2 = 0; b2 < parts.length; b2++) bases.push(parseFloat(window.getComputedStyle(parts[b2]).fontSize) || 14);
+        var factor = 1, guard2 = 0;
+        while ((span.scrollHeight > span.clientHeight + 1 || span.scrollWidth > span.clientWidth + 1) && factor > 0.3 && guard2 < 60) {
+          factor -= 0.05;
+          for (var s2 = 0; s2 < parts.length; s2++) parts[s2].style.fontSize = Math.max(4, bases[s2] * factor) + "px";
+          if (plaque && factor < 0.8) { plaque.style.padding = "7px 4px 6px"; plaque.style.marginTop = "6px"; }
+          if (plaque && factor < 0.6) { plaque.style.padding = "5px 3px 4px"; plaque.style.marginTop = "4px"; }
+          guard2++;
         }
       }
     }
@@ -5298,7 +5526,7 @@
         if (isFreeTurnMission() && p !== play.turn && !(noRepeatBan && play.noRepeat === p)) {
           var tb = document.createElement("button");
           tb.type = "button"; tb.className = "mini-btn"; tb.textContent = "この人の番にする";
-          (function (pp2) { tb.addEventListener("click", function () { play.noRepeat = pp2; play.turn = pp2; clearLastCut(); clearSelection(); publishAndRender(); }); })(p);
+          (function (pp2) { tb.addEventListener("click", function () { play.noRepeat = pp2; play.turn = pp2; play.turnSeq = (play.turnSeq || 0) + 1; clearLastCut(); clearSelection(); publishAndRender(); }); })(p);
           head.appendChild(tb);
         }
         var nm = document.createElement("span"); nm.className = "p-name"; nm.textContent = playerLabel(p);
@@ -5365,7 +5593,8 @@
           /* forced two-line titles (requested breaks): 装備1
              コトナル／ラベル, 装備2 イレカエ／レシーバー, 装備3
              ミッツケル／探知機, 装備5 スーパー／探知機,
-             装備8 なんでも／レーダー, 装備11 いつでも／コーヒー,
+             装備8 なんでも／レーダー, 装備10 ドッチカ／アタ・レイ,
+             装備11 いつでも／コーヒー,
              装備12 イコール／ラベル, 裏向き (M15) ？？？／（裏向きの装備） */
           if (faceDown15) nameEl.innerHTML = "？？？<br>（裏向きの装備）";
           if (!faceDown15 && eq.value === 1) nameEl.innerHTML = "コトナル<br>ラベル";
@@ -5373,6 +5602,7 @@
           if (!faceDown15 && eq.value === 3) nameEl.innerHTML = "ミッツケル<br>探知機";
           if (!faceDown15 && eq.value === 5) nameEl.innerHTML = "スーパー<br>探知機";
           if (!faceDown15 && eq.value === 8) nameEl.innerHTML = "なんでも<br>レーダー";
+          if (!faceDown15 && eq.value === 10) nameEl.innerHTML = "ドッチカ<br>アタ・レイ";
           if (!faceDown15 && eq.value === 11) nameEl.innerHTML = "いつでも<br>コーヒー";
           if (!faceDown15 && eq.value === 12) nameEl.innerHTML = "イコール<br>ラベル";
           head.appendChild(nameEl);
@@ -5413,6 +5643,10 @@
               return;
             }
             eq.used = !eq.used; stampEquip(idx);
+            // ミッツケル探知機 (3): 「使用中」は使用済みフラグとは
+            // 別に記録する。使った時は今の手番だけ上限3本、未使用に
+            // 戻して使い終わりにしたらその場で上限1本に戻る。
+            if (eq.value === 3) setMitsuBoost(eq.used);
             // ヒント付箋 (4): marking it used arms the one-shot
             // auto-miss exemption for the reveal its effect causes;
             // un-marking it before that reveal cancels the exemption.
@@ -5422,6 +5656,25 @@
             }
             publishAndRender();
           });
+          /* artwork watermark in the top-right space (skipped
+             while the card is face-down in M15, so the art can
+             never give away which card it is) */
+          if (info && !faceDown15 && EQUIP_ART[eq.value]) {
+            /* MUST be a <div>, never a <span>: the card's generic
+               "> span:not(.e-val)" rules (white panel, order: 2,
+               position: relative) out-specify the .e-art rule and
+               would drag the artwork INTO the flex flow, pushing
+               the timing pill and the effect panel out of their
+               pre-artwork positions. A div matches none of those
+               rules — same as the detector card's .det-art — so
+               the art stays a pure absolute background layer and
+               every frame / pill / panel keeps its old position,
+               drawn over the illustration. */
+            var art = document.createElement("div");
+            art.className = "e-art"; art.setAttribute("aria-hidden", "true");
+            art.innerHTML = EQUIP_ART[eq.value];
+            card.appendChild(art);
+          }
           card.appendChild(head); card.appendChild(txt); card.appendChild(btn);
           if (info && !faceDown15) {
             var eff = document.createElement("div");
@@ -5437,8 +5690,27 @@
               neqImg.alt = "≠トークン";
               eff.appendChild(neqImg);
               eff.appendChild(document.createTextNode(neqParts.length > 1 ? neqParts[1] : ""));
+            } else if (eq.value === 12) {
+              /* イコールラベル: 「=」の部分は文字ではなく、実際の
+                 = トークンの画像 (data:image/png;base64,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) で示す
+                 (コトナルラベルの ≠ と同じ方式) */
+              var eqParts = info.effect.split("「=」");
+              eff.appendChild(document.createTextNode(eqParts[0]));
+              var eqImg = document.createElement("img");
+              eqImg.className = "eq-token-img";
+              eqImg.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEICAYAAACj9mr/AAAGpklEQVR4nO3cPYucVRTA8RvxW4j4BaxsBTv7QHprLSxEAhq1yZoXE6w0mto+kD6NiLZW+QJRBD+CXSxkcZOdk52ZfeY559z5/WC6EO48e/e/5z7zMgYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXORK9gLSXLvxPHsJNPPo9tH9vhzPExYElnYEwZj7CYoCa5k0FlM+KWEgzWShmOrJCANlTBKKKZ6EMFBW81C0Xrww0EbTULyWvYC9iQOdNN2vLau21MV+/N2tJf4bjsDVj79Y5j9qNkm0WuxlwyAILOXSwWgSihaLHGPsHQdR4ND2jkWDSJRf4BhjrzgIA2vbKxTFI1F6cWOMneMgDGTbORSFI1H7VQxxoKGd92HhVzhqB2IH4kAls+zHsqPNtlWd5QfBvLY+chQ8atScIMSBiWy9TwseNeoFQhyYUNdI1AvEFsSBjjru21qB2LKef/9z6IXA8rbet4WmiNezF7Crh/f/q7BI0NHD+7fGh9cX+lzHCurcNd2imj/e7zeiwSYfbROJAq9q1DpivII4MJMu+7lGILaYHp57eEz2uFCBexE1AnGBH5rUFnbRYV/nB6JAJaGs5N+P/EBcoENlYV/V93f5lzmNF5And4JwvICLJf6elD5iPLh3K/9Ws4fHgR8P7tU9ZpQOBJCr9D2I59kLgCOXN0G4/wDbS/p9KXvE+L7wuQyWVnW/lw0EkK/sPQjnD8hnggBCAgGEBAIIuQcBhEwQQKjsBGGEgHwmCCBUdoIwQEA+EwQQMkEAIRMEEBIIICQQQMg9CCBkggBCZScIIwTkM0EAobIThAEC8pkggJBAACGBAELuQQAhEwQQEgggJBBAyD0IIGSCAEJlJwgjBOQzQQChshOEAQLymSCAkAkCCJkggJBAACGBAELuQQAhEwQQEgggJBBAqO49CDchIJ0JAggJBBASCCBU9x5E9gKAuoGY2Z1338heQluf//ZX9hKOiiMGEBIIIFT2iOEeBJvYF+syQQAhEwSt2BfrMkEAobIThD8VbGRfrMoEAYTKThD+ULCJfbEuEwQQEgggJBBASCCAkEAAIa9iJLj+q48s72vmfVGRCQIIlZ0gfK015DNBACGBAEJljxgOGJDPBAGEBAIICQQQEgggJBBASCCAkEAAIYEAQnXfKDXxZzG+fe/N7CW09ekvf2Yv4aiYIICQQAAhgQBCAgGEBAIICQQQEgggVPh9ENkroCL7Yl0mCCAkEECo7BHDt1KymX2xJhMEEBIIIFT2iOFuNZvYF+sqG4iZffLzH9lLgK04YgAhgQBCAgGEBAIICQQQEgggVPZlzpm/1Rq6MEEAIYEAQgIBhAQCCAkEEBIIICQQQKju+yCyFwCYIICYQAChskcM3y0G+UwQQEgggFDZI4YDBuQzQQAhgQBCAgGEBAIICQQQEgggJBBAqO77ILzVGtKZIICQQAChukeM7AUAJgggJhBASCCAkEAAIYEAQgIBhAQCCJV9H4RvtYZ8JgggJBBAqOwRwwED8pkggJBAACGBAEICAYTKBuLOyc3sJcBqqu73sq9ijOGVDMhWdoIA8gkEECp9xLh7cnN89uVX2cuAg7r79Un2EkImCCBUeoIYw41KyFR+gvim8PgFl1V9f5efIDZ58vRZ9hJgL++//Vb2EnZSfoIY4//KPnn6TBxo7ewerj49jNEkEGOYGphLl/2cF4hHt6/s8s9/f/zToVYCq9t5P+/4+7KUNhPEGCLBHDrt41aBGKPXxYWXddu/7QIBrCc3EHueq7pVGMa4xL5Nuv8wRnYgLkEk6KTrfm0biDH6XnSOS+d9mja6vODajUt/5OKdqx8ssRJYzCJhSDxejNF8gjirc6WZzyz7sUYgFqrkLD8UeltsHyZPD2M0/bDWq5z+cBw5WNuMf6DSC/WCBe5FvEwoOLSDhKHA9DDGhBPEy87+8MSCpcw4LWxSolIvOMAUEREMtrVqEIpMD2McwQTxKsfyVwD2VeNVjLMK1RNWV2z/1wvEGOUuEqyi4L6vGYgxSl4sOJii+71uIIB0tQNRtKqwqML7vHYgxih98eDSiu/v+oEYo/xFhL002Nc9AjFGi4sJW2uyn1ss8pwV320Ji2oShlN9Joizml1kGGO03Lc9AzFGy4vNEWu6X1su+hxHDqpqGoZTrRd/jlBQRfMwnJriSZwjFGSZJAynpnoy5wgFa5ksDKemfFIbiQVLmzQKZ03/BEOCwa6OIAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQzL/AAdNCPdhHLwAAAABJRU5ErkJggg==";
+              eqImg.alt = "=トークン";
+              eff.appendChild(eqImg);
+              eff.appendChild(document.createTextNode(eqParts.length > 1 ? eqParts[1] : ""));
+            } else if (eq.value === 8) {
+              /* なんでもレーダー: スタンド2台のプレイヤーがいるのは
+                 3人プレイ時だけなので、スタンドの文は3人時のみ表示し、
+                 それ以外は短縮版 (effectShort) を表示する */
+              appendEffectText(eff, setup.players === 3 ? info.effect : (info.effectShort || info.effect));
             } else {
-              eff.textContent = info.effect;
+              /* 例「…」で始まる説明文 (装備3・5・10など) は
+                 例「…」の部分が太字になる (appendEffectText) */
+              appendEffectText(eff, info.effect);
             }
             card.appendChild(eff);
           }
@@ -5468,14 +5740,23 @@
             var noDet34 = setup.mission === "M34" && !ensureMs().weakSolved;
             var detBlocked = sergioDet || noDet27 || lazyDet || noDet34;
             var t = document.createElement("span");
-            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='det-name'>フツーノ<ruby>探知機<rt>たんちき</rt></ruby></span><br><span class='hint' style='margin:0;'>" + (m58 ? "<ruby>手番<rt>てばん</rt></ruby>ごとに<ruby>使用<rt>しよう</rt></ruby><ruby>可<rt>か</rt></ruby>（M58：<ruby>回数<rt>かいすう</rt></ruby><ruby>制限<rt>せいげん</rt></ruby>なし・<ruby>電池<rt>でんち</rt></ruby><ruby>切<rt>ぎ</rt></ruby>れなし）" : play.detectorUsed[p] ? "<ruby>使用<rt>しよう</rt></ruby><ruby>済<rt>ず</rt></ruby>み" : "<ruby>使用<rt>しよう</rt></ruby><ruby>例<rt>れい</rt></ruby>：<br><strong class='det-q'>AかBは1ですか？</strong><br>※<ruby>黄色<rt>きいろ</rt></ruby>は<ruby>選<rt>えら</rt></ruby>べない。") + (sergioDet ? "（セルジオはフツーノ<ruby>探知機<rt>たんちき</rt></ruby>を<ruby>使<rt>つか</rt></ruby>えません）" : "") + (noDet27 ? "（M27：このミッションでは<ruby>全員<rt>ぜんいん</rt></ruby>フツーノ<ruby>探知機<rt>たんちき</rt></ruby>を<ruby>持<rt>も</rt></ruby>っていません）" : "") + (lazyDet ? "（ラジネス<ruby>隊長<rt>たいちょう</rt></ruby>はフツーノ<ruby>探知機<rt>たんちき</rt></ruby>を<ruby>持<rt>も</rt></ruby>ちません）" : "") + (noDet34 ? "（M34：キャラクターカードが<ruby>隠<rt>かく</rt></ruby>されているあいだは<ruby>個人<rt>こじん</rt></ruby><ruby>装備<rt>そうび</rt></ruby>を<ruby>持<rt>も</rt></ruby>っていません）" : "") + "</span>";
+            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<span class='det-name'>フツーノ探知機</span>" + (m58 ? "<span class='det-status'>手番ごとに使用可<br>（M58：回数制限なし・電池切れなし）</span>" : play.detectorUsed[p] ? "<span class='det-status'>使用済み</span>" : "<span class='det-example'><span class='det-ex-label'>使用例</span><strong class='det-q'>AかBは1ですか？</strong><span class='det-note'>(数字のみ)</span></span>") + (sergioDet ? "<span class='det-block-note'>（セルジオはフツーノ探知機を使えません）</span>" : "") + (noDet27 ? "<span class='det-block-note'>（M27：このミッションでは全員フツーノ探知機を持っていません）</span>" : "") + (lazyDet ? "<span class='det-block-note'>（ラジネス隊長はフツーノ探知機を持ちません）</span>" : "") + (noDet34 ? "<span class='det-block-note'>（M34：キャラクターカードが隠されているあいだは個人装備を持っていません）</span>" : "");
             var b = document.createElement("button");
             b.type = "button"; b.className = "btn" + (play.detectorUsed[p] ? "" : " primary");
             b.textContent = play.detectorUsed[p] ? "未使用に戻す" : "カードを使う";
             b.style.marginLeft = "auto";
             if (detBlocked && p === setup.me && !play.detectorUsed[p]) b.disabled = true;
             if (m58) b.classList.add("hidden");
-            b.addEventListener("click", function () { play.detectorUsed[p] = !play.detectorUsed[p]; stampDetector(p); publishAndRender(); });
+            b.addEventListener("click", function () {
+              play.detectorUsed[p] = !play.detectorUsed[p]; stampDetector(p);
+              // 「使用中」の開始／終了は使用済みフラグとは別に記録する:
+              // 使った時は今の手番だけ上限2本、未使用に戻して使い
+              // 終わりにしたらその場で上限1本＋選択も1本に切り詰める。
+              // 他の人の探知機がまだ使用中ならブーストは維持する。
+              if (play.detectorUsed[p]) setDetBoost(true);
+              else if (!play.detectorUsed.some(function (u) { return u; })) setDetBoost(false);
+              publishAndRender();
+            });
             var art = document.createElement("div"); art.className = "det-art"; art.setAttribute("aria-hidden", "true"); art.innerHTML = DETECTOR_SVG;
             row.appendChild(t); row.appendChild(art); row.appendChild(b);
             dl.appendChild(row);
@@ -6410,10 +6691,14 @@
        is adopted only when its stamp is newer, so a legitimate
        decrease via 失敗帳消し機 propagates while a stale snapshot
        cannot roll the count back; stamp-less legacy messages fall
-       back to increase-only), and turn/outcome use a
-       three-way merge against the last shared baseline (syncBase) so
-       a remote snapshot built on an old turn cannot roll back a turn
-       this terminal already advanced. publishState() first folds in
+       back to increase-only), and the turn carries a chain
+       counter (turnSeq, +1 on every advance) that merges by
+       "higher counter wins" — a snapshot built on an old turn
+       carries a counter no higher than the current chain, so it
+       can never roll back a turn this terminal already advanced
+       (the old heuristic merge guessed at this from bare turn
+       values and kept losing, which is why 「〇〇の番です」 drifted
+       from the real order). publishState() first folds in
        the newest received state (lastRemoteMsg) before sending, so
        this terminal never publishes a stale snapshot over a move it
        has already seen. */
@@ -6459,12 +6744,13 @@
         attempt: play.attempt || 1, attemptStamp: play.attemptStamp || 0,
         rtyAttempt: retryBroadcastAttempt || 0, rtyStamp: retryBroadcastStamp || 0,
         mjTo: missionJumpTo, mjStamp: missionJumpStamp,
-        turn: play.turn, miss: play.miss, missStamp: play.missStamp || 0, outcome: play.outcome,
+        turn: play.turn, turnSeq: play.turnSeq || 0, miss: play.miss, missStamp: play.missStamp || 0, outcome: play.outcome,
         turnCooldownUntil: play.turnCooldownUntil || 0,
         lastCut: play.lastCut ? { player: play.lastCut.player, key: play.lastCut.key } : null,
         lastCutStamp: play.lastCutStamp || 0,
-        sel: play.sel ? { tile: play.sel.tile, by: play.sel.by } : null,
+        sel: selList().map(function (s) { return { tile: s.tile, by: s.by }; }),
         selStamp: play.selStamp || 0,
+        boost: { detTurn: typeof play.boostDetTurn === "number" ? play.boostDetTurn : -1, mitsuTurn: typeof play.boostMitsuTurn === "number" ? play.boostMitsuTurn : -1, stamp: play.boostStamp || 0 },
         hintExempt: !!play.hintExempt, hintExemptStamp: play.hintExemptStamp || 0,
         debugUnlock: !!play.debugUnlock, debugUnlockStamp: play.debugUnlockStamp || 0,
         timer: { endsAt: play.timerEndsAt || 0, leftMs: play.timerLeftMs || 0, running: !!play.timerRunning, stamp: play.timerStamp || 0 },
@@ -6625,6 +6911,22 @@
       if (typeof msg.turnCooldownUntil === "number" && msg.turnCooldownUntil > (play.turnCooldownUntil || 0)) {
         play.turnCooldownUntil = msg.turnCooldownUntil;
       }
+      // 選択上限ブースト（探知機／ミッツケルの「使用中」の手番）:
+      // stamp merge, same scheme as hintExempt — 開始も終了
+      // （-1 へのリセット）もスタンプを進めるので、新しい状態が
+      // そのまま勝ち、古いスナップショットが終わったはずの
+      // ブーストを復活させることはない。boost フィールドの無い
+      // 旧メッセージは触らない（その場合は上限1のまま）。
+      if (msg.boost && typeof msg.boost === "object") {
+        var brs = typeof msg.boost.stamp === "number" ? msg.boost.stamp : 0;
+        var bls = play.boostStamp || 0;
+        if (brs > bls) {
+          play.boostDetTurn = typeof msg.boost.detTurn === "number" ? msg.boost.detTurn : -1;
+          play.boostMitsuTurn = typeof msg.boost.mitsuTurn === "number" ? msg.boost.mitsuTurn : -1;
+          play.boostStamp = brs;
+          trimSelectionToLimit();
+        }
+      }
       // ヒント付箋 exemption flag: stamp merge, same scheme as safe —
       // arming it and consuming it both bump hintExemptStamp, so the
       // flag follows the NEWER state in either direction (a plain OR
@@ -6681,7 +6983,10 @@
           play.audioStamp = aus;
         }
       }
-      if (typeof msg.noRepeat === "number") play.noRepeat = msg.noRepeat;
+      // noRepeat (自由手番の連続取得禁止) は手番と同時にしか変わらない
+      // ので、ここでは取り込まない。下の scalars で「手番が採用された
+      // 時だけ」手番とセットで取り込む（古いスナップショットが手番を
+      // 巻き戻さないのと同じ理由で、noRepeat 単独の上書きも禁止）。
       // M10タイマー: stamp merge, same scheme as hintExempt —
       // スタート/一時停止/リセットのたびにスタンプが進むので、
       // 新しいスタンプの状態がそのまま勝ち、古いスナップショット
@@ -6711,7 +7016,7 @@
         else if (lrs === lls && lrs === 0 && rLastCut && !play.lastCut) play.lastCut = rLastCut;
       }
       // タイル選択の視覚表示 (play.sel): stamp merge, same scheme as
-      // lastCut — 選択の付け替えも解除 (null) もスタンプを進める
+      // lastCut — 選択の付け替えも解除 (空リスト) もスタンプを進める
       // ので、新しいスタンプの状態がそのまま勝ち、古いスナップ
       // ショットが消えたはずの枠を復活させることはない。Equal
       // stamps (legacy stamp-less messages, both 0) only fill an
@@ -6719,16 +7024,28 @@
       if (typeof msg.selStamp === "number" || msg.sel) {
         var srs2 = typeof msg.selStamp === "number" ? msg.selStamp : 0;
         var sls2 = play.selStamp || 0;
-        var rSel = (msg.sel && typeof msg.sel.tile === "string" && typeof msg.sel.by === "number")
-          ? { tile: msg.sel.tile, by: msg.sel.by } : null;
+        // sel は [{tile, by}] のリスト（古い順）。旧形式の単体
+        // オブジェクトで届いた場合は1件のリストとして読み替える。
+        var rSel = [];
+        var rawSel = Array.isArray(msg.sel) ? msg.sel : (msg.sel ? [msg.sel] : []);
+        for (var rsi = 0; rsi < rawSel.length; rsi++) {
+          var rsItem = rawSel[rsi];
+          if (rsItem && typeof rsItem.tile === "string" && typeof rsItem.by === "number") rSel.push({ tile: rsItem.tile, by: rsItem.by });
+        }
         if (srs2 > sls2) { play.sel = rSel; play.selStamp = srs2; }
-        else if (srs2 === sls2 && srs2 === 0 && rSel && !play.sel) play.sel = rSel;
+        else if (srs2 === sls2 && srs2 === 0 && rSel.length && !selList().length) play.sel = rSel;
       }
       // scalars
+      var turnAdopted = false; // このメッセージの手番を採用したら true（noRepeat の同時取り込み用）
       if (firstSync) {
         // First state seen from the group: this terminal has nothing
         // shared yet, so adopt the group's scalars as they are.
-        if (typeof msg.turn === "number") play.turn = msg.turn;
+        if (typeof msg.turn === "number") {
+          play.turn = msg.turn;
+          if (typeof msg.turnSeq === "number") play.turnSeq = msg.turnSeq;
+          turnAdopted = true;
+        }
+        if (typeof msg.noRepeat === "number") play.noRepeat = msg.noRepeat;
         if (typeof msg.miss === "number") {
           play.miss = msg.miss;
           if (typeof msg.missStamp === "number") play.missStamp = msg.missStamp;
@@ -6753,16 +7070,35 @@
             play.miss = msg.miss;
           }
         }
-        // turn: adopt it only when THIS sender's turn value actually
-        // changed since their previous message — that is a real turn
-        // advance on their side. A snapshot merely carrying their
-        // (possibly stale) current turn, sent for an unrelated move,
-        // must not roll back a turn this terminal already advanced.
+        // turn: 通し番号 (turnSeq) マージ — 手番が進むたびに全端末共通の
+        // カウンタが +1 されるので、「より新しい手番チェーン」は番号で
+        // 一意に判定できる。相手の番号が大きければその手番を採用し、
+        // 小さければ古い画面で操作した端末のスナップショットとして
+        // 手番だけを捨てる（タイル等の他の状態は通常どおり取り込む）。
+        // 以前の「送信者の手番値が前回と変わっていたら本物の進行とみなす」
+        // 推測マージは、古い手番から進めた端末の変更と最新の手番から
+        // 進めた端末の変更を区別できず、前者が後者を巻き戻して表示と
+        // 実際の順番がズレていた（特に誰の操作でも自動で手番が進む
+        // 仕様では、古い画面のまま公開・切断する端末が常に出る）。
+        // 同じ番号で手番が食い違うのは「同じ手番から同時に進めた」
+        // 競合だけ: その場合は大きい方の手番値に寄せる決定的タイブレーク
+        // で全端末が同じ値に収束する（どちらも正規の次手番なので、
+        // 全員が一致すること自体が正しさになる）。turnSeq の無い旧
+        // メッセージだけ、従来の推測マージにフォールバックする。
         if (typeof msg.turn === "number") {
-          var seenTurn = msg.sender ? syncRemoteTurnSeen[msg.sender] : undefined;
-          if (seenTurn === undefined) { if (play.turn === base.turn) play.turn = msg.turn; }
-          else if (msg.turn !== seenTurn) play.turn = msg.turn;
+          if (typeof msg.turnSeq === "number") {
+            var rTurnSeq = msg.turnSeq, lTurnSeq = play.turnSeq || 0;
+            if (rTurnSeq > lTurnSeq) { play.turn = msg.turn; play.turnSeq = rTurnSeq; turnAdopted = true; }
+            else if (rTurnSeq === lTurnSeq && msg.turn > play.turn) { play.turn = msg.turn; turnAdopted = true; }
+          } else {
+            var seenTurn = msg.sender ? syncRemoteTurnSeen[msg.sender] : undefined;
+            if (seenTurn === undefined) { if (play.turn === base.turn) { play.turn = msg.turn; turnAdopted = true; } }
+            else if (msg.turn !== seenTurn) { play.turn = msg.turn; turnAdopted = true; }
+          }
         }
+        // noRepeat は手番と同時にしか変わらない: 手番を採用した時だけ
+        // セットで取り込む（古い状態の noRepeat が単独で戻るのを防ぐ）。
+        if (turnAdopted && typeof msg.noRepeat === "number") play.noRepeat = msg.noRepeat;
         // outcome: once decided anywhere it stands; explosion wins
         if (msg.outcome && (!play.outcome || msg.outcome === "boom")) play.outcome = msg.outcome;
       }
@@ -6916,6 +7252,9 @@
         var p = (play.turn + step) % setup.players;
         if (playerRemaining(p) > 0 || step === setup.players) { play.turn = p; break; }
       }
+      // 手番が1回進んだことを通し番号にも記録する（手動・自動共通の
+      // 唯一の経路）。この番号が手番チェーンの新旧を決める。
+      play.turnSeq = (play.turnSeq || 0) + 1;
     }
     function nextTurn() {
       clearLastCut(); // 手動で手番を送ったらペア判定はリセット
@@ -6988,7 +7327,7 @@
       autoAdvanceAfterAction();
     }
     $("nextTurnBtn").addEventListener("click", nextTurn);
-    $("myTurnBtn").addEventListener("click", function () { play.noRepeat = setup.me; play.turn = setup.me; clearLastCut(); clearSelection(); publishAndRender(); });
+    $("myTurnBtn").addEventListener("click", function () { play.noRepeat = setup.me; play.turn = setup.me; play.turnSeq = (play.turnSeq || 0) + 1; clearLastCut(); clearSelection(); publishAndRender(); });
     /* M10 timer tick: while the countdown runs, refresh only the
        clock readout (a full renderPlay every second would rebuild
        the whole board); when it reaches zero, render once so the
@@ -7094,7 +7433,9 @@
     function nextMissionBtnHtml() {
       var nx = nextMissionEntry();
       if (!nx) return "";
-      return "<br><button type='button' class='btn primary' data-next-mission='1' style='margin-top:10px; font-size:1.2rem;'>次のミッションへ</button>";
+      /* 勝利バナーの文と同じ行に並べる: 先頭の改行は付けず、
+         緑系統の success ボタンで文の直後に続ける */
+      return "<button type='button' class='btn success' data-next-mission='1' style='margin-left:14px; font-size:1.2rem; vertical-align:middle;'>次のミッションへ</button>";
     }
     function attachNextMissionBtn(root) {
       var b = root.querySelector("[data-next-mission]");
