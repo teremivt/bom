@@ -716,6 +716,38 @@
       .equip-unlock-popup .eup-name { font-family: var(--head-font); font-weight: 800; font-size: 1.3rem; line-height: 1.3; }
       .equip-unlock-popup .eup-sub { flex: 1 1 100%; font-size: .85rem; font-weight: 700; color: #6e3c00; line-height: 1.45; }
       @media (prefers-reduced-motion: reduce) { .equip-unlock-popup { transition: none; } }
+      /* ---- swap-confirm popup (イレカエレシーバー): shown on THIS
+         terminal only once the exchange animation has arrived and
+         the stands have re-sorted. It carries exactly one control —
+         a button labelled 「確認する」 — and nothing else. It never
+         disappears on a timer: the two tiles keep their green frame
+         until the player taps the button, and the tap only clears
+         this terminal's own frame (every terminal shows its own
+         popup and dismisses it independently — nothing is synced).
+         Bottom-centred like the blocked-action note so the glowing
+         tiles stay visible while it is up. Opacity/transform
+         transition only — no filters, no looping animation. ---- */
+      .swap-confirm-popup {
+        position: fixed; left: 50%; z-index: 98;
+        bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translateX(-50%) translateY(14px);
+        background: #1b2432; color: #f4f7fb;
+        border: 2px solid #3dff6e; border-radius: 14px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, .5);
+        padding: 10px;
+        opacity: 0; visibility: hidden; pointer-events: none;
+        transition: opacity .18s ease, transform .18s ease, visibility .18s;
+      }
+      .swap-confirm-popup.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+      .swap-confirm-popup .scp-btn {
+        display: block; min-width: 200px; padding: 12px 44px;
+        background: #3dff6e; color: #06351a;
+        border: 1.5px solid #0b3d1e; border-radius: 10px;
+        font-family: var(--head-font); font-size: 1.05rem; font-weight: 800; line-height: 1.3;
+        cursor: pointer;
+      }
+      .swap-confirm-popup .scp-btn:active { transform: translateY(2px); }
+      @media (prefers-reduced-motion: reduce) { .swap-confirm-popup { transition: none; } }
       /* top row: 自分の名前 / ゲームコード / 招待リンクをコピー — 3 across, one row */
       .top-fields { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr) minmax(0, .95fr); gap: 6px 16px; align-items: stretch; }
       .top-fields .top-field { min-width: 0; display: flex; flex-direction: column; }
@@ -1569,6 +1601,19 @@
          光る。移動そのものは transform のみ (JS の swapFx 参照) で、
          ここでは枠と浮き上がり順だけを持つ。フィルターは使わない。 */
       .tile.swap-glow { outline: 3px solid #3dff6e; outline-offset: 2px; box-shadow: 0 0 18px rgba(61, 255, 110, .85); position: relative; z-index: 6; }
+      /* 交換で移動している最中だけ、移動中の2枚を台 (.stand-base,
+         z-index:3) より手前に出す。通常は .tiles (z-index:1) が
+         スタッキングコンテキストを作るため、タイル側の z-index
+         では台を越えられない。そこで移動中だけ .tiles の
+         コンテキストを外し (swap-open: z-index を auto に戻す)、
+         移動中のタイル自身に台より大きい z-index (swap-front) を
+         付ける。コンテキストを外しても、z-index の無い通常タイル
+         や is-pointed (z-index:2) は台 (3) より後ろのままなので、
+         手前に出るのは移動中の2枚だけ。到着してソートのスライド
+         が終わった時点で JS が両クラスを外し、通常通り台の後ろ
+         (溝に差さった見た目) に戻る。フィルターは使わない。 */
+      .tiles.swap-open { z-index: auto; }
+      .tile.swap-front { z-index: 8; }
       /* pointed-at tile (a player tapped a partner's tile):
          yellow frame + a white hand with its index finger
          pointing down, bobbing above the tile — modelled on
@@ -2807,7 +2852,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月21日1:22</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月21日7:22</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3239,6 +3284,14 @@
       <span class="eup-head">装備が解放された！</span>
       <div class="eup-name" id="equipUnlockName"></div>
       <div class="eup-sub" id="equipUnlockSub"></div>
+    </div>
+
+    <!-- swap-confirm popup (イレカエレシーバー): text is ONLY the
+         「確認する」 button — shown by showSwapConfirmPopup() once the
+         exchange + sort finish on this terminal; tapping it clears
+         this terminal's green frame (see the swapFx code) -->
+    <div class="swap-confirm-popup" id="swapConfirmPopup" role="alertdialog" aria-label="交換の確認" aria-hidden="true">
+      <button type="button" class="scp-btn" id="swapConfirmBtn">確認する</button>
     </div>
 
     <!-- ================= SHEET ================= -->
@@ -5606,7 +5659,7 @@
       prevEquipUnlocked = null;
       prevTileAnimState = null;
       lastRenderSig = null;
-      endSwapFx();
+      endSwapFx(true);
       gameStartedAt = Date.now();
       resetEquipUnlockPopup();
       game = generateGame();
@@ -5905,6 +5958,7 @@
         audio: [play.audioPos || 0, play.audioAt || 0, !!play.audioPlaying, play.audioStamp || 0],
         exp: [!!play._expShown, !!play._swExpShown],
         modes: [equipMode || null, specialMode || null, supportMsg, m47Sel],
+        swapFx: swapFx ? swapFx.aId + "|" + swapFx.bId + "|" + swapFx.phase : null, swapQ: swapFxQueue.length,
         firstSync: !!mergeWasFirstSync,
         stands: standIds,
         equipVals: game.equip.map(function (e) { return e.value; }),
@@ -5917,69 +5971,209 @@
     var animCutIds = {};          // tileIds whose cut flipped in the current render
     var animInfoIds = {};         // tileIds whose info flipped in the current render
     /* ---------- イレカエレシーバー交換アニメーション ----------
-       交換する2枚が決まった瞬間、両タイルが明るい緑の枠で光り、
-       2秒かけて (transform のみ) それぞれ交換先のスロットへ移動
-       する。到着後スタンドは昇順にソートされる: 実データは
-       rebuildStands() が交換と同時にソート済みなので、見た目は
-       「交換先スロット → ソート済みの最終位置」への短いスライド
-       でその並び替えを表現する。ソート完了から3秒後に緑の枠が
-       消える。同期: 交換は play.swaps の union マージで全端末に
-       届くため、新しいペアを検知した端末はどこでも (自分が交換
-       した端末でも、受け取った端末でも) 同じ演出を再生する。
-       開始位置の座標は各端末の現在の画面から取るので、レイア
-       ウトが端末ごとに違っても破綻しない。フィルター類は使わ
-       ず、移動は WAAPI の transform キーフレームのみ。 */
+       交換する2枚が決まった瞬間は、まだ交換を確定させない。
+       まず今の並びのまま2枚が明るい緑の枠で光り、2秒かけて
+       (transform のみ) それぞれ相手のスロットへ移動する。移動が
+       終わった時点で初めて play.swaps への登録・装備の使用済み
+       化・昇順ソート・同期送信を行う (以前はタップと同時に
+       データが確定して盤面が並び替わっていたため、演出は
+       「終わった盤面の上での再生」になり、一瞬で交換終了に
+       見えた)。到着後はソート先への短いスライドを挟む (枠の
+       消し方は末尾参照)。同期: 交換は確定時に
+       play.swaps の union マージで全端末に届く。受け取った
+       端末もペアを即座には取り込まず、同じ順序で演出してから
+       取り込む (途中参加の初回同期だけは演出なしで即取り
+       込み)。演出中・演出待ちのペアは play.swaps にまだ無い
+       ので、再マージで二重に演出を始めないよう、判定は確定
+       済み・演出中・演出待ちの全てを見る。同時に演出する
+       ペアは1つだけで、追加のペアはキューで順番に処理する。
+       フィルター類は使わず、移動は WAAPI の transform
+       キーフレームのみ。レイヤー: 移動中 (move フェーズと
+       ソートのスライド中) だけ、2枚を台 (.stand-base) より
+       手前に出す (swap-front / swap-open, CSS 参照)。到着
+       してソートが終われば通常通り台の後ろに戻り、枠だけが
+       残る。枠の消し方: ソート完了後も時間では消さない。
+       ソートのスライドが終わった時点で、この端末にだけ
+       「確認する」とだけ書かれたポップアップ
+       (#swapConfirmPopup) を出し、プレイヤーがそれを
+       クリックするまで緑の枠は残り続ける (confirm フェーズ)。
+       ポップアップは同期しない完全なローカル UI: 各端末は
+       自分の演出がソートまで終わった時点で自分のポップアップ
+       を出し、クリックはその端末の枠だけを消す (endSwapFx)。
+       他端末の枠はその端末のプレイヤーが自分で確認するまで
+       残る。クリックで初めて次のキュー (あれば) が始まる。 */
     var SWAP_MOVE_MS = 2000;  // 交換先スロットへの移動時間
     var SWAP_SORT_MS = 600;   // 到着後のソート (最終位置へのスライド)
-    var SWAP_HOLD_MS = 3000;  // ソート完了後に緑の枠を残す時間
-    var swapFx = null;        // { aId, bId, aFrom:{x,y}, bFrom:{x,y}, t0, reduced }
-    var swapFxTimer = null;
+    var swapFx = null;        // { aId, bId, equipIdx, remote, phase: "move"|"sort"|"confirm", t0, sortFrom, sortT0, reduced }
+    var swapFxQueue = [];     // 演出待ちのペア { aId, bId, equipIdx, remote }
+    var swapFxMoveTimer = null;
+    var swapFxConfirmTimer = null; // ソートのスライドが終わる頃に確認ポップアップを出す
+    var swapFxSettleTimer = null; // ソートのスライドが終わる頃に台より手前レイヤーを解除する
     function findTileEl(tileId) {
       return document.querySelector('.tile[data-tid="' + tileId + '"]');
     }
-    // 交換が確定した瞬間に呼ぶ: 再描画前の画面で2枚の現在位置を
-    // 記録する (この後 renderPlay で DOM が作り直され、タイルは
-    // 交換＋ソート済みの最終位置に置かれる)。
-    function beginSwapFx(aId, bId) {
-      var elA = findTileEl(aId), elB = findTileEl(bId);
-      if (!elA || !elB) return; // 盤面が描画されていない端末では演出なし
-      var ra = elA.getBoundingClientRect(), rb = elB.getBoundingClientRect();
-      if (swapFxTimer) { clearTimeout(swapFxTimer); swapFxTimer = null; }
-      var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-      swapFx = { aId: aId, bId: bId, aFrom: { x: ra.left, y: ra.top }, bFrom: { x: rb.left, y: rb.top }, t0: performance.now(), reduced: reduced };
-      elA.classList.add("swap-glow"); elB.classList.add("swap-glow");
-      swapFxTimer = setTimeout(endSwapFx, reduced ? SWAP_HOLD_MS : SWAP_MOVE_MS + SWAP_SORT_MS + SWAP_HOLD_MS);
+    function swapReducedMotion() {
+      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     }
-    function endSwapFx() {
-      if (swapFxTimer) { clearTimeout(swapFxTimer); swapFxTimer = null; }
+    // そのペアが確定済み・演出中・演出待ちのいずれかなら true。
+    function swapPairKnown(aId, bId) {
+      var k = pairKey(aId, bId);
+      for (var i = 0; i < play.swaps.length; i++) if (pairKey(play.swaps[i][0], play.swaps[i][1]) === k) return true;
+      if (swapFx && pairKey(swapFx.aId, swapFx.bId) === k) return true;
+      for (var j = 0; j < swapFxQueue.length; j++) if (pairKey(swapFxQueue[j].aId, swapFxQueue[j].bId) === k) return true;
+      return false;
+    }
+    // 交換が決まった瞬間に呼ぶ (自分のタップでも、同期で受け
+    // 取った時でも)。データはまだ確定させず、演出だけを開始
+    // する。確定は SWAP_MOVE_MS 後の commitSwapFx で行う。
+    // 呼び出し側はこの直後に renderPlay() すること (renderPlay
+    // 末尾の applySwapFx が枠と移動を付ける)。
+    function stageSwapFx(aId, bId, equipIdx, remote) {
+      if (swapFx) { swapFxQueue.push({ aId: aId, bId: bId, equipIdx: (typeof equipIdx === "number" ? equipIdx : null), remote: !!remote }); return; }
+      swapFx = { aId: aId, bId: bId, equipIdx: (typeof equipIdx === "number" ? equipIdx : null), remote: !!remote,
+                 phase: "move", t0: performance.now(), sortFrom: null, sortT0: 0, reduced: swapReducedMotion() };
+      if (swapFx.reduced) { commitSwapFx(); return; }
+      swapFxMoveTimer = setTimeout(commitSwapFx, SWAP_MOVE_MS);
+    }
+    // 移動が終わった瞬間: ここで初めて交換を確定させる。
+    // 到着時点の見た目の位置 (相手のスロット) を記録してから
+    // データを入れ替え、再描画後の最終位置へ短くスライドさせる。
+    function commitSwapFx() {
+      if (!swapFx) return;
+      if (swapFxMoveTimer) { clearTimeout(swapFxMoveTimer); swapFxMoveTimer = null; }
+      var fx = swapFx;
+      if (!fx.reduced) {
+        var elA = findTileEl(fx.aId), elB = findTileEl(fx.bId);
+        if (elA && elB) {
+          // transform 適用中なので、返るのはレイアウト位置では
+          // なく到着した相手スロットでの見た目の位置。
+          var va = elA.getBoundingClientRect(), vb = elB.getBoundingClientRect();
+          fx.sortFrom = { a: { x: va.left, y: va.top }, b: { x: vb.left, y: vb.top } };
+        }
+      }
+      var k = pairKey(fx.aId, fx.bId);
+      var already = play.swaps.some(function (p) { return pairKey(p[0], p[1]) === k; });
+      if (!already) play.swaps.push([fx.aId, fx.bId]);
+      if (!fx.remote && fx.equipIdx !== null && game.equip[fx.equipIdx] && !game.equip[fx.equipIdx].used) {
+        game.equip[fx.equipIdx].used = true; stampEquip(fx.equipIdx);
+      }
+      fx.phase = "sort"; fx.sortT0 = performance.now();
+      rebuildStands();
+      publishAndRender();
+      // ソートのスライドが終わるまでは台より手前のままにし、
+      // 終わった時点で通常レイヤーに戻す (枠だけが残る)。
+      // 再描画が無くても確実に外れるようタイマーで解除する。
+      if (!fx.reduced) {
+        if (swapFxSettleTimer) clearTimeout(swapFxSettleTimer);
+        swapFxSettleTimer = setTimeout(function () { swapFxSettleTimer = null; clearSwapFront(); }, SWAP_SORT_MS);
+      }
+      // ソートのスライドが終わったら確認ポップアップを出す。
+      // 枠は時間では消さず、クリックされるまで残る。
+      swapFxConfirmTimer = setTimeout(showSwapConfirmPopup, fx.reduced ? 0 : SWAP_SORT_MS);
+    }
+    // ソート完了: この端末にだけ「確認する」ポップアップを出し、
+    // 枠を confirm フェーズで残し続ける。同期は一切しないので、
+    // 全員の画面にそれぞれ出て、各自のクリックで自分の画面の
+    // 枠だけが消える。
+    function showSwapConfirmPopup() {
+      swapFxConfirmTimer = null;
+      if (!swapFx || swapFx.phase !== "sort") return;
+      swapFx.phase = "confirm";
+      clearSwapFront();
+      var pop = $("swapConfirmPopup"); if (!pop) return;
+      pop.classList.add("show");
+      pop.setAttribute("aria-hidden", "false");
+    }
+    function hideSwapConfirmPopup() {
+      var pop = $("swapConfirmPopup"); if (!pop) return;
+      pop.classList.remove("show");
+      pop.setAttribute("aria-hidden", "true");
+    }
+    // 「確認する」クリック = この端末の枠だけを消して演出を終える
+    // (キューに次のペアがあればそれが始まる)。
+    $("swapConfirmBtn").addEventListener("click", function () {
+      if (swapFx && swapFx.phase === "confirm") endSwapFx(false);
+      else hideSwapConfirmPopup();
+    });
+    // 移動中の2枚を台より手前に出すクラス (swap-front /
+    // swap-open, CSS 参照) を全て外し、通常のレイヤーに戻す。
+    function clearSwapFront() {
+      document.querySelectorAll(".tiles.swap-open").forEach(function (el) { el.classList.remove("swap-open"); });
+      document.querySelectorAll(".tile.swap-front").forEach(function (el) { el.classList.remove("swap-front"); });
+    }
+    // 移動中のタイル1枚を台より手前に出す: タイル自身に
+    // swap-front、その入れ物 (.tiles) に swap-open を付ける。
+    function liftSwapFront(el) {
+      el.classList.add("swap-front");
+      var row = el.closest ? el.closest(".tiles") : null;
+      if (row) row.classList.add("swap-open");
+    }
+    function endSwapFx(cancelAll) {
+      if (swapFxMoveTimer) { clearTimeout(swapFxMoveTimer); swapFxMoveTimer = null; }
+      if (swapFxConfirmTimer) { clearTimeout(swapFxConfirmTimer); swapFxConfirmTimer = null; }
+      if (swapFxSettleTimer) { clearTimeout(swapFxSettleTimer); swapFxSettleTimer = null; }
+      hideSwapConfirmPopup();
       swapFx = null;
+      clearSwapFront();
       document.querySelectorAll(".tile.swap-glow").forEach(function (el) { el.classList.remove("swap-glow"); });
+      if (cancelAll) { swapFxQueue = []; return; }
+      if (swapFxQueue.length) {
+        var next = swapFxQueue.shift();
+        stageSwapFx(next.aId, next.bId, next.equipIdx, next.remote);
+        renderPlay();
+      }
     }
-    // renderPlay() の末尾から呼ばれる: 作り直されたばかりの2枚に
-    // 緑の枠と移動アニメーションを付ける。演出の途中で再描画
-    // されても、経過時間ぶん進めた位置から再生し直すので枠も
-    // 移動も途切れない。
+    // renderPlay() の末尾から呼ばれる: 演出中の2枚に緑の枠を
+    // 付け、フェーズに応じた移動を (再) 開始する。再描画で要素が
+    // 作り直されても、位置は今のレイアウトから取り直し、経過
+    // 時間ぶん進めた位置から再生するので、枠も移動も途切れない。
     function applySwapFx() {
       if (!swapFx) return;
       var elA = findTileEl(swapFx.aId), elB = findTileEl(swapFx.bId);
       if (!elA || !elB) return;
       elA.classList.add("swap-glow"); elB.classList.add("swap-glow");
       if (swapFx.reduced || typeof elA.animate !== "function") return;
-      var total = SWAP_MOVE_MS + SWAP_SORT_MS;
-      var elapsed = performance.now() - swapFx.t0;
-      if (elapsed >= total) return; // ソート済み位置に到着済み: 枠だけ残す
-      slideSwapTile(elA, swapFx.aFrom, swapFx.bFrom, elapsed, total);
-      slideSwapTile(elB, swapFx.bFrom, swapFx.aFrom, elapsed, total);
+      if (swapFx.phase === "move") {
+        var elapsed = performance.now() - swapFx.t0;
+        if (elapsed >= SWAP_MOVE_MS) return; // 到着済み: 確定処理 (commitSwapFx) が引き継ぐ
+        // 移動している最中だけ、2枚を台より手前のレイヤーに出す。
+        liftSwapFront(elA); liftSwapFront(elB);
+        // 2枚ともまだ自分のスロットにいる (未確定) ので、相手の
+        // 現在位置への相対移動で表せる。
+        var ra = elA.getBoundingClientRect(), rb = elB.getBoundingClientRect();
+        slideSwapTile(elA, ra, rb, elapsed);
+        slideSwapTile(elB, rb, ra, elapsed);
+      } else if (swapFx.phase === "sort" && swapFx.sortFrom) {
+        var elapsed2 = performance.now() - swapFx.sortT0;
+        if (elapsed2 >= SWAP_SORT_MS) { clearSwapFront(); return; } // ソート済み位置に到着済み: 枠だけ残す (レイヤーは通常に戻す)
+        // ソート先へ滑っている間もまだ移動中なので手前のまま。
+        liftSwapFront(elA); liftSwapFront(elB);
+        settleSwapTile(elA, swapFx.sortFrom.a, elapsed2);
+        settleSwapTile(elB, swapFx.sortFrom.b, elapsed2);
+      } else if (swapFx.phase === "confirm") {
+        // 確認待ち: 移動は終わっているので手前レイヤーは通常に
+        // 戻し、緑の枠だけを残す (枠は上の add で付け直される)。
+        // ポップアップの表示状態は showSwapConfirmPopup /
+        // endSwapFx が管理し、再描画では触らない。
+        clearSwapFront();
+      }
     }
-    function slideSwapTile(el, from, mid, elapsed, total) {
-      var r = el.getBoundingClientRect(); // transform 未適用 = ソート済みの最終位置
-      var dx0 = from.x - r.left, dy0 = from.y - r.top;  // 交換前の自分の位置
-      var dx1 = mid.x - r.left, dy1 = mid.y - r.top;   // 交換先スロット (= 相手の元の位置)
+    function slideSwapTile(el, fromRect, toRect, elapsed) {
+      var dx = toRect.left - fromRect.left, dy = toRect.top - fromRect.top;
       var anim = el.animate([
-        { transform: "translate(" + dx0 + "px," + dy0 + "px)", easing: "ease-in-out", offset: 0 },
-        { transform: "translate(" + dx1 + "px," + dy1 + "px)", easing: "ease-in-out", offset: SWAP_MOVE_MS / total },
-        { transform: "translate(0px,0px)", offset: 1 }
-      ], { duration: total, fill: "forwards" });
+        { transform: "translate(0px, 0px)", easing: "ease-in-out" },
+        { transform: "translate(" + dx + "px," + dy + "px)" }
+      ], { duration: SWAP_MOVE_MS, fill: "forwards" });
+      if (elapsed > 0) { try { anim.currentTime = elapsed; } catch (e) {} }
+    }
+    function settleSwapTile(el, fromPos, elapsed) {
+      var r = el.getBoundingClientRect(); // transform 未適用 = ソート済みの最終位置
+      var dx = fromPos.x - r.left, dy = fromPos.y - r.top;
+      if (!dx && !dy) return;
+      var anim = el.animate([
+        { transform: "translate(" + dx + "px," + dy + "px)", easing: "ease-out" },
+        { transform: "translate(0px, 0px)" }
+      ], { duration: SWAP_SORT_MS, fill: "forwards" });
       if (elapsed > 0) { try { anim.currentTime = elapsed; } catch (e) {} }
     }
     var equipUnlockQueue = [];
@@ -6153,14 +6347,14 @@
           renderPlay(); return;
         }
         if (o.cut || o.safe) { equipMode.msg = "未切断のタイルだけ交換できます。"; renderPlay(); return; }
-        // 交換が決まった瞬間: 再描画で位置が入れ替わる前に、
-        // 今の画面での2枚の位置を記録して緑枠の演出を開始する。
-        beginSwapFx(equipMode.firstId, tile.id);
-        play.swaps.push([equipMode.firstId, tile.id]);
-        game.equip[equipMode.equipIdx].used = true; stampEquip(equipMode.equipIdx);
+        // 交換が決まった瞬間: まだデータは確定させない。緑枠と
+        // 移動の演出を開始し、確定 (play.swaps への登録・装備の
+        // 使用済み化・ソート・同期送信) は移動が終わった時点の
+        // commitSwapFx で行う。再描画はモード表示を消すためだけ
+        // で、タイルの並びはまだ交換前のまま。
+        stageSwapFx(equipMode.firstId, tile.id, equipMode.equipIdx, false);
         equipMode = null;
-        rebuildStands();
-        publishAndRender();
+        renderPlay();
         return;
       }
       /* neq (コトナルラベル) / eq (イコールラベル): same placement flow,
@@ -8815,21 +9009,18 @@
           if (o.cut && o.safe) o.safe = false;
         });
       }
-      // swaps: union by unordered tile-ID pair
+      // swaps: union by unordered tile-ID pair — ただし新しい
+      // ペアは即座には取り込まない。まず緑枠と移動の演出を挟み、
+      // 演出が終わった時点の commitSwapFx で play.swaps へ入れる
+      // (送り手の端末と同じ順序にするため)。確定済み・演出中・
+      // 演出待ちのペアは swapPairKnown で二重開始を防ぐ。途中
+      // 参加の初回同期だけは演出なしで即取り込みする。
       if (Array.isArray(msg.swaps)) {
-        var seenSwap = {};
-        play.swaps.forEach(function (p) { seenSwap[pairKey(p[0], p[1])] = true; });
         msg.swaps.forEach(function (p) {
           if (!Array.isArray(p) || p.length !== 2) return;
-          var k = pairKey(p[0], p[1]);
-          if (!seenSwap[k]) {
-            seenSwap[k] = true; play.swaps.push([p[0], p[1]]);
-            // 仲間の端末で決まった交換: この端末でも同じ緑枠の
-            // 交換アニメーションを再生する (途中参加の初回同期
-            // では再生しない)。この時点ではまだ再描画前なので、
-            // 2枚は交換前の位置で記録できる。
-            if (!firstSync) beginSwapFx(p[0], p[1]);
-          }
+          if (swapPairKnown(p[0], p[1])) return;
+          if (firstSync) { play.swaps.push([p[0], p[1]]); return; }
+          stageSwapFx(p[0], p[1], null, true);
         });
       }
       // ≠ / = pairs: union by unordered tile-ID pair
@@ -9674,7 +9865,7 @@
       prevEquipUnlocked = null;
       prevTileAnimState = null;
       lastRenderSig = null;
-      endSwapFx();
+      endSwapFx(true);
       gameStartedAt = Date.now();
       resetEquipUnlockPopup();
       ncRevealStart = {};
