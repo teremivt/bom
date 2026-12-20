@@ -110,7 +110,7 @@
       button.btn.danger { background: var(--red); border-color: var(--red-dark); color: #fff; }
       button.btn.success { background: var(--green); border-color: #0b5a44; color: #fff; }
       .outcome-row { display: flex; gap: 8px; flex-wrap: nowrap; }
-      .outcome-row .btn { flex: 1 1 0; min-width: 0; padding: 10px 6px; white-space: nowrap; }
+      .outcome-row .btn { flex: 1 1 0; min-width: 0; padding: 10px 6px; white-space: nowrap; min-height: 110px; font-size: 1.24rem; display: inline-flex; align-items: center; justify-content: center; }
       button.btn.ghost { background: transparent; }
       #backBtn { border: 2px solid #5fbcd3; }
       button.btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -282,7 +282,7 @@
       .equip-card { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: var(--panel-2); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
       .equip-card.unlocked { border-color: var(--green); }
       .equip-card.used { opacity: .5; }
-      .equip-card .e-val { font-size: 1.3rem; font-weight: 900; font-family: ui-monospace, Menlo, monospace; background: var(--blue); color: #fff; border-radius: 8px; padding: 2px 12px; }
+      .equip-card .e-val { font-size: 1.15rem; font-weight: 900; font-family: ui-monospace, Menlo, monospace; background: var(--blue); color: #fff; border-radius: 8px; padding: 2px 9px; }
       details.rules { margin-top: 6px; }
       details.rules summary { cursor: pointer; font-weight: 800; padding: 8px 0; min-height: 2.25rem; }
       details.rules ul { margin: 6px 0 10px; padding-left: 1.25em; }
@@ -560,6 +560,21 @@
       }
       button.btn.success:active { box-shadow: 0 1px 0 #073d2b, 0 3px 6px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(200, 255, 230, .55); }
       button.btn.ghost { background: rgba(20, 34, 56, .55); box-shadow: 0 3px 0 #05090f; }
+      /* debug button: terminal black with hacker-green mono text */
+      button.btn.debug-btn {
+        background: linear-gradient(180deg, #101812, #050805);
+        border-color: #1d5c33; color: #3dff6e;
+        font-family: ui-monospace, Menlo, monospace; letter-spacing: .05em;
+        text-shadow: 0 0 6px rgba(61, 255, 110, .65);
+        box-shadow: 0 4px 0 #0c2b18, 0 6px 14px rgba(0, 0, 0, .5), inset 0 0 10px rgba(61, 255, 110, .18);
+      }
+      button.btn.debug-btn:active { box-shadow: 0 1px 0 #0c2b18, 0 3px 6px rgba(0, 0, 0, .5), inset 0 0 10px rgba(61, 255, 110, .18); }
+      /* narrow screens: the 5 outcome buttons wrap two per row
+         so every label stays fully readable at the larger size */
+      @media (max-width: 700px) {
+        .outcome-row { flex-wrap: wrap; }
+        .outcome-row .btn { flex: 1 1 45%; }
+      }
       button.btn.big {
         font-family: var(--head-font); font-size: 1.2rem; letter-spacing: .04em; padding: 16px;
         border-radius: 12px;
@@ -654,8 +669,17 @@
          it gets (yellow-green → amber → orange → dark red), ending
          at M65/M66 in near-black dosu-guro dark red. Each card keeps
          its own pattern, so pattern + colour + icon never repeat. ---- */
-      .mission-card[class*="mc-"] { position: relative; padding-right: 58px; }
-      .mission-card[class*="mc-"]::after { position: absolute; right: 10px; bottom: 8px; font-size: 1.69rem; line-height: 1; pointer-events: none; }
+      .mission-card[class*="mc-"] { position: relative; padding-right: 66px; }
+      /* the icon itself carries a soft drop shadow (a hard contact
+         shadow just under the glyph + one blurred shadow beneath)
+         so it feels grounded on the card instead of floating over
+         the pattern — no plate behind it. text-shadow only: no
+         filters, no animation (performance rule). */
+      .mission-card[class*="mc-"]::after {
+        position: absolute; right: 10px; bottom: 8px; font-size: 1.69rem; line-height: 1; pointer-events: none;
+        padding: 5px 7px 6px;
+        text-shadow: 0 3px 0 rgba(0, 0, 0, .30), 0 7px 9px rgba(0, 0, 0, .5);
+      }
       /* mission code (M42 / B1 etc.): an independent element on the
          LEFT at 2x the old name size (0.98rem -> 1.96rem); the
          mission name and description sit in a body column that
@@ -1040,41 +1064,43 @@
         border: 1px solid var(--line);
         box-shadow: var(--shadow);
         overflow: hidden;
-        padding: 8px 14px 9px;
+        padding: 6px 12px 7px;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
         column-gap: 12px;
-        row-gap: 2px;
+        row-gap: 1px;
+        align-content: start;
       }
       .statusbar::before {
-        content: ""; display: block; height: 9px; margin: -8px -14px 4px;
+        content: ""; display: block; height: 7px; margin: -6px -12px 3px;
         background: var(--hazard); border-bottom: 1px solid #000;
         grid-column: 1 / -1; grid-row: 1;
       }
       .statusbar .status-top { grid-column: 1 / -1; grid-row: 2; }
-      /* header row: mission name + attempt pack to the TOP-left,
-         the game code (e.g. FHRB) is pushed to the far RIGHT —
-         nothing stretches the row downward */
+      /* header row: mission name + attempt AND the game code
+         (e.g. FHRB) all pack to the TOP-RIGHT — the whole row is
+         right-aligned and nothing stretches it downward */
       .statusbar .status-top {
-        display: flex; align-items: flex-start; justify-content: flex-start;
+        display: flex; align-items: flex-start; justify-content: flex-end;
         gap: 4px 10px; flex-wrap: wrap; line-height: 1.3;
       }
       .status-top .status-left {
         display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
         min-width: 0;
       }
-      .status-top .status-code { margin-left: auto; flex: 0 0 auto; align-self: flex-start; }
+      .status-top .status-code { flex: 0 0 auto; align-self: flex-start; }
       .statusbar #syncWarn { grid-column: 1 / -1; grid-row: 3; }
       .statusbar #syncWarn:empty { display: none; }
       .status-code {
-        font-family: var(--led-font); letter-spacing: .22em; font-weight: 400;
+        /* game code in the header (e.g. VFMZ): 1.3x the base size */
+        font-family: var(--led-font); font-size: 1.3rem; letter-spacing: .22em; font-weight: 400;
         background: #0d0503; border: 1.5px solid #3a3f47; border-radius: 6px; padding: 1px 10px;
         color: #ff4a33; text-shadow: 0 0 6px rgba(255, 62, 32, .9);
         box-shadow: inset 0 0 10px rgba(0, 0, 0, .85);
       }
-      .turn-line { font-weight: 800; font-size: 1.68rem; line-height: 1.3; }
+      .turn-line { font-weight: 800; font-size: 1.68rem; line-height: 1.2; }
       /* captain badge: inline in the turn line, between the name and 「の番です」 */
-      .turn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 0; grid-column: 1; grid-row: 4; min-width: 0; align-self: center; justify-self: start; }
+      .turn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 0; grid-column: 1; grid-row: 4; min-width: 0; align-self: start; justify-self: start; }
       .turn-row .turn-line { margin-top: 0; }
       .turn-line .t-name { color: var(--yellow); text-shadow: 0 0 10px rgba(255, 200, 31, .45); }
       .turn-line .badge { font-size: .95rem; vertical-align: middle; }
@@ -1092,7 +1118,7 @@
       .badge.gray { background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); box-shadow: none; }
       .badge.green { background: var(--green); color: #fff; border-color: #0b3d2f; box-shadow: 0 2px 0 #0b3d2f; }
       /* ---- detonator gauge: yellow -> orange -> red, skull at the end ---- */
-      .detonator { margin-top: 4px; grid-column: 1 / -1; grid-row: 5; }
+      .detonator { margin-top: 0; grid-column: 1 / -1; grid-row: 5; }
       .detonator strong { font-family: var(--head-font); font-size: 1.15rem; font-weight: 800; letter-spacing: .03em; }
       /* ---- miss readout + gauge + − ＋ steppers: one square
          detonator panel. Hazard stripe along the top edge, the
@@ -1101,9 +1127,9 @@
          keeps a fixed min-width so the panel never shifts as the
          count changes. ---- */
       .det-panel {
-        display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
         border: 2px solid #05090f; border-radius: 10px;
-        padding: 10px 14px 8px;
+        padding: 7px 11px 6px;
         background:
           repeating-linear-gradient(45deg, #f2c41c 0 10px, #14161a 10px 20px) top / 100% 5px no-repeat,
           linear-gradient(180deg, #2a3850, #141f31);
@@ -1199,19 +1225,19 @@
          player asked for: description («この3本のうち2本») on top,
          heading («黄コード：2本») in the middle, candidate chips
          centred underneath. ---- */
-      #stColors { margin: 0; flex: 1 1 auto; min-width: 0; display: flex; gap: 4px 30px; flex-wrap: wrap; justify-content: center; align-items: flex-start; max-width: none; }
+      #stColors { margin: 0; flex: 1 1 auto; min-width: 0; display: flex; gap: 2px 20px; flex-wrap: wrap; justify-content: center; align-items: flex-start; max-width: none; }
       #stColors:empty { display: none; }
       #stColors .color-group { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
       #stColors .chips { justify-content: center; margin-top: 0; align-items: center; }
-      .color-desc { font-size: .82rem; color: var(--muted); font-weight: 400; line-height: 1.25; text-align: center; white-space: nowrap; margin: 0; }
-      .color-line { font-weight: 800; font-size: 1.02rem; line-height: 1.25; letter-spacing: .02em; text-align: center; white-space: nowrap; }
+      .color-desc { font-size: .82rem; color: var(--muted); font-weight: 400; line-height: 1.15; text-align: center; white-space: nowrap; margin: 0; }
+      .color-line { font-weight: 800; font-size: 1.02rem; line-height: 1.15; letter-spacing: .02em; text-align: center; white-space: nowrap; }
       .color-line.yellow { color: var(--yellow); }
       .color-line.red { color: #ff6a5c; }
       /* narrow screens: turn banner stacks centred; inside the
          detonator row the colour info wraps onto its own full-width
          centred line instead of squeezing beside the miss controls */
       @media (max-width: 900px) {
-        .statusbar { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+        .statusbar { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
         .turn-row { grid-column: 1; grid-row: 4; justify-self: center; justify-content: center; }
         .detonator { grid-row: 5; }
         #stColors { flex: 1 1 100%; justify-content: center; }
@@ -1293,21 +1319,23 @@
       /* equipment modes (swap / ≠ token): selectable & selected tiles */
       .tile.selectable { outline: 3px solid var(--yellow); outline-offset: 2px; cursor: pointer !important; }
       .tile.selected { outline: 3px solid var(--green); outline-offset: 2px; box-shadow: 0 0 16px rgba(47, 191, 151, .65); }
-      /* pointed-at tile (turn player tapped a partner's tile):
-         yellow frame + a pointing-down finger bobbing above the
-         tile. Synced state (play.sel), so every terminal shows the
-         same frame. The finger's bob is transform-only
+      /* pointed-at tile (a player tapped a partner's tile):
+         yellow frame + a white pointing-down hand bobbing above
+         the tile (inline SVG, white fill + dark outline — the
+         same style as the white figures in the how-to). Synced
+         state (play.sel), so every terminal shows the same
+         frame. The hand's bob is transform-only
          (translateX/translateY) — no filters, no layout work —
-         and it sits in the headroom already reserved above every
-         stand for info tokens, so it never shifts a stand. */
+         and the hand floats high enough that its fingertip
+         never touches the tile, even at the bottom of the bob. */
       .tile.is-pointed { outline: 3px solid var(--yellow); outline-offset: 2px; z-index: 2; }
       .tile .point-finger {
-        position: absolute; left: 50%; bottom: calc(100% + 3px); z-index: 9;
+        position: absolute; left: 50%; bottom: calc(100% + 16px); z-index: 9;
         transform: translateX(-50%);
-        font-size: 1.35rem; line-height: 1; pointer-events: none;
-        text-shadow: 0 2px 3px rgba(0, 0, 0, .55);
+        line-height: 0; pointer-events: none;
         animation: point-bob .85s ease-in-out infinite;
       }
+      .tile .point-finger svg { width: 30px; height: auto; display: block; }
       @keyframes point-bob {
         0%, 100% { transform: translateX(-50%) translateY(0); }
         50% { transform: translateX(-50%) translateY(5px); }
@@ -1505,6 +1533,10 @@
         box-shadow: 0 0 20px rgba(232, 64, 47, .4); font-family: var(--head-font); font-size: 1.65rem; line-height: 1.45;
       }
       .banner.note { background: var(--blue-soft); border: 1.5px solid var(--blue); color: var(--ink); }
+      /* failure banner: text with the やり直す！ button on its right
+         (wraps under the text on narrow screens instead of overflowing) */
+      .banner.boom-retry { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+      .banner.boom-retry .btn { flex: 0 0 auto; }
       /* ---- modal sheet ---- */
       .sheet {
         background: linear-gradient(180deg, #16263f, #0c1626); color: var(--ink);
@@ -1664,7 +1696,7 @@
       }
       .howto .boom .b-icon { font-size: 1.9rem; line-height: 1; flex: 0 0 auto; }
       .howto .boom .hl-boom { color: #ff8d80; font-size: 1.1em; }
-      .howto .boom .boom-note { font-size: .82em; font-weight: 700; color: var(--muted); white-space: nowrap; }
+      .howto .boom .boom-note { font-size: .82em; font-weight: 700; color: var(--muted); white-space: nowrap; margin-left: .6em; }
       /* closing banner: the 66-stage challenge */
       .howto .finale {
         margin: 14px 0 0; padding: 14px;
@@ -1713,8 +1745,9 @@
       .howto .mtile.is-cut::after { content: "✂"; position: absolute; bottom: 1px; right: 3px; font-size: .72rem; }
       .howto .mtile.is-point { outline: 3px solid var(--yellow); outline-offset: 1px; }
       .howto .mtile.is-open { outline: 3px solid var(--green); outline-offset: 1px; }
-      .howto .mtile .m-point { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: .95rem; line-height: 1; }
-      .howto .fig .fig-tiles.has-point { margin-top: 20px; }
+      .howto .mtile .m-point { position: absolute; top: -31px; left: 50%; transform: translateX(-50%); line-height: 0; }
+      .howto .mtile .m-point svg { width: 19px; height: auto; display: block; }
+      .howto .fig .fig-tiles.has-point { margin-top: 34px; }
       /* mini detonator gauge inside a figure */
       .howto .fig .fig-gauge { display: inline-flex; align-items: center; gap: 3px; }
       .howto .fig .fig-gauge .g-seg { width: 20px; height: 14px; }
@@ -1913,36 +1946,49 @@
       .equip-card .e-effect {
         background: #fff; border: 1.5px solid rgba(0, 0, 0, .6); color: #191919;
       }
-      /* black band along the very bottom of the card */
-      .equip-card::after {
-        content: "⚡ 装備カード"; flex: 1 1 100%; margin-top: 2px;
-        background: #101216; color: #fff; border-radius: 8px; padding: 5px 12px;
-        font-weight: 800; font-size: .8rem; letter-spacing: .08em;
-      }
+      /* (the black "⚡ 装備カード" band that used to run along the
+         bottom of every equipment card was removed on request) */
       /* ---- personal equipment (フツーノ探知機) cards: plain
-         orange body (no watermark) with the detector illustration
-         drawn in saturated colours and bold outlines (.det-art) ---- */
+         orange body with the detector illustration as a faint
+         WATERMARK behind the text (.det-art is stretched over
+         the whole card, very low opacity, never takes pointer
+         events; the label text and the button sit on top of it
+         with position + z-index). Opacity only — no filters,
+         no animation (performance rule). ---- */
       .equip-card.detector-card {
+        position: relative;
         background: linear-gradient(180deg, #ffb03a 0%, #f68b1f 100%);
       }
       .equip-card.detector-card .det-art {
-        flex: 0 0 auto; display: flex; justify-content: center; align-items: center;
-        padding: 2px 0;
+        position: absolute; inset: 0; z-index: 0;
+        display: flex; justify-content: center; align-items: center;
+        padding: 6px; opacity: .16; pointer-events: none;
       }
       .equip-card.detector-card .det-art svg {
-        display: block; width: min(72%, 148px); height: auto;
+        display: block; width: min(94%, 210px); height: auto;
       }
-      .equip-card.detector-card::after { content: none; }
+      .equip-card.detector-card > span, .equip-card.detector-card .btn {
+        position: relative; z-index: 1;
+      }
       .equip-card.detector-card > span:not(.e-val) {
         background: transparent; box-shadow: none; padding: 2px 4px; color: #241300;
+        text-align: center;
       }
       .equip-card.detector-card > span:not(.e-val) strong { font-size: 1.05rem; color: #1c1200; }
-      .equip-card.detector-card > span:not(.e-val) .hint { color: #5a3400; }
-      /* equipment name inside the card, directly under the player label (1P) */
+      /* the example question only: underlined, at 80% of the
+         strong size above */
+      .equip-card.detector-card > span:not(.e-val) strong.det-q { font-size: calc(1.05rem * .8); text-decoration: underline; text-underline-offset: 2px; }
+      /* furigana (ruby) on the detector card's kanji */
+      .equip-card.detector-card rt { font-size: .52em; font-weight: 600; }
+      /* description text at 80% size, centred; the example now
+         reads 使用例：/ AかBは1ですか？(太字・下線・80%) / ※黄色は選べない。 */
+      .equip-card.detector-card > span:not(.e-val) .hint { color: #38200a; font-weight: 600; font-size: calc(.82rem * .8); }
+      /* equipment name inside the card, directly under the player label (1P):
+         80% of the previous clamp size, centred with the rest of the text */
       .equip-card.detector-card .det-name {
-        display: inline-block; margin-top: 4px;
-        font-family: var(--head-font); font-weight: 800; font-size: 1.35rem;
-        line-height: 1.25; color: #1c1200; letter-spacing: .03em;
+        display: inline-block; margin-top: 4px; white-space: nowrap;
+        font-family: var(--head-font); font-weight: 800; font-size: clamp(.68rem, 1.4vw, 1.08rem);
+        line-height: 1.25; color: #1c1200; letter-spacing: 0;
       }
       /* ---- Number cards: light card face, big number in the
          centre (priority panel, deck flips, M59 rows, and every
@@ -2011,16 +2057,17 @@
     <style>
       /* ============================================================
          Equipment cards: Yu-Gi-Oh-style PORTRAIT cards (tall, not
-         wide) — same orange→red design, black value tag, white
-         panels and black bottom band as before, only the shape and
-         layout change. Every card is exactly the same size
+         wide) — same orange→red design, black value tag and white
+         panels as before, only the shape and layout change. Every
+         card is exactly the same size
          (fixed width + the 59:86 trading-card aspect ratio), and
          the lists lay them out in wrapping rows: as many per row
          as fit, then onto the next row. Inside each card the
-         column runs: value tag → name panel → effect panel
-         (grows to fill; scrolls internally only if a very long
-         effect would otherwise break the uniform size) → use
-         button → black band along the bottom.
+         column runs: header row (value tag + title beside it) → status panel → effect panel
+         (grows to fill; never scrolls — fitEquipEffects()
+         shrinks the font of any card whose effect would not
+         otherwise fit in full) → use
+         button.
          ============================================================ */
       /* ALL equipment cards — personal detectors and shared
          equipment together — flow through ONE grid: exactly 5
@@ -2044,28 +2091,175 @@
       @media (max-width: 700px) {
         #equipGrid { gap: 6px; }
         #equipGrid .equip-card { padding: 5px; gap: 4px; border-radius: 10px; }
-        #equipGrid .equip-card .e-val { font-size: .9rem; padding: 1px 7px; }
+        #equipGrid .equip-card .e-val { font-size: .66rem; padding: 1px 4px; }
+        #equipGrid .equip-card .e-head .e-val { margin-right: 3px; }
+        #equipGrid .equip-card .e-name { font-size: 1.55vw; }
+        #equipGrid .equip-card .e-lock .e-padlock { width: 48px; }
         #equipGrid .equip-card > span:not(.e-val) { padding: 4px 5px; font-size: .6rem; line-height: 1.4; }
         #equipGrid .equip-card .e-effect { padding: 4px 5px; font-size: .6rem; line-height: 1.45; }
         #equipGrid .equip-card .e-timing { font-size: .55rem; padding: 0 5px; }
         #equipGrid .equip-card .btn { font-size: .6rem; padding: 5px 2px; min-height: 1.7rem; }
-        #equipGrid .equip-card::after { font-size: .55rem; padding: 3px 5px; }
         #equipGrid .equip-card.detector-card > span:not(.e-val) strong { font-size: .68rem; }
-        #equipGrid .equip-card.detector-card .det-name { font-size: .78rem; }
-        #equipGrid .equip-card.detector-card .det-art svg { width: 100%; }
+        #equipGrid .equip-card.detector-card > span:not(.e-val) strong.det-q { font-size: calc(.68rem * .8); }
+        #equipGrid .equip-card.detector-card .det-name { font-size: 1.5vw; }
+        #equipGrid .equip-card.detector-card .det-art svg { width: 96%; }
       }
       /* --- shared equip cards (numbered 1–12) --- */
-      #equipList .equip-card .e-val { order: 1; flex: 0 0 auto; align-self: flex-start; }
-      #equipList .equip-card > span:not(.e-val) { order: 2; flex: 0 0 auto; width: 100%; }
+      /* header row: value tag + card title beside it. The title
+         sits in its own column to the RIGHT of the number tag, so
+         when it wraps, the second line starts at the tag's right
+         edge — never under the tag. Its size scales with the
+         viewport, so even the longest title (9 chars) fits
+         within 2 lines at any width */
+      #equipList .equip-card .e-head { order: 1; flex: 0 0 auto; width: 100%; display: flex; align-items: flex-start; }
+      #equipList .equip-card .e-head .e-val { flex: 0 0 auto; margin-right: 6px; }
+      #equipList .equip-card .e-name {
+        flex: 1 1 auto; min-width: 0;
+        font-weight: 800; color: #1c1200; line-height: 1.25;
+        font-size: min(1.2vw, 1.05rem);
+      }
+      /* locked cards: one big padlock in the middle — a single
+         inline SVG, no filters, no animation. The overlay
+         element is only rendered while the card is locked, so
+         it disappears the moment the card unlocks. */
+      #equipList .equip-card { position: relative; }
+      .equip-card .e-lock {
+        position: absolute; inset: 0; z-index: 2; pointer-events: none;
+        border-radius: inherit; overflow: hidden;
+      }
+      .equip-card .e-lock .e-padlock {
+        position: absolute; left: 50%; top: 47%; width: min(72%, 80px); height: auto;
+        transform: translate(-50%, -50%);
+      }
+      /* timing chip (e.g. 自分のターン): the black pill sits
+         directly on the orange card — the white panel that used
+         to wrap it is gone, and with its padding gone the effect
+         panel and button below pack up by that amount */
+      #equipList .equip-card > span:not(.e-val) { order: 2; flex: 0 0 auto; width: 100%; background: transparent; box-shadow: none; border-radius: 0; padding: 0; }
       #equipList .equip-card .e-effect {
         order: 3; flex: 1 1 auto; min-height: 0; width: 100%;
-        margin: 0; overflow-y: auto; line-height: 1.5;
+        margin: 0; overflow: hidden; line-height: 1.5;
+      }
+      /* コトナルラベルの説明文中の ≠ トークン画像: 実物のトークン
+         (黄〜橙の四角に黒い ≠) の画像を文中に埋め込む。サイズは
+         em 指定なので、効果文のフォント縮小 (fitEquipEffects) に
+         連動してトークンも一緒に小さくなる */
+      #equipList .equip-card .e-effect .neq-token-img {
+        width: 1.7em; height: 1.7em; object-fit: contain;
+        vertical-align: -0.48em; margin: 0 1px;
       }
       #equipList .equip-card .btn { order: 4; flex: 0 0 auto; width: 100%; margin: 0; }
-      #equipList .equip-card::after { order: 5; flex: 0 0 auto; width: 100%; margin-top: 0; }
       /* --- personal equipment (detector) cards: same box, own design --- */
       #detectorList .equip-card > span { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
       #detectorList .equip-card .btn { flex: 0 0 auto; width: 100%; margin: 0; }
+    </style>
+    <style>
+      /* ============================================================
+         Number cards: Yu-Gi-Oh-style PORTRAIT cards — the same
+         59:86 trading-card aspect ratio as the equipment cards,
+         so a Number card finally reads as a CARD: a black name
+         plate ("NUMBER") across the top, the big number sitting
+         in a framed artwork window in the middle, and the note
+         text in a beige description box along the bottom. Every
+         Number card is the same fixed width, so rows of them
+         line up like a hand of cards; the priority (M9/M16)
+         cards get the same treatment with their order label as
+         the name plate. Constraint / challenge cards only take
+         the portrait silhouette — their own designs stay as-is.
+         Colours, gradients and shadows only — no filters, no
+         animation (performance rule).
+         ============================================================ */
+      .ms-card, .priority-card { aspect-ratio: 59 / 86; }
+      .ms-card {
+        width: 102px; flex: 0 0 auto; min-width: 0;
+        display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+        padding: 6px; border-radius: 9px;
+      }
+      /* name plate */
+      .ms-card:not(.constraint-card):not(.challenge-card)::before {
+        content: "NUMBER"; flex: 0 0 auto;
+        background: #10131a; color: #fff; border-radius: 4px;
+        font-family: var(--head-font); font-weight: 800; font-size: .6rem;
+        letter-spacing: .34em; text-indent: .34em; text-align: center;
+        padding: 2px 4px; line-height: 1.5;
+      }
+      /* artwork window with the number as the art */
+      .ms-card:not(.constraint-card):not(.challenge-card) .ms-v {
+        flex: 1 1 auto; min-height: 0;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(160deg, #fdfdff 0%, #dfe7f2 55%, #c3d2e6 100%);
+        border: 1.5px solid #10131a; border-radius: 4px;
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .65), inset 0 -10px 16px rgba(70, 100, 140, .18);
+        font-size: 2rem; line-height: 1.1; text-align: center; overflow-wrap: anywhere;
+        padding: 2px;
+      }
+      /* description box */
+      .ms-card:not(.constraint-card):not(.challenge-card) .ms-s {
+        flex: 0 0 auto; min-height: 2.3em;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(180deg, #fdf6dd, #f3e5bb);
+        border: 1.5px solid #10131a; border-radius: 4px;
+        color: #3a3220; font-size: .66rem; line-height: 1.35; text-align: center;
+        padding: 4px 5px;
+      }
+      .ms-card:not(.constraint-card):not(.challenge-card) .btn {
+        flex: 0 0 auto; width: 100%; margin: 0;
+        font-size: .64rem; line-height: 1.3; padding: 6px 3px; min-height: 1.9rem;
+      }
+      /* face-down Number card (M26): a card BACK — dark navy with
+         a diagonal weave, no name plate, dim window and box */
+      .ms-card.down {
+        background: repeating-linear-gradient(45deg, #26395a 0 9px, #1a2942 9px 18px);
+        border-color: #05090f;
+        box-shadow: 0 3px 0 #05090f, 0 5px 10px rgba(0, 0, 0, .4);
+      }
+      .ms-card.down::before { display: none; }
+      .ms-card:not(.constraint-card):not(.challenge-card).down .ms-v {
+        background: linear-gradient(160deg, #31496e, #1d2f47);
+        border-color: #05090f; color: #cfe0f4;
+        box-shadow: inset 0 0 0 2px rgba(160, 195, 235, .25);
+      }
+      .ms-card:not(.constraint-card):not(.challenge-card).down .ms-s {
+        background: #101b2e; border-color: #05090f; color: #9db1cc;
+      }
+      /* constraint / challenge cards: portrait silhouette only */
+      .ms-card.constraint-card { width: 102px; flex: 0 0 auto; min-width: 0; }
+      .ms-card.challenge-card { width: 102px; flex: 0 0 auto; min-width: 0; }
+      .ms-card.challenge-card .btn { font-size: .64rem; line-height: 1.3; padding: 6px 3px; }
+      /* ---- priority cards (M9 / M16): same portrait card ---- */
+      .priority-row { align-items: stretch; }
+      .priority-card {
+        flex: 0 0 auto; width: 112px; min-width: 0;
+        display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+        padding: 6px; border-radius: 9px; text-align: center;
+      }
+      /* order label as the black name plate */
+      .priority-card .pc-order {
+        background: #10131a; color: #fff; border-radius: 4px;
+        font-size: .68rem; letter-spacing: .14em; padding: 2px 4px; line-height: 1.5;
+      }
+      /* artwork window */
+      .priority-card .pc-val {
+        flex: 1 1 auto; min-height: 0;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(160deg, #fdfdff 0%, #dfe7f2 55%, #c3d2e6 100%);
+        border: 1.5px solid #10131a; border-radius: 4px;
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .65), inset 0 -10px 16px rgba(70, 100, 140, .18);
+        font-size: 2rem;
+      }
+      /* count + state form one description box */
+      .priority-card .pc-count {
+        background: linear-gradient(180deg, #fdf6dd, #f6ebc6);
+        border: 1.5px solid #10131a; border-bottom: none; border-radius: 4px 4px 0 0;
+        color: #3a3220; font-size: .72rem; padding: 4px 4px 0;
+      }
+      .priority-card .pc-state {
+        background: linear-gradient(180deg, #f6ebc6, #f3e5bb);
+        border: 1.5px solid #10131a; border-top: none; border-radius: 0 0 4px 4px;
+        color: #3a3220; margin-top: -6px; padding: 0 4px 4px;
+      }
+      .priority-card.active .pc-state { color: var(--blue-dark); }
+      .priority-card.done .pc-state { color: #0b5a44; }
     </style>
   </head>
   <body>
@@ -2074,7 +2268,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日08:39</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日12:10</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -2150,7 +2344,7 @@
 
           <div class="howto">
             <h2><span class="h2-bomb" aria-hidden="true">💣</span>遊び方</h2>
-            <p class="goal">🤝 全員で協力して爆弾を解除するゲーム　💣 全員の数字を全部切れたら<span class="hl-clear">クリア！</span></p>
+            <p class="goal">🤝 全員で協力して爆弾を解除するゲーム　全部のコードを切れたら<span class="hl-clear">クリア！</span></p>
             <div class="fig" role="img" aria-label="図：数字のタイルを全部切るとクリア">
               <span class="fig-tiles">
                 <span class="mtile is-cut"><span class="m-num">3</span><span class="m-wire"></span></span>
@@ -2192,7 +2386,7 @@
               <span class="fig-group">
                 <span class="fig-tiles has-point">
                   <span class="mtile"><span class="m-num">2</span><span class="m-wire"></span></span>
-                  <span class="mtile blue is-point"><span class="m-point" aria-hidden="true">👇</span><span class="m-num">6</span><span class="m-wire"></span></span>
+                  <span class="mtile blue is-point"><span class="m-point" aria-hidden="true"><svg viewBox="0 0 44 52" aria-hidden="true" focusable="false"><path d="M14 5 H30 C33 5 35 7.5 35 11 V19.5 C38 20 39.6 22.3 39.4 25 C39.2 27.6 37.1 29 35 28.5 C36.7 29.9 36.8 32.2 35.3 33.6 C33.8 35 31.4 34.7 30.3 33 C29.4 31.7 29.3 30.1 29.6 28.7 C27.9 30.4 25.6 30.6 24 29.3 V41.5 C24 45.5 22.5 48.2 19.9 48.2 C17.3 48.2 16 45.5 16 41.5 V26.5 C13.9 28.3 11 27.9 9.3 25.7 C7.4 23.2 7.9 19.7 10.3 17.9 C11.7 16.8 13.4 16.5 14.8 17.2 Z" fill="#fff" stroke="#0b1220" stroke-width="2.6" stroke-linejoin="round"/><path d="M17.4 35.5 H22.6" fill="none" stroke="#0b1220" stroke-width="2" stroke-linecap="round"/></svg></span><span class="m-num">6</span><span class="m-wire"></span></span>
                   <span class="mtile"><span class="m-num">10</span><span class="m-wire"></span></span>
                 </span>
                 <span class="fig-label mate">仲間のタイル</span>
@@ -2261,7 +2455,7 @@
             </div>
             <div class="act solo">
               <span class="act-head">✂️ 単独解除</span><br>
-              同じ数字の残り全部が自分の手札にあるとき　まとめて切れます
+              同じ数字の青コードを4本全部あれば1ターンで全部切れる。数字が2本切断済みで、残り2本を持っていれば全部切れる。スタンド2台持ちの場合、それぞれのスタンドから1本ずつ選んで単独切断できる（その数値の未切断の残りが、今切ろうとする2本／4本だけのとき）。同じ数値を3本持っている場合は単独切断できない（コードは常に2本または4本ずつ切断される）。
               <div class="fig" role="img" aria-label="図：同じ数字が自分の手札に全部そろったらまとめて切れる">
                 <span class="fig-group">
                   <span class="fig-tiles">
@@ -2283,10 +2477,34 @@
                   <span class="fig-label">✂️ まとめて切れる</span>
                 </span>
               </div>
+              <div class="fig" role="img" aria-label="図：同じ数字が2本すでに切れていて、残りの2本が自分の手札にあるとき、その2本を自分1人で切れる">
+                <div class="scene">
+                  <span class="fig-group">
+                    <span class="fig-tiles">
+                      <span class="mtile is-cut"><span class="m-num">5</span><span class="m-wire"></span></span>
+                      <span class="mtile is-cut"><span class="m-num">5</span><span class="m-wire"></span></span>
+                    </span>
+                    <span class="fig-label">すでに切れた2本</span>
+                  </span>
+                  <span class="scene-arrow" aria-hidden="true">➜</span>
+                  <span class="pfig">
+                    <svg viewBox="0 0 86 78" aria-hidden="true" focusable="false"><circle cx="43" cy="13" r="10" fill="#fff" stroke="#0b1220" stroke-width="2.2"/><circle cx="39.5" cy="12" r="1.6" fill="#0b1220"/><circle cx="46.5" cy="12" r="1.6" fill="#0b1220"/><path d="M39 17 Q43 20 47 17" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><path d="M29 70 L31 38 Q31 24 43 24 Q55 24 55 38 L57 70 Z" fill="#fff" stroke="#0b1220" stroke-width="2.2" stroke-linejoin="round"/><path d="M31 36 L22 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M31 36 L22 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M55 36 L64 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M55 36 L64 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="0" y="34" width="24" height="34" rx="5" fill="#1668c4" stroke="#0b1220" stroke-width="2.2"/><text x="12" y="57" text-anchor="middle" font-family="monospace" font-size="19" font-weight="900" fill="#fff">5</text><path d="M4 61 L7 58 L10 61 L13 58 L16 61 L19 58 L21 61" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="62" y="34" width="24" height="34" rx="5" fill="#1668c4" stroke="#0b1220" stroke-width="2.2"/><text x="74" y="57" text-anchor="middle" font-family="monospace" font-size="19" font-weight="900" fill="#fff">5</text><path d="M66 61 L69 58 L72 61 L75 58 L78 61 L81 58 L83 61" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="p-name me">自分（残り2本を持ってる）</span>
+                  </span>
+                  <span class="scene-arrow" aria-hidden="true">➜</span>
+                  <span class="scene-result">
+                    <span class="fig-tiles">
+                      <span class="mtile is-cut"><span class="m-num">5</span><span class="m-wire"></span></span>
+                      <span class="mtile is-cut"><span class="m-num">5</span><span class="m-wire"></span></span>
+                    </span>
+                  </span>
+                </div>
+                <p class="branch-foot">✂️ 残りの2本を 自分1人で切れる！</p>
+              </div>
             </div>
             <div class="boom">
               <span class="b-icon" aria-hidden="true">⚠️</span>
-              <span><span id="howtoMissNum">5</span>回ミスしたら<span class="hl-boom">💥爆発して失敗</span>です…<span class="boom-note">(ミス回数は人数+1)</span></span>
+              <span><span id="howtoMissNum">5</span>回*ミスしたら<span class="hl-boom">💥爆発して失敗</span>です…<span class="boom-note">(※ミス回数は人数+1)</span></span>
             </div>
             <div class="fig" role="img" aria-label="図：起爆装置のゲージが最後まで進むと爆発">
               <span class="fig-gauge" aria-hidden="true">
@@ -2410,7 +2628,8 @@
           <div class="outcome-row">
             <button type="button" class="btn success" id="winBtn">切断成功！</button>
             <button type="button" class="btn danger" id="boomBtn">爆発した…</button>
-            <button type="button" class="btn" id="retryBtn">やり直し</button>
+            <button type="button" class="btn" id="retryBtn">やり直す！</button>
+            <button type="button" class="btn debug-btn" id="debugBtn">デバッグ</button>
             <button type="button" class="btn ghost" id="backBtn">ホームに戻る</button>
           </div>
         </div>
@@ -2726,7 +2945,7 @@
     MISSIONS.forEach(function (m) { if (TOOL_NOTES[m.id]) m.rules = (m.rules ? m.rules + "" : "") + TOOL_NOTES[m.id]; });
     /* 装備の差し替え指定があるミッション: その値の装備を引いたら
        交換するルールのため、配布時に未使用の値へ自動で差し替える
-       （6人以上は情報装備のみの専用デッキなので対象外）。 */
+       （全人数共通）。 */
     var EQUIP_BAN = { M10: [11], M20: [2], M35: [2], M26: [10], M27: [7], M44: [10], M45: [10, 11], M46: [7], M47: [10], M49: [10], M52: [1, 12], M53: [6, 9], M54: [10], M56: [10], M57: [10], M58: [4, 7], M59: [10], M63: [10], M64: [10], M65: [10] };
     /* 手番が時計回りでないミッション（宣言した人が手番を取る） */
     function isFreeTurnMission() { return setup.mission === "M10" || setup.mission === "M45"; }
@@ -3481,29 +3700,22 @@
       // FAQ, M3 (blueMax 10) excludes equipment 11 and 12 from the
       // draw. Building the pool from blueMax applies that rule to
       // M3 and leaves blueMax-12 missions drawing from 1..12 as before.
-      // 6+ players: the total is still exactly one card per player,
-      // but the deck is built only from the information cards —
-      // 3 ミッツケル探知機, 4 ヒント付箋, 5 スーパー探知機, 8 なんでもレーダー —
-      // each included once, with the remaining slots filled by second
-      // copies of information cards (6 players: 2 of them doubled,
-      // 7 players: 3 doubled, 8 players: all 4 doubled). No other
-      // equipment values are included at 6+ players.
+      // Every player count (6〜8人を含む) draws one card per player
+      // from the SAME normal pool (1..blueMax), exactly like 2〜5人:
+      // 情報系4種だけに限定しない。プールが人数より少ない
+      // ミッション (blueMax < 人数) では、シャッフル済みプールを
+      // もう一周使って人数分そろえる。
       // Unlock condition and once-per-card use stay exactly as before.
       var equip = [];
       if (cfg.equip) {
         var equipPool = [];
         for (var ev = 1; ev <= cfg.blueMax; ev++) equipPool.push(ev);
         var vals = shuffled(equipPool, rng);
-        if (setup.players >= 6) {
-          var INFO_EQUIP = [3, 4, 5, 8].filter(function (v) { return v <= cfg.blueMax; });
-          var deckVals = INFO_EQUIP.slice();
-          var dupOrder = shuffled(INFO_EQUIP.slice(), rng);
-          var extraCopies = Math.min(INFO_EQUIP.length, Math.max(0, setup.players - INFO_EQUIP.length));
-          for (var di = 0; di < extraCopies; di++) deckVals.push(dupOrder[di]);
-          deckVals = shuffled(deckVals, rng);
-          deckVals.forEach(function (v) { equip.push({ value: v, used: false }); });
-        } else {
-          for (var e = 0; e < setup.players; e++) equip.push({ value: vals[e], used: false });
+        if (vals.length) {
+          for (var e = 0; e < setup.players; e++) {
+            if (e > 0 && e % vals.length === 0) vals = vals.concat(shuffled(equipPool, rng));
+            equip.push({ value: vals[e], used: false });
+          }
         }
       }
       // 装備の差し替え指定 (EQUIP_BAN): 指定値の装備は未使用の値へ
@@ -3515,7 +3727,7 @@
         // (下の support 生成と同じ式) から導くので配布は変わらない。
         banList = [shuffled(supPool(), makeRng(seedStr + "|M11NC"))[0]];
       }
-      if (banList && setup.players < 6) {
+      if (banList) {
         var usedVals = {};
         equip.forEach(function (e) { usedVals[e.value] = true; });
         equip.forEach(function (e) {
@@ -3685,6 +3897,14 @@
       '<text x="110" y="23" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="800" fill="#ffffff">×2</text>' +
       '</g>' +
       '</svg>';
+    /* 南京錠のイラスト (未開放の装備カードの中央に大きく表示する)。
+       金色の本体＋銀のシャックル。フィルター不使用。 */
+    var PADLOCK_SVG =
+      '<svg class="e-padlock" viewBox="0 0 48 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<path d="M15 25 V17 a9 9 0 0 1 18 0 V25" fill="none" stroke="#aeb9c8" stroke-width="6"/>' +
+      '<rect x="8" y="24" width="32" height="27" rx="6" fill="#f2c41c" stroke="#7a5b00" stroke-width="2.5"/>' +
+      '<circle cx="24" cy="34" r="4.2" fill="#331b00"/>' +
+      '<rect x="22.1" y="35" width="3.8" height="8.5" rx="1.9" fill="#331b00"/></svg>';
     var EQUIP_INFO = {
       1:  { name: "コトナルラベル", timing: "いつでも",
             effect: "隣り合う数字の違う2本のコードの前に「≠」トークンを置く。片方は切断済みでもよい。黄2本・赤2本は不可。" },
@@ -3723,6 +3943,7 @@
         turnCooldownUntil: 0, // auto-advance cooldown deadline (ms epoch, synced): no auto-advance before this time
         lastCut: null, lastCutStamp: 0, // 直前の切断 {player, key} (key: "B<値>" / 黄は全て "Y") — 2人での切断のペア判定用に同期する。ペア成立・他の操作で null に戻る
         hintExempt: false, hintExemptStamp: 0, // ヒント付箋: while true, the NEXT 公開 (info false->true) is exempt from the auto-miss and consumes the flag (synced, stamp-aware like safe)
+        debugUnlock: false, debugUnlockStamp: 0, // デバッグボタン: while true, ALL equipment cards count as unlocked (equipUnlocked() returns true for every slot). Synced, stamp-aware like hintExempt; reset per attempt via freshPlay()
         timerEndsAt: 0, timerLeftMs: missionTimerMs(), timerRunning: false, timerStamp: 0, // M10制限時間タイマー: endsAt=計測中の終了時刻(epoch ms) / leftMs=停止中の残り / running / timerStamp=変更スタンプ（同期用、stamp方式）
         ms: null, msStamp: 0, // M11-66ミッション補助状態 (Numberカードの山・酸素・Nano・制約など)。中身は freshMs()、同期はタイマーと同じ stamp 方式
         swBase: 0, swStartAt: 0, swRunning: false, swStamp: 0, // M30ストップウォッチ: base=停止中の累計ms / startAt=計測中の開始時刻 / running / swStamp=変更スタンプ
@@ -3754,32 +3975,45 @@
     function stampLastCut() { play.lastCutStamp = nextStamp(play.lastCutStamp); }
     function clearLastCut() { if (play.lastCut) { play.lastCut = null; stampLastCut(); } }
     /* ---------- タイル選択の視覚表示（指さし） ----------
-       自分のターンに仲間のタイルをタップすると、そのタイルが
-       「選択中」になる（黄色枠＋👇）。選択はあくまで表示であり、
-       公開／切断などの既存操作の流れには一切干渉しない。
+       仲間のタイルをタップすると、そのタイルが「選択中」になる
+       （黄色枠＋白い手）。選択はあくまで表示であり、公開／切断
+       などの既存操作の流れには一切干渉しない。
        状態は play.sel {tile, by} + selStamp で、lastCut と同じ
        stamp 方式で MQTT 同期する: 付け替えも解除（null）も
        スタンプを進めて送るので、全端末で同じ枠が見え、古い
-       スナップショットで巻き戻ることはない。 */
+       スナップショットで巻き戻ることはない。
+       【出る／出ないの条件は isPointableTile() の1か所に統一】
+       以前は「指せる条件」と「表示する条件」が別々に書かれ、
+       表示側にだけ手番チェック（sel.by === play.turn）と
+       装備／特殊モード中の非表示が付いていたため、タップして
+       も無反応な時（自分の手番でない時）と、選択済みなのに
+       枠と手が消える時（手番の同期ずれ・モード開始時）が
+       あった。今は: 誰の手番でも、未解決の仲間タイルなら
+       いつでも指せて、選択中は常に枠＋手をセットで表示する。
+       消えるのは「もう一度タップで解除」「手番が移った時
+       （clearSelection が同期付きで解除）」「対象タイルが
+       公開・切断・安全化で解決済みになった時」だけ。 */
     function stampSel() { play.selStamp = nextStamp(play.selStamp); }
     function clearSelection() { if (play && play.sel) { play.sel = null; stampSel(); } }
-    // そのタイルが今「選択中」として表示されるべきか。
-    // 手番が指した人から移った場合と、対象タイルが公開（info）・
-    // 切断（cut）・安全化（safe）された場合は、保存された選択が
-    // 残っていても表示しない（＝自然に解除される）。
-    function isSelectedTile(tile) {
-      if (!play || !play.sel || play.sel.tile !== tile.id) return false;
-      if (play.sel.by !== play.turn) return false;
-      if (specialMode || equipMode) return false;
+    // 指さしできる（＝選択表示を出せる）タイルの唯一の判定:
+    // まだ公開（info）・切断（cut）・安全化（safe）されていない
+    // 未解決のタイルだけ。タップ側・表示側・カーソル側は全部
+    // この関数を通すので、条件がずれることはない。
+    function isPointableTile(tile) {
       var o = tileState(tile);
       return !o.cut && !o.info && !o.safe;
     }
+    // そのタイルが今「選択中」として表示されるべきか:
+    // 選択が付いていて、タイルがまだ未解決なら常に表示する
+    // （手番やモードで隠したりしない — 枠と手は必ずセット）。
+    function isSelectedTile(tile) {
+      if (!play || !play.sel || play.sel.tile !== tile.id) return false;
+      return isPointableTile(tile);
+    }
     function handleTileSelect(si, ti) {
       if (!play || play.outcome) return;
-      if (play.turn !== setup.me) return; // 自分のターンだけ指せる
       var tile = game.stands[si].tiles[ti];
-      var o = tileState(tile);
-      if (o.cut || o.info || o.safe) return; // 解決済みのタイルは指さない
+      if (!isPointableTile(tile)) return; // 解決済みのタイルは指さない
       if (play.sel && play.sel.tile === tile.id && play.sel.by === setup.me) {
         play.sel = null; stampSel(); // 同じタイルをもう一度タップで解除
       } else {
@@ -3809,6 +4043,7 @@
     // the broker's retained message) can never roll the count back.
     function stampMiss() { play.missStamp = nextStamp(play.missStamp); }
     function stampHintExempt() { play.hintExemptStamp = nextStamp(play.hintExemptStamp); }
+    function stampDebugUnlock() { play.debugUnlockStamp = nextStamp(play.debugUnlockStamp); }
     /* ---------- M10 countdown timer ---------- */
     function missionTimerMs() { return setup.mission === "M10" ? (setup.players === 2 ? 12 : 15) * 60 * 1000 : 0; }
     function stampTimer() { play.timerStamp = nextStamp(play.timerStamp); }
@@ -3906,6 +4141,7 @@
     /* 装備の解放判定 (ミッション別)。prog = progress() の結果。 */
     function equipUnlocked(idx, prog) {
       var eq = game.equip[idx]; if (!eq) return false;
+      if (play && play.debugUnlock) return true; // デバッグボタン: 全装備を解放
       if (setup.mission === "M12") {
         var nc = game.support && game.support.equipNc ? game.support.equipNc[idx] : null;
         return (prog.blue[eq.value] || 0) >= 2 && (nc === null || (prog.blue[nc] || 0) >= 2);
@@ -3915,18 +4151,6 @@
       if (setup.mission === "M39") return false; // M39 (公式): 装備カードをボード上に置かない
       if (setup.mission === "M18" && eq.value === 8) return true; // BAT-RADARは常時使用可能
       return (prog.blue[eq.value] || 0) >= 2;
-    }
-    function equipLockedText(idx, prog) {
-      var eq = game.equip[idx];
-      if (setup.mission === "M12") {
-        var nc = game.support && game.support.equipNc ? game.support.equipNc[idx] : null;
-        return "🔒 未解放（値" + eq.value + " をあと " + Math.max(0, 2 - (prog.blue[eq.value] || 0)) + " 本" +
-          (nc !== null ? "＋Number " + nc + " をあと " + Math.max(0, 2 - (prog.blue[nc] || 0)) + " 本" : "") + "切ると使えます）";
-      }
-      if (setup.mission === "M15") return "🔒 未解放（Numberカードの値が揃うと左から解放されます）";
-      if (setup.mission === "M23") return "🔒 未解放（特殊アクション実行後に解放されます）";
-      if (setup.mission === "M39") return "🔒 使用不可（M39：装備カードをボード上に置きません）";
-      return "🔒 未解放（" + eq.value + " のコードをあと " + (2 - (prog.blue[eq.value] || 0)) + " 本切ると使えます）";
     }
     /* M15 (公式のめくり順序): 表向きのNumberカードの値の4本が
        すべて切断されたとき、装備カードのうち1枚を表向きにし、
@@ -4306,7 +4530,7 @@
         attempt: activeAttempt, names: remoteNames,
         turn: play.turn, miss: play.miss, outcome: play.outcome,
         noRepeat: typeof play.noRepeat === "number" ? play.noRepeat : -1,
-        sel: play.sel, lastCut: play.lastCut, hintExempt: !!play.hintExempt,
+        sel: play.sel, lastCut: play.lastCut, hintExempt: !!play.hintExempt, debugUnlock: !!play.debugUnlock,
         own: play.own, swaps: play.swaps, neq: play.neqPairs, eq: play.eqPairs,
         equipUsed: game.equip.map(function (e) { return !!e.used; }),
         detectorUsed: play.detectorUsed, ms: play.ms || null,
@@ -4631,7 +4855,7 @@
         if (sh.safe) cls2 += " is-safe";
         cls2 += modeCls;
         b.className = cls2;
-        var canPoint = play && play.turn === setup.me && !play.outcome && !sh.cut && !sh.info && !sh.safe;
+        var canPoint = play && !play.outcome && isPointableTile(tile);
         b.style.cursor = specialMode || canPoint || modeCls.indexOf("selectable") >= 0 || modeCls.indexOf("selected") >= 0 ? "pointer" : "default";
         b.addEventListener("click", function () {
           if (specialMode) { handleSpecialTileClick(si, ti); return; }
@@ -4662,7 +4886,7 @@
       if (specialMode && specialMode.picks.indexOf(tile.id) !== -1) b.classList.add("selected");
       if (!mine && isSelectedTile(tile)) {
         b.classList.add("is-pointed");
-        var pf = document.createElement("span"); pf.className = "point-finger"; pf.setAttribute("aria-hidden", "true"); pf.textContent = "👇";
+        var pf = document.createElement("span"); pf.className = "point-finger"; pf.setAttribute("aria-hidden", "true"); pf.innerHTML = "<svg viewBox=\"0 0 44 52\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M14 5 H30 C33 5 35 7.5 35 11 V19.5 C38 20 39.6 22.3 39.4 25 C39.2 27.6 37.1 29 35 28.5 C36.7 29.9 36.8 32.2 35.3 33.6 C33.8 35 31.4 34.7 30.3 33 C29.4 31.7 29.3 30.1 29.6 28.7 C27.9 30.4 25.6 30.6 24 29.3 V41.5 C24 45.5 22.5 48.2 19.9 48.2 C17.3 48.2 16 45.5 16 41.5 V26.5 C13.9 28.3 11 27.9 9.3 25.7 C7.4 23.2 7.9 19.7 10.3 17.9 C11.7 16.8 13.4 16.5 14.8 17.2 Z\" fill=\"#fff\" stroke=\"#0b1220\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><path d=\"M17.4 35.5 H22.6\" fill=\"none\" stroke=\"#0b1220\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>";
         b.appendChild(pf);
         b.setAttribute("aria-label", b.getAttribute("aria-label") + "（選択中）");
       }
@@ -4772,6 +4996,40 @@
       html += chipsFor(game.redInfo, "赤コード：", "red", prog ? prog.redSafe : 0);
       return html;
     }
+    /* ---------- 装備カード効果文のフィット (装備1〜12) ----------
+       装備カードは全て同じ大きさで効果文パネルの高さも固定。
+       全文がスクロールなしで読めるよう、はみ出すカードだけ
+       フォントを段階的に小さくする。収まっているカードは元の
+       サイズのまま。renderPlay の最後と画面リサイズ時に呼ぶ。 */
+    function fitEquipEffects() {
+      var els = document.querySelectorAll("#equipList .equip-card .e-effect");
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        el.style.fontSize = "";
+        el.style.lineHeight = "";
+        el.style.padding = "";
+        if (!el.clientHeight || !el.clientWidth) continue;
+        var base = parseFloat(window.getComputedStyle(el).fontSize) || 14;
+        var size = base;
+        var guard = 0;
+        /* 収まるまで縮小を続ける (下限は実質なし: 4pxまで)。
+           途中から行間と余白も詰めて、全文がパネル内に収まる
+           ことを優先する。切り捨てはしない。 */
+        while ((el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) && size > 4 && guard < 200) {
+          size -= size > 8 ? 0.5 : 0.25;
+          el.style.fontSize = size + "px";
+          if (size < base * 0.75) el.style.lineHeight = "1.35";
+          if (size < base * 0.6) { el.style.lineHeight = "1.25"; el.style.padding = "3px 4px"; }
+          if (size < base * 0.45) { el.style.lineHeight = "1.18"; el.style.padding = "2px 3px"; }
+          guard++;
+        }
+      }
+    }
+    var equipFitTimer = 0;
+    window.addEventListener("resize", function () {
+      if (equipFitTimer) clearTimeout(equipFitTimer);
+      equipFitTimer = setTimeout(fitEquipEffects, 120);
+    });
     function renderPlay() {
       // Skip the full board rebuild when nothing renderPlay()
       // displays has changed since the last completed render
@@ -4804,7 +5062,7 @@
       if (playerRemaining(turnP) === 0) turnHtml += " <span class='badge gray'>手札なし→スキップ</span>";
       $("stTurn").innerHTML = turnHtml;
       $("stTurn").className = "turn-line" + (isMyTurn ? " mine" : "");
-      $("retryBtn").textContent = "やり直し";
+      $("retryBtn").textContent = "やり直す！";
       // detonator
       var pips = "<span class='gauge' role='img' aria-label='起爆ダイヤル " + play.miss + " / " + setup.missMax + "'>";
       for (var i = 1; i <= setup.missMax; i++) {
@@ -4837,8 +5095,8 @@
       if (dv) dv.classList.toggle("on", setup.mission !== "M53" && !play.outcome && play.miss === setup.missMax - 1);
       // outcome
       var oa = $("outcomeArea"); oa.innerHTML = "";
-      if (play.outcome === "win") { oa.innerHTML = "<div class='banner win'>ミッション成功！ 全コード切断おつかれさま。次のミッションへ進めます。" + nextMissionBtnHtml() + "</div>"; attachNextMissionBtn(oa); }
-      else if (play.outcome === "boom") oa.innerHTML = "<div class='banner boom'>爆発…ミッション失敗。同じミッションを最初からやり直そう。</div>";
+      if (play.outcome === "win") { var nxWin = nextMissionEntry(); oa.innerHTML = "<div class='banner win'>" + (nxWin ? "ミッション成功！次は " + escHtml(nxWin.id) + " です。" : "ミッション成功！") + nextMissionBtnHtml() + "</div>"; attachNextMissionBtn(oa); }
+      else if (play.outcome === "boom") { oa.innerHTML = "<div class='banner boom boom-retry'><span>爆発…ミッション失敗。</span>" + retryBannerBtnHtml() + "</div>"; attachRetryBannerBtn(oa); }
       else if (play.miss >= setup.missMax && setup.mission !== "M53") oa.innerHTML = "<div class='banner boom'>起爆ダイヤルが最後のスペースに到達…爆発・ミッション失敗。</div>";
       // equipment interaction mode banner (local mode, visible until done/cancelled)
       var ema = $("equipModeArea");
@@ -5077,11 +5335,8 @@
       else {
         ep.classList.remove("hidden");
         var el = $("equipList"); el.innerHTML = "";
-        var equipTotals = {}, equipSeen = {};
-        game.equip.forEach(function (e2) { equipTotals[e2.value] = (equipTotals[e2.value] || 0) + 1; });
+        /* no copy-number labels (（1枚目）etc.) on equip cards */
         game.equip.forEach(function (eq, idx) {
-          equipSeen[eq.value] = (equipSeen[eq.value] || 0) + 1;
-          var copyLabel = equipTotals[eq.value] > 1 ? "（" + equipSeen[eq.value] + "枚目）" : "";
           var cutCount = prog.blue[eq.value] || 0;
           var unlocked = equipUnlocked(idx, prog);
           // 公式の使用禁止: M14の新人 (装備9 万能氷) / M17のセルジオ
@@ -5099,16 +5354,39 @@
           if (setup.mission === "M12" && game.support && game.support.equipNc) {
             ncNote = " <span class='e-timing'>Number " + game.support.equipNc[idx] + "（解放には " + game.support.equipNc[idx] + " も2本必要）</span>";
           }
-          if (setup.mission === "M15") ncNote = " <span class='e-timing'>裏向きの装備 " + (idx + 1) + "枚目</span>";
           var faceDown15 = setup.mission === "M15" && !unlocked && !eq.used;
+          /* header row: the value tag with the card title in a
+             column to its right (wrapped lines start at the
+             tag's right edge, never under the tag) */
+          var head = document.createElement("div"); head.className = "e-head";
+          head.appendChild(val);
+          var nameEl = document.createElement("span"); nameEl.className = "e-name";
+          nameEl.textContent = faceDown15 ? "？？？（裏向きの装備）" : (info ? info.name : "装備カード " + (idx + 1));
+          /* forced two-line titles (requested breaks): 装備1
+             コトナル／ラベル, 装備2 イレカエ／レシーバー, 装備3
+             ミッツケル／探知機, 装備5 スーパー／探知機,
+             装備8 なんでも／レーダー, 装備11 いつでも／コーヒー,
+             装備12 イコール／ラベル, 裏向き (M15) ？？？／（裏向きの装備） */
+          if (faceDown15) nameEl.innerHTML = "？？？<br>（裏向きの装備）";
+          if (!faceDown15 && eq.value === 1) nameEl.innerHTML = "コトナル<br>ラベル";
+          if (!faceDown15 && eq.value === 2) nameEl.innerHTML = "イレカエ<br>レシーバー";
+          if (!faceDown15 && eq.value === 3) nameEl.innerHTML = "ミッツケル<br>探知機";
+          if (!faceDown15 && eq.value === 5) nameEl.innerHTML = "スーパー<br>探知機";
+          if (!faceDown15 && eq.value === 8) nameEl.innerHTML = "なんでも<br>レーダー";
+          if (!faceDown15 && eq.value === 11) nameEl.innerHTML = "いつでも<br>コーヒー";
+          if (!faceDown15 && eq.value === 12) nameEl.innerHTML = "イコール<br>ラベル";
+          head.appendChild(nameEl);
+          /* status panel under the header: timing chip + notes +
+             使用済み only (no 使用可能 label). Locked cards show NO lock text —
+             the padlock overlay (.e-lock) says it. */
+          var statusText = (eq.used ? "使用済み" : "") + (useBlocked ? "（" + useBlocked + "）" : "");
           var txt = document.createElement("span");
-          txt.innerHTML = "<strong>" + (faceDown15 ? "？？？（裏向きの装備）" : info ? escHtml(info.name) : "装備カード " + (idx + 1)) + copyLabel + "</strong>" +
-            (!faceDown15 && info ? " <span class='e-timing'>" + escHtml(info.timing) + "</span>" : "") + ncNote +
-            "<br><span class='hint' style='margin:0;'>" +
-            (eq.used ? "使用済み" : unlocked ? "使用可能 ✓" : equipLockedText(idx, prog)) + (useBlocked ? "（" + useBlocked + "）" : "") + "</span>";
+          txt.innerHTML =
+            (!faceDown15 && info ? "<span class='e-timing'>" + escHtml(info.timing) + "</span>" : "") + ncNote +
+            (statusText ? "<br><span class='hint' style='margin:0;'>" + statusText + "</span>" : "");
           var btn = document.createElement("button");
           btn.type = "button"; btn.className = "btn" + (eq.used ? "" : " primary");
-          btn.textContent = eq.used ? "未使用に戻す" : (equipMode && equipMode.equipIdx === idx ? "キャンセル" : "このカードを使う");
+          btn.textContent = eq.used ? "未使用に戻す" : (equipMode && equipMode.equipIdx === idx ? "キャンセル" : "カードを使う");
           btn.disabled = (!eq.used && !unlocked) || !!useBlocked;
           btn.style.marginLeft = "auto";
           btn.addEventListener("click", function () {
@@ -5144,12 +5422,34 @@
             }
             publishAndRender();
           });
-          card.appendChild(val); card.appendChild(txt); card.appendChild(btn);
+          card.appendChild(head); card.appendChild(txt); card.appendChild(btn);
           if (info && !faceDown15) {
             var eff = document.createElement("div");
             eff.className = "e-effect";
-            eff.textContent = info.effect;
+            if (eq.value === 1) {
+              /* コトナルラベル: 「≠」の部分は文字ではなく、実際の
+                 ≠ トークンの画像 (data:image/png;base64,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) で示す */
+              var neqParts = info.effect.split("「≠」");
+              eff.appendChild(document.createTextNode(neqParts[0]));
+              var neqImg = document.createElement("img");
+              neqImg.className = "neq-token-img";
+              neqImg.src = "data:image/png;base64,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";
+              neqImg.alt = "≠トークン";
+              eff.appendChild(neqImg);
+              eff.appendChild(document.createTextNode(neqParts.length > 1 ? neqParts[1] : ""));
+            } else {
+              eff.textContent = info.effect;
+            }
             card.appendChild(eff);
+          }
+          /* locked (unusable) cards show one big padlock; the
+             overlay is only rendered while locked, so unlocking
+             a card makes it disappear */
+          if (!unlocked && !eq.used) {
+            var lk = document.createElement("div");
+            lk.className = "e-lock"; lk.setAttribute("aria-hidden", "true");
+            lk.innerHTML = PADLOCK_SVG;
+            card.appendChild(lk);
           }
           el.appendChild(card);
         });
@@ -5168,10 +5468,10 @@
             var noDet34 = setup.mission === "M34" && !ensureMs().weakSolved;
             var detBlocked = sergioDet || noDet27 || lazyDet || noDet34;
             var t = document.createElement("span");
-            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='det-name'>フツーノ探知機</span><br><span class='hint' style='margin:0;'>" + (m58 ? "手番ごとに使用可（M58：回数制限なし・電池切れなし）" : play.detectorUsed[p] ? "使用済み" : "例「AかBは1ですか？」ができる。黄は選べない。") + (sergioDet ? "（セルジオはフツーノ探知機を使えません）" : "") + (noDet27 ? "（M27：このミッションでは全員フツーノ探知機を持っていません）" : "") + (lazyDet ? "（ラジネス隊長はフツーノ探知機を持ちません）" : "") + (noDet34 ? "（M34：キャラクターカードが隠されているあいだは個人装備を持っていません）" : "") + "</span>";
+            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<br><span class='det-name'>フツーノ<ruby>探知機<rt>たんちき</rt></ruby></span><br><span class='hint' style='margin:0;'>" + (m58 ? "<ruby>手番<rt>てばん</rt></ruby>ごとに<ruby>使用<rt>しよう</rt></ruby><ruby>可<rt>か</rt></ruby>（M58：<ruby>回数<rt>かいすう</rt></ruby><ruby>制限<rt>せいげん</rt></ruby>なし・<ruby>電池<rt>でんち</rt></ruby><ruby>切<rt>ぎ</rt></ruby>れなし）" : play.detectorUsed[p] ? "<ruby>使用<rt>しよう</rt></ruby><ruby>済<rt>ず</rt></ruby>み" : "<ruby>使用<rt>しよう</rt></ruby><ruby>例<rt>れい</rt></ruby>：<br><strong class='det-q'>AかBは1ですか？</strong><br>※<ruby>黄色<rt>きいろ</rt></ruby>は<ruby>選<rt>えら</rt></ruby>べない。") + (sergioDet ? "（セルジオはフツーノ<ruby>探知機<rt>たんちき</rt></ruby>を<ruby>使<rt>つか</rt></ruby>えません）" : "") + (noDet27 ? "（M27：このミッションでは<ruby>全員<rt>ぜんいん</rt></ruby>フツーノ<ruby>探知機<rt>たんちき</rt></ruby>を<ruby>持<rt>も</rt></ruby>っていません）" : "") + (lazyDet ? "（ラジネス<ruby>隊長<rt>たいちょう</rt></ruby>はフツーノ<ruby>探知機<rt>たんちき</rt></ruby>を<ruby>持<rt>も</rt></ruby>ちません）" : "") + (noDet34 ? "（M34：キャラクターカードが<ruby>隠<rt>かく</rt></ruby>されているあいだは<ruby>個人<rt>こじん</rt></ruby><ruby>装備<rt>そうび</rt></ruby>を<ruby>持<rt>も</rt></ruby>っていません）" : "") + "</span>";
             var b = document.createElement("button");
             b.type = "button"; b.className = "btn" + (play.detectorUsed[p] ? "" : " primary");
-            b.textContent = play.detectorUsed[p] ? "未使用に戻す" : "このカードを使う";
+            b.textContent = play.detectorUsed[p] ? "未使用に戻す" : "カードを使う";
             b.style.marginLeft = "auto";
             if (detBlocked && p === setup.me && !play.detectorUsed[p]) b.disabled = true;
             if (m58) b.classList.add("hidden");
@@ -5182,6 +5482,7 @@
           })(dp);
         }
       }
+      fitEquipEffects();
       lastRenderSig = renderSignature();
     }
 
@@ -6156,6 +6457,7 @@
         v: 1, sender: syncSenderId, seq: syncSeq, config: syncConfig,
         nameFrom: setup.me, name: setup.myName,
         attempt: play.attempt || 1, attemptStamp: play.attemptStamp || 0,
+        rtyAttempt: retryBroadcastAttempt || 0, rtyStamp: retryBroadcastStamp || 0,
         mjTo: missionJumpTo, mjStamp: missionJumpStamp,
         turn: play.turn, miss: play.miss, missStamp: play.missStamp || 0, outcome: play.outcome,
         turnCooldownUntil: play.turnCooldownUntil || 0,
@@ -6164,6 +6466,7 @@
         sel: play.sel ? { tile: play.sel.tile, by: play.sel.by } : null,
         selStamp: play.selStamp || 0,
         hintExempt: !!play.hintExempt, hintExemptStamp: play.hintExemptStamp || 0,
+        debugUnlock: !!play.debugUnlock, debugUnlockStamp: play.debugUnlockStamp || 0,
         timer: { endsAt: play.timerEndsAt || 0, leftMs: play.timerLeftMs || 0, running: !!play.timerRunning, stamp: play.timerStamp || 0 },
         msState: { ms: play.ms || null, stamp: play.msStamp || 0 },
         sw: { base: play.swBase || 0, startAt: play.swStartAt || 0, running: !!play.swRunning, stamp: play.swStamp || 0 },
@@ -6333,6 +6636,13 @@
         if (hrs > hls) { play.hintExempt = !!msg.hintExempt; play.hintExemptStamp = hrs; }
         else if (hrs === hls && msg.hintExempt) play.hintExempt = true;
       }
+      // デバッグ全解放フラグ: stamp merge, same scheme as hintExempt.
+      if (typeof msg.debugUnlockStamp === "number" || typeof msg.debugUnlock === "boolean") {
+        var drs = typeof msg.debugUnlockStamp === "number" ? msg.debugUnlockStamp : 0;
+        var dls = play.debugUnlockStamp || 0;
+        if (drs > dls) { play.debugUnlock = !!msg.debugUnlock; play.debugUnlockStamp = drs; }
+        else if (drs === dls && msg.debugUnlock) play.debugUnlock = true;
+      }
       // M11-66ミッション補助状態 (play.ms): stamp merge, same
       // scheme as the timer — 補助操作のたびにスタンプが進むので、
       // 新しいスタンプの状態が丸ごと勝ち、古いスナップショットが
@@ -6469,6 +6779,41 @@
       if (syncLastSeq[msg.sender] && typeof msg.seq === "number" && msg.seq <= syncLastSeq[msg.sender]) return; // stale
       if (typeof msg.seq === "number") syncLastSeq[msg.sender] = msg.seq;
       syncGotRemote = true;
+      /* ---- やり直し同期（専用シグナル）: 誰か1人でも「やり直す！」を
+         押すと、その端末は rtyAttempt / rtyStamp を以降の全ての同期
+         メッセージに載せ続ける（リレーした端末も同じ）。受け取った
+         端末は、config の細部（ミス上限・隊長・スタンドルール）が
+         食い違って通常マージが弾かれる場合でも、コード・ミッション・
+         人数が同じでシグナルの挑戦回数が自分より大きければ、通常
+         マージより先にその挑戦へ丸ごとやり直す。これで押した人
+         以外の全端末も必ず最初からになる。rty フィールドの無い
+         メッセージでは attempt / attemptStamp をシグナルとして使う。
+         適用後はこのメッセージの残り（新しい挑戦の状態）を下の
+         通常マージで取り込むため、処理はこのまま続行する。 ---- */
+      if (play && !$("playView").classList.contains("hidden")) {
+        var sigAttempt = (typeof msg.rtyAttempt === "number" && msg.rtyAttempt >= 1) ? Math.floor(msg.rtyAttempt)
+          : ((typeof msg.attempt === "number" && msg.attempt >= 1) ? Math.floor(msg.attempt) : 1);
+        var sigStamp = (typeof msg.rtyStamp === "number" && msg.rtyStamp > 0) ? msg.rtyStamp
+          : ((typeof msg.attemptStamp === "number") ? msg.attemptStamp : 0);
+        if (sigStamp > retrySignalStamp) {
+          if (sigAttempt <= (play.attempt || 1)) {
+            retrySignalStamp = sigStamp; // 既にその挑戦にいる: 記録だけ更新（二重に数えない）
+          } else {
+            var rp = String(msg.config || "").split("|");
+            if (rp[0] === setup.code && rp[1] === setup.mission && parseInt(rp[2], 10) === setup.players) {
+              retrySignalStamp = sigStamp;
+              retryBroadcastAttempt = sigAttempt; // リレー: 自分も送り続ける
+              retryBroadcastStamp = sigStamp;
+              applyAttemptReset(sigAttempt, sigStamp);
+              syncBase = null;
+              syncRemoteTurnSeen = {};
+              renderPlay();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              showInviteToast("仲間がやり直しました。全員で挑戦" + sigAttempt + "回目を最初から始めます");
+            }
+          }
+        }
+      }
       /* ---- 次のミッションへのジャンプ: クリア後に誰かがバナーの
          「次のミッションへ進む」を押すと、その端末は新しいミッションで
          開始し直し、状態に mjTo / mjStamp を載せて送り続ける。config は
@@ -6685,6 +7030,14 @@
       if (!game || !play) return;
       var nextAttempt = (play.attempt || 1) + 1;
       var nextAttemptStamp = nextStamp(play.attemptStamp || 0);
+      // やり直しシグナル: この挑戦回数とスタンプを以降の全ての
+      // 同期メッセージに載せ続ける（publishState の rtyAttempt /
+      // rtyStamp）。受け取った全端末は onSyncMessage のシグナル
+      // 処理で同じ挑戦へ丸ごとやり直すので、誰か1人が押せば
+      // 全員が同期して最初からになる。
+      retryBroadcastAttempt = nextAttempt;
+      retryBroadcastStamp = nextAttemptStamp;
+      retrySignalStamp = nextAttemptStamp;
       applyAttemptReset(nextAttempt, nextAttemptStamp);
       // 旧挑戦の受信分はもう fold しない（ゲートでも弾かれるが、
       // ベースラインも捨てて新しい挑戦の状態だけを送る）。
@@ -6693,7 +7046,24 @@
       syncRemoteTurnSeen = {};
       renderPlay();
       publishState();
+      // 取りこぼし防止: 受け側が一瞬切断中・再接続ホールド
+      // (syncAwaitFirst) 中で1回目の publish が飲まれても、
+      // 遅れて再送する分と保持 (retain) された最新状態で
+      // 新しい挑戦が必ず届く。
+      setTimeout(function () { publishState(); }, 600);
+      setTimeout(function () { publishState(); }, 2000);
       window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    /* 「デバッグ」: 未開放の装備カードをすべて解放する（この挑戦の
+       あいだ全端末で有効。やり直す！で次の挑戦になるとリセット
+       される）。フラグとスタンプは同期で送られ、受け取った端末も
+       mergeRemoteState() のスタンプマージで同じ状態になる。 */
+    $("debugBtn").addEventListener("click", function () {
+      if (!game || !play || play.debugUnlock) return;
+      play.debugUnlock = true;
+      stampDebugUnlock();
+      publishAndRender();
     });
 
     /* 「次のミッションへ進む」: クリアバナーの中のボタン。
@@ -6704,6 +7074,12 @@
        ミッションへ進む。セットアップから手動で開始し直した場合は
        ジャンプ情報を消す（古いジャンプを送り続けないため）。 */
     var missionJumpTo = null, missionJumpStamp = 0;
+    /* やり直しシグナル (publishState / onSyncMessage が使う):
+       retryBroadcast* = この端末が送り続ける「やり直し済み」の
+       挑戦回数とスタンプ（0 = まだ誰も押していない）。
+       retrySignalStamp = 既に適用・記録済みの最大のシグナル
+       スタンプ（同じシグナルで二重にやり直さないため）。 */
+    var retryBroadcastAttempt = 0, retryBroadcastStamp = 0, retrySignalStamp = 0;
     function nextMissionEntry() {
       if (setup.mission === "CUSTOM") return null;
       var idx = -1;
@@ -6718,11 +7094,20 @@
     function nextMissionBtnHtml() {
       var nx = nextMissionEntry();
       if (!nx) return "";
-      return "<br><button type='button' class='btn primary' data-next-mission='1' style='margin-top:10px; font-size:1.2rem;'>次のミッションへ進む（" + escHtml(shortMissionLabel(nx)) + "）</button>";
+      return "<br><button type='button' class='btn primary' data-next-mission='1' style='margin-top:10px; font-size:1.2rem;'>次のミッションへ</button>";
     }
     function attachNextMissionBtn(root) {
       var b = root.querySelector("[data-next-mission]");
       if (b) b.addEventListener("click", requestNextMission);
+    }
+    /* failure banner's やり直す！: same button, same action as the
+       やり直す！ button below (#retryBtn) — it simply clicks it */
+    function retryBannerBtnHtml() {
+      return "<button type='button' class='btn' data-retry-banner='1' style='font-size:1.2rem;'>やり直す！</button>";
+    }
+    function attachRetryBannerBtn(root) {
+      var b = root.querySelector("[data-retry-banner]");
+      if (b) b.addEventListener("click", function () { var rb = $("retryBtn"); if (rb) rb.click(); });
     }
     function requestNextMission() {
       var nx = nextMissionEntry();
@@ -6748,6 +7133,9 @@
 
     function startGame(keepJump) {
       if (!keepJump) { missionJumpTo = null; missionJumpStamp = 0; }
+      // 新しいゲームは挑戦1回目から: 前のゲームのやり直し
+      // シグナルを送り続けないよう、必ず消す。
+      retryBroadcastAttempt = 0; retryBroadcastStamp = 0; retrySignalStamp = 0;
       // Same guarantee at game start: unless the miss stepper was used
       // by hand, the miss limit entering the game is the player count + 1.
       // M51だけは「起爆装置を1ステップ戻す」ルールで上限がもう1つ増える。
