@@ -638,6 +638,385 @@
           linear-gradient(180deg, #4a0d06, #1c0308);
         box-shadow: inset 0 0 0 1px #ff5142, 0 0 18px rgba(232, 64, 47, .55);
       }
+      /* ---- mission cards: EVERY mission (M1〜M66・B1〜B3・カスタム) gets
+         its own theme design — unified as bomb-defusal / danger:
+         hazard stripes, riveted plates, circuit grids, siren rings,
+         diamond plate and other mechanical / warning motifs. No two
+         cards share the same pattern + icon combination (かぶりなし).
+         Patterns are plain gradients only — no filters, no
+         animation (performance rule). A theme icon sits in the
+         bottom-right corner of each card at 1.3x the old size, and
+         every icon matches its mission's title / content (M49
+         瓶詰めの手紙 = ✉️, M50 真っ暗な海 = 🌊, M42 サーカス = 🎪 …).
+         COLOUR = DANGER BY NUMBER: the base colour runs on one
+         gradient — low M numbers are safe colours (bright blue →
+         teal → green) and the higher the number, the more dangerous
+         it gets (yellow-green → amber → orange → dark red), ending
+         at M65/M66 in near-black dosu-guro dark red. Each card keeps
+         its own pattern, so pattern + colour + icon never repeat. ---- */
+      .mission-card[class*="mc-"] { position: relative; padding-right: 58px; }
+      .mission-card[class*="mc-"]::after { position: absolute; right: 10px; bottom: 8px; font-size: 1.69rem; line-height: 1; pointer-events: none; }
+      /* mission code (M42 / B1 etc.): an independent element on the
+         LEFT at 2x the old name size (0.98rem -> 1.96rem); the
+         mission name and description sit in a body column that
+         starts to the RIGHT of the code. */
+      .mission-card[class*="mc-"] { display: flex; align-items: center; gap: 10px; }
+      .mission-card .m-id { flex: 0 0 auto; min-width: 3.9rem; font-family: var(--head-font); font-size: 1.96rem; font-weight: 800; line-height: 1.05; letter-spacing: .01em; white-space: nowrap; }
+      .mission-card .m-body { flex: 1 1 auto; min-width: 0; }
+      /* カスタムだけは左の文字（カスタム）を通常の80%サイズにする */
+      .mission-card.mc-custom .m-id { font-size: 1.568rem; }
+      /* M1: hazard斜め帯 / defusal motif */
+      .mission-card.mc-m1 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 4px, transparent 4px 16px), linear-gradient(180deg, #205479, #12354e); background-size: auto, auto; border-color: #42a7f0; color: #cde4f4; }
+      .mission-card.mc-m1 .m-name { color: #cde4f4; }
+      .mission-card.mc-m1 .m-desc { color: #a2c1d7; }
+      .mission-card.mc-m1::after { content: "💣"; }
+      /* M2: 警告縦帯 / defusal motif */
+      .mission-card.mc-m2 { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 3px, transparent 3px 23px), linear-gradient(180deg, #205978, #12394e); background-size: auto, auto; border-color: #42b3f0; color: #cde6f4; }
+      .mission-card.mc-m2 .m-name { color: #cde6f4; }
+      .mission-card.mc-m2 .m-desc { color: #a2c5d7; }
+      .mission-card.mc-m2::after { content: "🧨"; }
+      /* M3: リベット鋲 / defusal motif */
+      .mission-card.mc-m3 { background-image: radial-gradient(circle at 7px 7px, rgba(255,255,255,.28) 2.4px, transparent 3.2px), linear-gradient(180deg, #205e77, #123c4d); background-size: 30px 30px, auto; border-color: #41bff0; color: #cde9f4; }
+      .mission-card.mc-m3 .m-name { color: #cde9f4; }
+      .mission-card.mc-m3 .m-desc { color: #a2c8d7; }
+      .mission-card.mc-m3::after { content: "✂️"; }
+      /* M4: 回路グリッド / defusal motif */
+      .mission-card.mc-m4 { background-image: linear-gradient(rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(180deg, #1f6375, #12404c); background-size: 37px 37px, 37px 37px, auto; border-color: #41caf0; color: #cdecf4; }
+      .mission-card.mc-m4 .m-name { color: #cdecf4; }
+      .mission-card.mc-m4 .m-desc { color: #a1cbd7; }
+      .mission-card.mc-m4::after { content: "🧩"; }
+      /* M5: ハザード市松 / defusal motif */
+      .mission-card.mc-m5 { background-image: repeating-conic-gradient(rgba(255,255,255,.12) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #1f6874, #12434b); background-size: 26px 26px, auto; border-color: #40d6f0; color: #cdeef4; }
+      .mission-card.mc-m5 .m-name { color: #cdeef4; }
+      .mission-card.mc-m5 .m-desc { color: #a1cfd7; }
+      .mission-card.mc-m5::after { content: "📝"; }
+      /* M6: サイレン同心円 / defusal motif */
+      .mission-card.mc-m6 { background-image: repeating-radial-gradient(circle at 88% 12%, rgba(255,255,255,.18) 0 3px, transparent 3px 25px), linear-gradient(180deg, #1f6c73, #11464a); background-size: auto, auto; border-color: #3fe2ef; color: #cdf1f4; }
+      .mission-card.mc-m6 .m-name { color: #cdf1f4; }
+      .mission-card.mc-m6 .m-desc { color: #a1d2d7; }
+      .mission-card.mc-m6::after { content: "⏱️"; }
+      /* M7: ダイヤプレート / defusal motif */
+      .mission-card.mc-m7 { background-image: linear-gradient(45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(-45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(180deg, #1e7172, #114949); background-size: 40px 40px, 40px 40px, auto; border-color: #3fedef; color: #cdf4f4; }
+      .mission-card.mc-m7 .m-name { color: #cdf4f4; }
+      .mission-card.mc-m7 .m-desc { color: #a0d6d6; }
+      .mission-card.mc-m7::after { content: "🎓"; }
+      /* M8: クロスメッシュ / defusal motif */
+      .mission-card.mc-m8 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 39px), repeating-linear-gradient(-45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 39px), linear-gradient(180deg, #1e706c, #114845); background-size: auto, auto; border-color: #3eefe6; color: #cdf4f2; }
+      .mission-card.mc-m8 .m-name { color: #cdf4f2; }
+      .mission-card.mc-m8 .m-desc { color: #a0d6d3; }
+      .mission-card.mc-m8::after { content: "🏆"; }
+      /* M9: ベントスリット / defusal motif */
+      .mission-card.mc-m9 { background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.13) 0 3px, transparent 3px 26px), linear-gradient(180deg, #1d6f65, #114741); background-size: auto, auto; border-color: #3eefda; color: #cdf4f0; }
+      .mission-card.mc-m9 .m-name { color: #cdf4f0; }
+      .mission-card.mc-m9 .m-desc { color: #a0d6d0; }
+      .mission-card.mc-m9::after { content: "🔢"; }
+      /* M10: 逆ハザード帯 / defusal motif */
+      .mission-card.mc-m10 { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.15) 0 5px, transparent 5px 27px), linear-gradient(180deg, #1d6d5f, #11473d); background-size: auto, auto; border-color: #3defce; color: #cdf4ed; }
+      .mission-card.mc-m10 .m-name { color: #cdf4ed; }
+      .mission-card.mc-m10 .m-desc { color: #9fd6cc; }
+      .mission-card.mc-m10::after { content: "⏰"; }
+      /* M11: hazard斜め帯 / defusal motif */
+      .mission-card.mc-m11 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 4px, transparent 4px 36px), linear-gradient(180deg, #1d6c58, #104638); background-size: auto, auto; border-color: #3cefc2; color: #cdf4ea; }
+      .mission-card.mc-m11 .m-name { color: #cdf4ea; }
+      .mission-card.mc-m11 .m-desc { color: #9fd6c8; }
+      .mission-card.mc-m11::after { content: "🔴"; }
+      /* M12: 警告縦帯 / defusal motif */
+      .mission-card.mc-m12 { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 3px, transparent 3px 43px), linear-gradient(180deg, #1c6b52, #104534); background-size: auto, auto; border-color: #3cefb7; color: #cdf4e8; }
+      .mission-card.mc-m12 .m-name { color: #cdf4e8; }
+      .mission-card.mc-m12 .m-desc { color: #9fd6c4; }
+      .mission-card.mc-m12::after { content: "🔍"; }
+      /* M13: リベット鋲 / defusal motif */
+      .mission-card.mc-m13 { background-image: radial-gradient(circle at 7px 7px, rgba(255,255,255,.28) 2.4px, transparent 3.2px), linear-gradient(180deg, #1c694c, #104430); background-size: 24px 24px, auto; border-color: #3befab; color: #cdf4e5; }
+      .mission-card.mc-m13 .m-name { color: #cdf4e5; }
+      .mission-card.mc-m13 .m-desc { color: #9ed6c1; }
+      .mission-card.mc-m13::after { content: "🚨"; }
+      /* M14: 回路グリッド / defusal motif */
+      .mission-card.mc-m14 { background-image: linear-gradient(rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(180deg, #1c6846, #10432c); background-size: 31px 31px, 31px 31px, auto; border-color: #3bef9f; color: #cdf4e3; }
+      .mission-card.mc-m14 .m-name { color: #cdf4e3; }
+      .mission-card.mc-m14 .m-desc { color: #9ed5bd; }
+      .mission-card.mc-m14::after { content: "⚠️"; }
+      /* M15: ハザード市松 / defusal motif */
+      .mission-card.mc-m15 { background-image: repeating-conic-gradient(rgba(255,255,255,.12) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #1b6640, #0f4228); background-size: 46px 46px, auto; border-color: #3aef93; color: #cdf4e0; }
+      .mission-card.mc-m15 .m-name { color: #cdf4e0; }
+      .mission-card.mc-m15 .m-desc { color: #9ed5b9; }
+      .mission-card.mc-m15::after { content: "❄️"; }
+      /* M16: サイレン同心円 / defusal motif */
+      .mission-card.mc-m16 { background-image: repeating-radial-gradient(circle at 88% 12%, rgba(255,255,255,.18) 0 3px, transparent 3px 19px), linear-gradient(180deg, #1b653b, #0f4024); background-size: auto, auto; border-color: #3aef87; color: #cdf4de; }
+      .mission-card.mc-m16 .m-name { color: #cdf4de; }
+      .mission-card.mc-m16 .m-desc { color: #9dd5b5; }
+      .mission-card.mc-m16::after { content: "🔗"; }
+      /* M17: ダイヤプレート / defusal motif */
+      .mission-card.mc-m17 { background-image: linear-gradient(45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(-45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(180deg, #1a6335, #0f3f21); background-size: 34px 34px, 34px 34px, auto; border-color: #39ef7c; color: #cdf4db; }
+      .mission-card.mc-m17 .m-name { color: #cdf4db; }
+      .mission-card.mc-m17 .m-desc { color: #9dd5b1; }
+      .mission-card.mc-m17::after { content: "🤥"; }
+      /* M18: クロスメッシュ / defusal motif */
+      .mission-card.mc-m18 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 33px), repeating-linear-gradient(-45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 33px), linear-gradient(180deg, #1a6230, #0f3e1d); background-size: auto, auto; border-color: #38ef70; color: #cdf4d9; }
+      .mission-card.mc-m18 .m-name { color: #cdf4d9; }
+      .mission-card.mc-m18 .m-desc { color: #9dd5ae; }
+      .mission-card.mc-m18::after { content: "🦇"; }
+      /* M19: ベントスリット / defusal motif */
+      .mission-card.mc-m19 { background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.13) 0 3px, transparent 3px 46px), linear-gradient(180deg, #1a602b, #0e3d1a); background-size: auto, auto; border-color: #38ef64; color: #cdf4d6; }
+      .mission-card.mc-m19 .m-name { color: #cdf4d6; }
+      .mission-card.mc-m19 .m-desc { color: #9cd5aa; }
+      .mission-card.mc-m19::after { content: "😰"; }
+      /* M20: 逆ハザード帯 / defusal motif */
+      .mission-card.mc-m20 { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.15) 0 5px, transparent 5px 21px), linear-gradient(180deg, #195f26, #0e3c16); background-size: auto, auto; border-color: #37ef58; color: #cdf4d4; }
+      .mission-card.mc-m20 .m-name { color: #cdf4d4; }
+      .mission-card.mc-m20 .m-desc { color: #9cd5a6; }
+      .mission-card.mc-m20::after { content: "🐺"; }
+      /* M21: hazard斜め帯 / defusal motif */
+      .mission-card.mc-m21 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 4px, transparent 4px 30px), linear-gradient(180deg, #195d21, #0e3b13); background-size: auto, auto; border-color: #37ef4c; color: #cdf4d1; }
+      .mission-card.mc-m21 .m-name { color: #cdf4d1; }
+      .mission-card.mc-m21 .m-desc { color: #9cd4a2; }
+      .mission-card.mc-m21::after { content: "🍽️"; }
+      /* M22: 警告縦帯 / defusal motif */
+      .mission-card.mc-m22 { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 3px, transparent 3px 37px), linear-gradient(180deg, #185c1c, #0e3a10); background-size: auto, auto; border-color: #36ef41; color: #cdf4cf; }
+      .mission-card.mc-m22 .m-name { color: #cdf4cf; }
+      .mission-card.mc-m22 .m-desc { color: #9bd49f; }
+      .mission-card.mc-m22::after { content: "✋"; }
+      /* M23: リベット鋲 / defusal motif */
+      .mission-card.mc-m23 { background-image: radial-gradient(circle at 7px 7px, rgba(255,255,255,.28) 2.4px, transparent 3.2px), linear-gradient(180deg, #185a18, #0e390d); background-size: 44px 44px, auto; border-color: #36ef36; color: #cdf4cd; }
+      .mission-card.mc-m23 .m-name { color: #cdf4cd; }
+      .mission-card.mc-m23 .m-desc { color: #9bd49b; }
+      .mission-card.mc-m23::after { content: "🏘️"; }
+      /* M24: 回路グリッド / defusal motif */
+      .mission-card.mc-m24 { background-image: linear-gradient(rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(180deg, #1c5918, #10380d); background-size: 25px 25px, 25px 25px, auto; border-color: #41ef35; color: #cff4cd; }
+      .mission-card.mc-m24 .m-name { color: #cff4cd; }
+      .mission-card.mc-m24 .m-desc { color: #9ed49b; }
+      .mission-card.mc-m24::after { content: "👍"; }
+      /* M25: ハザード市松 / defusal motif */
+      .mission-card.mc-m25 { background-image: repeating-conic-gradient(rgba(255,255,255,.12) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #1f5717, #12370d); background-size: 40px 40px, auto; border-color: #4bef34; color: #d1f4cd; }
+      .mission-card.mc-m25 .m-name { color: #d1f4cd; }
+      .mission-card.mc-m25 .m-desc { color: #a1d49a; }
+      .mission-card.mc-m25::after { content: "👂"; }
+      /* M26: サイレン同心円 / defusal motif */
+      .mission-card.mc-m26 { background-image: repeating-radial-gradient(circle at 88% 12%, rgba(255,255,255,.18) 0 3px, transparent 3px 39px), linear-gradient(180deg, #225617, #14360d); background-size: auto, auto; border-color: #56ef34; color: #d4f4cd; }
+      .mission-card.mc-m26 .m-name { color: #d4f4cd; }
+      .mission-card.mc-m26 .m-desc { color: #a4d49a; }
+      .mission-card.mc-m26::after { content: "💬"; }
+      /* M27: ダイヤプレート / defusal motif */
+      .mission-card.mc-m27 { background-image: linear-gradient(45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(-45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(180deg, #255416, #16350c); background-size: 28px 28px, 28px 28px, auto; border-color: #60ee33; color: #d6f4cd; }
+      .mission-card.mc-m27 .m-name { color: #d6f4cd; }
+      .mission-card.mc-m27 .m-desc { color: #a8d49a; }
+      .mission-card.mc-m27::after { content: "🎲"; }
+      /* M28: クロスメッシュ / defusal motif */
+      .mission-card.mc-m28 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 27px), repeating-linear-gradient(-45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 27px), linear-gradient(180deg, #285316, #18340c); background-size: auto, auto; border-color: #6bee33; color: #d8f4cd; }
+      .mission-card.mc-m28 .m-name { color: #d8f4cd; }
+      .mission-card.mc-m28 .m-desc { color: #abd399; }
+      .mission-card.mc-m28::after { content: "🦥"; }
+      /* M29: ベントスリット / defusal motif */
+      .mission-card.mc-m29 { background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.13) 0 3px, transparent 3px 40px), linear-gradient(180deg, #2b5116, #1a330c); background-size: auto, auto; border-color: #75ee32; color: #dbf4cd; }
+      .mission-card.mc-m29 .m-name { color: #dbf4cd; }
+      .mission-card.mc-m29 .m-desc { color: #aed399; }
+      .mission-card.mc-m29::after { content: "❌"; }
+      /* M30: 逆ハザード帯 / defusal motif */
+      .mission-card.mc-m30 { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.15) 0 5px, transparent 5px 41px), linear-gradient(180deg, #2d4f15, #1b320c); background-size: auto, auto; border-color: #80ee31; color: #ddf4cd; }
+      .mission-card.mc-m30 .m-name { color: #ddf4cd; }
+      .mission-card.mc-m30 .m-desc { color: #b1d399; }
+      .mission-card.mc-m30::after { content: "🏎️"; }
+      /* M31: hazard斜め帯 / defusal motif */
+      .mission-card.mc-m31 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 4px, transparent 4px 24px), linear-gradient(180deg, #304e15, #1d300b); background-size: auto, auto; border-color: #8aee31; color: #dff4cd; }
+      .mission-card.mc-m31 .m-name { color: #dff4cd; }
+      .mission-card.mc-m31 .m-desc { color: #b4d398; }
+      .mission-card.mc-m31::after { content: "🩹"; }
+      /* M32: 警告縦帯 / defusal motif */
+      .mission-card.mc-m32 { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 3px, transparent 3px 31px), linear-gradient(180deg, #324c14, #1e2f0b); background-size: auto, auto; border-color: #95ee30; color: #e2f4cd; }
+      .mission-card.mc-m32 .m-name { color: #e2f4cd; }
+      .mission-card.mc-m32 .m-desc { color: #b7d398; }
+      .mission-card.mc-m32::after { content: "😈"; }
+      /* M33: リベット鋲 / defusal motif */
+      .mission-card.mc-m33 { background-image: radial-gradient(circle at 7px 7px, rgba(255,255,255,.28) 2.4px, transparent 3.2px), linear-gradient(180deg, #344b14, #202e0b); background-size: 38px 38px, auto; border-color: #9fee30; color: #e4f4cd; }
+      .mission-card.mc-m33 .m-name { color: #e4f4cd; }
+      .mission-card.mc-m33 .m-desc { color: #bad398; }
+      .mission-card.mc-m33::after { content: "🎰"; }
+      /* M34: 回路グリッド / defusal motif */
+      .mission-card.mc-m34 { background-image: linear-gradient(rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(180deg, #364913, #212d0b); background-size: 45px 45px, 45px 45px, auto; border-color: #a9ee2f; color: #e6f4cd; }
+      .mission-card.mc-m34 .m-name { color: #e6f4cd; }
+      .mission-card.mc-m34 .m-desc { color: #bdd397; }
+      .mission-card.mc-m34::after { content: "⛓️"; }
+      /* M35: ハザード市松 / defusal motif */
+      .mission-card.mc-m35 { background-image: repeating-conic-gradient(rgba(255,255,255,.12) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #374713, #222c0a); background-size: 34px 34px, auto; border-color: #b4ee2f; color: #e8f4cd; }
+      .mission-card.mc-m35 .m-name { color: #e8f4cd; }
+      .mission-card.mc-m35 .m-desc { color: #c0d297; }
+      .mission-card.mc-m35::after { content: "✖️"; }
+      /* M36: サイレン同心円 / defusal motif */
+      .mission-card.mc-m36 { background-image: repeating-radial-gradient(circle at 88% 12%, rgba(255,255,255,.18) 0 3px, transparent 3px 33px), linear-gradient(180deg, #394613, #232b0a); background-size: auto, auto; border-color: #beee2e; color: #eaf4cd; }
+      .mission-card.mc-m36 .m-name { color: #eaf4cd; }
+      .mission-card.mc-m36 .m-desc { color: #c3d297; }
+      .mission-card.mc-m36::after { content: "🌴"; }
+      /* M37: ダイヤプレート / defusal motif */
+      .mission-card.mc-m37 { background-image: linear-gradient(45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(-45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(180deg, #3a4412, #242a0a); background-size: 48px 48px, 48px 48px, auto; border-color: #c8ee2d; color: #ecf4cd; }
+      .mission-card.mc-m37 .m-name { color: #ecf4cd; }
+      .mission-card.mc-m37 .m-desc { color: #c6d296; }
+      .mission-card.mc-m37::after { content: "🃏"; }
+      /* M38: クロスメッシュ / defusal motif */
+      .mission-card.mc-m38 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 47px), repeating-linear-gradient(-45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 47px), linear-gradient(180deg, #3c4312, #24290a); background-size: auto, auto; border-color: #d2ee2d; color: #eff4cd; }
+      .mission-card.mc-m38 .m-name { color: #eff4cd; }
+      .mission-card.mc-m38 .m-desc { color: #c9d296; }
+      .mission-card.mc-m38::after { content: "🧶"; }
+      /* M39: ベントスリット / defusal motif */
+      .mission-card.mc-m39 { background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.13) 0 3px, transparent 3px 34px), linear-gradient(180deg, #3d4111, #252809); background-size: auto, auto; border-color: #dcee2c; color: #f1f4cd; }
+      .mission-card.mc-m39 .m-name { color: #f1f4cd; }
+      .mission-card.mc-m39 .m-desc { color: #ccd296; }
+      .mission-card.mc-m39::after { content: "👑"; }
+      /* M40: 逆ハザード帯 / defusal motif */
+      .mission-card.mc-m40 { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.15) 0 5px, transparent 5px 35px), linear-gradient(180deg, #3e3f11, #252609); background-size: auto, auto; border-color: #e6ee2c; color: #f3f4cd; }
+      .mission-card.mc-m40 .m-name { color: #f3f4cd; }
+      .mission-card.mc-m40 .m-desc { color: #cfd295; }
+      .mission-card.mc-m40::after { content: "💥"; }
+      /* M41: hazard斜め帯 / defusal motif */
+      .mission-card.mc-m41 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 4px, transparent 4px 44px), linear-gradient(180deg, #3e3d10, #252509); background-size: auto, auto; border-color: #eeeb2b; color: #f4f4cd; }
+      .mission-card.mc-m41 .m-name { color: #f4f4cd; }
+      .mission-card.mc-m41 .m-desc { color: #d2d195; }
+      .mission-card.mc-m41::after { content: "💃"; }
+      /* M42: 警告縦帯 / defusal motif */
+      .mission-card.mc-m42 { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 3px, transparent 3px 25px), linear-gradient(180deg, #3c3910, #242208); background-size: auto, auto; border-color: #eee12a; color: #f4f2cd; }
+      .mission-card.mc-m42 .m-name { color: #f4f2cd; }
+      .mission-card.mc-m42 .m-desc { color: #d1ce95; }
+      .mission-card.mc-m42::after { content: "🎪"; }
+      /* M43: リベット鋲 / defusal motif */
+      .mission-card.mc-m43 { background-image: radial-gradient(circle at 7px 7px, rgba(255,255,255,.28) 2.4px, transparent 3.2px), linear-gradient(180deg, #3b3610, #232008); background-size: 32px 32px, auto; border-color: #eed72a; color: #f4f0cd; }
+      .mission-card.mc-m43 .m-name { color: #f4f0cd; }
+      .mission-card.mc-m43 .m-desc { color: #d1ca94; }
+      .mission-card.mc-m43::after { content: "🤖"; }
+      /* M44: 回路グリッド / defusal motif */
+      .mission-card.mc-m44 { background-image: linear-gradient(rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(180deg, #39320f, #221e08); background-size: 39px 39px, 39px 39px, auto; border-color: #eecd29; color: #f4eecd; }
+      .mission-card.mc-m44 .m-name { color: #f4eecd; }
+      .mission-card.mc-m44 .m-desc { color: #d1c794; }
+      .mission-card.mc-m44::after { content: "🤿"; }
+      /* M45: ハザード市松 / defusal motif */
+      .mission-card.mc-m45 { background-image: repeating-conic-gradient(rgba(255,255,255,.12) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #372f0f, #211b08); background-size: 54px 54px, auto; border-color: #eec429; color: #f4eccd; }
+      .mission-card.mc-m45 .m-name { color: #f4eccd; }
+      .mission-card.mc-m45 .m-desc { color: #d1c494; }
+      .mission-card.mc-m45::after { content: "⚔️"; }
+      /* M46: サイレン同心円 / defusal motif */
+      .mission-card.mc-m46 { background-image: repeating-radial-gradient(circle at 88% 12%, rgba(255,255,255,.18) 0 3px, transparent 3px 27px), linear-gradient(180deg, #362b0e, #201907); background-size: auto, auto; border-color: #eeba28; color: #f4eacd; }
+      .mission-card.mc-m46 .m-name { color: #f4eacd; }
+      .mission-card.mc-m46 .m-desc { color: #d1c193; }
+      .mission-card.mc-m46::after { content: "🕵️"; }
+      /* M47: ダイヤプレート / defusal motif */
+      .mission-card.mc-m47 { background-image: linear-gradient(45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(-45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(180deg, #34280e, #1e1707); background-size: 42px 42px, 42px 42px, auto; border-color: #eeb028; color: #f4e8cd; }
+      .mission-card.mc-m47 .m-name { color: #f4e8cd; }
+      .mission-card.mc-m47 .m-desc { color: #d1be93; }
+      .mission-card.mc-m47::after { content: "🧮"; }
+      /* M48: クロスメッシュ / defusal motif */
+      .mission-card.mc-m48 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 41px), repeating-linear-gradient(-45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 41px), linear-gradient(180deg, #32250d, #1d1507); background-size: auto, auto; border-color: #eda727; color: #f4e6cd; }
+      .mission-card.mc-m48 .m-name { color: #f4e6cd; }
+      .mission-card.mc-m48 .m-desc { color: #d1bb93; }
+      .mission-card.mc-m48::after { content: "👥"; }
+      /* M49: ベントスリット / defusal motif */
+      .mission-card.mc-m49 { background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.13) 0 3px, transparent 3px 54px), linear-gradient(180deg, #31220d, #1c1307); background-size: auto, auto; border-color: #ed9d26; color: #f4e4cd; }
+      .mission-card.mc-m49 .m-name { color: #f4e4cd; }
+      .mission-card.mc-m49 .m-desc { color: #d0b792; }
+      .mission-card.mc-m49::after { content: "✉️"; }
+      /* M50: 逆ハザード帯 / defusal motif */
+      .mission-card.mc-m50 { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.15) 0 5px, transparent 5px 29px), linear-gradient(180deg, #2f200d, #1b1206); background-size: auto, auto; border-color: #ed9426; color: #f4e2cd; }
+      .mission-card.mc-m50 .m-name { color: #f4e2cd; }
+      .mission-card.mc-m50 .m-desc { color: #d0b492; }
+      .mission-card.mc-m50::after { content: "🌊"; }
+      /* M51: hazard斜め帯 / defusal motif */
+      .mission-card.mc-m51 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 4px, transparent 4px 38px), linear-gradient(180deg, #2d1d0c, #1a1006); background-size: auto, auto; border-color: #ed8b25; color: #f4e1cd; }
+      .mission-card.mc-m51 .m-name { color: #f4e1cd; }
+      .mission-card.mc-m51 .m-desc { color: #d0b192; }
+      .mission-card.mc-m51::after { content: "🍀"; }
+      /* M52: 警告縦帯 / defusal motif */
+      .mission-card.mc-m52 { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 3px, transparent 3px 45px), linear-gradient(180deg, #2c1b0c, #190f06); background-size: auto, auto; border-color: #ed8225; color: #f4dfcd; }
+      .mission-card.mc-m52 .m-name { color: #f4dfcd; }
+      .mission-card.mc-m52 .m-desc { color: #d0ae91; }
+      .mission-card.mc-m52::after { content: "🎭"; }
+      /* M53: リベット鋲 / defusal motif */
+      .mission-card.mc-m53 { background-image: radial-gradient(circle at 7px 7px, rgba(255,255,255,.28) 2.4px, transparent 3.2px), linear-gradient(180deg, #2a180b, #180d06); background-size: 26px 26px, auto; border-color: #ed7924; color: #f4ddcd; }
+      .mission-card.mc-m53 .m-name { color: #f4ddcd; }
+      .mission-card.mc-m53 .m-desc { color: #d0ac91; }
+      .mission-card.mc-m53::after { content: "🔙"; }
+      /* M54: 回路グリッド / defusal motif */
+      .mission-card.mc-m54 { background-image: linear-gradient(rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(180deg, #28160b, #160c05); background-size: 33px 33px, 33px 33px, auto; border-color: #ed7024; color: #f4dccd; }
+      .mission-card.mc-m54 .m-name { color: #f4dccd; }
+      .mission-card.mc-m54 .m-desc { color: #d0a991; }
+      .mission-card.mc-m54::after { content: "🐰"; }
+      /* M55: ハザード市松 / defusal motif */
+      .mission-card.mc-m55 { background-image: repeating-conic-gradient(rgba(255,255,255,.12) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #27140a, #150a05); background-size: 48px 48px, auto; border-color: #ed6823; color: #f4dacd; }
+      .mission-card.mc-m55 .m-name { color: #f4dacd; }
+      .mission-card.mc-m55 .m-desc { color: #d0a690; }
+      .mission-card.mc-m55::after { content: "🥼"; }
+      /* M56: サイレン同心円 / defusal motif */
+      .mission-card.mc-m56 { background-image: repeating-radial-gradient(circle at 88% 12%, rgba(255,255,255,.18) 0 3px, transparent 3px 47px), linear-gradient(180deg, #25120a, #140905); background-size: auto, auto; border-color: #ed5f22; color: #f4d8cd; }
+      .mission-card.mc-m56 .m-name { color: #f4d8cd; }
+      .mission-card.mc-m56 .m-desc { color: #cfa390; }
+      .mission-card.mc-m56::after { content: "🪤"; }
+      /* M57: ダイヤプレート / defusal motif */
+      .mission-card.mc-m57 { background-image: linear-gradient(45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(-45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(180deg, #231009, #130804); background-size: 36px 36px, 36px 36px, auto; border-color: #ed5722; color: #f4d7cd; }
+      .mission-card.mc-m57 .m-name { color: #f4d7cd; }
+      .mission-card.mc-m57 .m-desc { color: #cfa090; }
+      .mission-card.mc-m57::after { content: "🕶️"; }
+      /* M58: クロスメッシュ / defusal motif */
+      .mission-card.mc-m58 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 35px), repeating-linear-gradient(-45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 35px), linear-gradient(180deg, #220f09, #120704); background-size: auto, auto; border-color: #ed4f21; color: #f4d5cd; }
+      .mission-card.mc-m58 .m-name { color: #f4d5cd; }
+      .mission-card.mc-m58 .m-desc { color: #cf9e8f; }
+      .mission-card.mc-m58::after { content: "🔨"; }
+      /* M59: ベントスリット / defusal motif */
+      .mission-card.mc-m59 { background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.13) 0 3px, transparent 3px 48px), linear-gradient(180deg, #200d09, #110604); background-size: auto, auto; border-color: #ed4721; color: #f4d4cd; }
+      .mission-card.mc-m59 .m-name { color: #f4d4cd; }
+      .mission-card.mc-m59 .m-desc { color: #cf9b8f; }
+      .mission-card.mc-m59::after { content: "🆘"; }
+      /* M60: 逆ハザード帯 / defusal motif */
+      .mission-card.mc-m60 { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.15) 0 5px, transparent 5px 49px), linear-gradient(180deg, #1e0b08, #0f0504); background-size: auto, auto; border-color: #ed4020; color: #f4d3cd; }
+      .mission-card.mc-m60 .m-name { color: #f4d3cd; }
+      .mission-card.mc-m60 .m-desc { color: #cf998f; }
+      .mission-card.mc-m60::after { content: "🔬"; }
+      /* M61: hazard斜め帯 / defusal motif */
+      .mission-card.mc-m61 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 4px, transparent 4px 32px), linear-gradient(180deg, #1d0a08, #0e0503); background-size: auto, auto; border-color: #ed381f; color: #f4d1cd; }
+      .mission-card.mc-m61 .m-name { color: #f4d1cd; }
+      .mission-card.mc-m61 .m-desc { color: #cf968e; }
+      .mission-card.mc-m61::after { content: "🎬"; }
+      /* M62: 警告縦帯 / defusal motif */
+      .mission-card.mc-m62 { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 3px, transparent 3px 39px), linear-gradient(180deg, #1b0907, #0d0403); background-size: auto, auto; border-color: #ed321f; color: #f4d0cd; }
+      .mission-card.mc-m62 .m-name { color: #f4d0cd; }
+      .mission-card.mc-m62 .m-desc { color: #cf948e; }
+      .mission-card.mc-m62::after { content: "☄️"; }
+      /* M63: リベット鋲 / defusal motif */
+      .mission-card.mc-m63 { background-image: radial-gradient(circle at 7px 7px, rgba(255,255,255,.28) 2.4px, transparent 3.2px), linear-gradient(180deg, #190807, #0c0303); background-size: 46px 46px, auto; border-color: #ed2b1e; color: #f4cfcd; }
+      .mission-card.mc-m63 .m-name { color: #f4cfcd; }
+      .mission-card.mc-m63 .m-desc { color: #ce928e; }
+      .mission-card.mc-m63::after { content: "🚢"; }
+      /* M64: 回路グリッド / defusal motif */
+      .mission-card.mc-m64 { background-image: linear-gradient(rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(255,255,255,.14) 1.5px, transparent 1.5px), linear-gradient(180deg, #180706, #0b0302); background-size: 53px 53px, 53px 53px, auto; border-color: #ed251e; color: #f4cecd; }
+      .mission-card.mc-m64 .m-name { color: #f4cecd; }
+      .mission-card.mc-m64 .m-desc { color: #ce908d; }
+      .mission-card.mc-m64::after { content: "🎯"; }
+      /* M65: ハザード市松 / defusal motif */
+      .mission-card.mc-m65 { background-image: repeating-conic-gradient(rgba(255,255,255,.12) 0% 25%, transparent 0% 50%), linear-gradient(180deg, #160606, #090202); background-size: 42px 42px, auto; border-color: #ed201d; color: #f4cdcd; }
+      .mission-card.mc-m65 .m-name { color: #f4cdcd; }
+      .mission-card.mc-m65 .m-desc { color: #ce8e8d; }
+      .mission-card.mc-m65::after { content: "🪢"; }
+      /* M66: サイレン同心円 / defusal motif */
+      /* M66 keeps its dread boss design (.m66-boss above: black-red + hazard top stripe) as its unique pattern */
+      .mission-card.mc-m66::after { content: "💀"; }
+      /* B1: ダイヤプレート / defusal motif */
+      .mission-card.mc-b1 { background-image: linear-gradient(45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(-45deg, rgba(255,255,255,.13) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.13) 75%), linear-gradient(180deg, #1e2a1a, #0f150d); background-size: 56px 56px, 56px 56px, auto; border-color: #7ae08a; color: #def7e2; }
+      .mission-card.mc-b1 .m-name { color: #def7e2; }
+      .mission-card.mc-b1 .m-desc { color: #a3c7ab; }
+      .mission-card.mc-b1::after { content: "⚖️"; }
+      /* B2: クロスメッシュ / defusal motif */
+      .mission-card.mc-b2 { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 29px), repeating-linear-gradient(-45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 29px), linear-gradient(180deg, #33300a, #1a1805); background-size: auto, auto; border-color: #ffe873; color: #fff7c2; }
+      .mission-card.mc-b2 .m-name { color: #fff7c2; }
+      .mission-card.mc-b2 .m-desc { color: #d9cf8f; }
+      .mission-card.mc-b2::after { content: "〰️"; }
+      /* B3: ベントスリット / defusal motif */
+      .mission-card.mc-b3 { background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.13) 0 3px, transparent 3px 42px), linear-gradient(180deg, #0d2f3a, #061a21); background-size: auto, auto; border-color: #3adbe0; color: #d2f7f8; }
+      .mission-card.mc-b3 .m-name { color: #d2f7f8; }
+      .mission-card.mc-b3 .m-desc { color: #93cfd1; }
+      .mission-card.mc-b3::after { content: "☠️"; }
+      /* CUSTOM: 逆ハザード帯 / defusal motif */
+      .mission-card.mc-custom { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.15) 0 5px, transparent 5px 43px), linear-gradient(180deg, #2e2e2e, #141414); background-size: auto, auto; border-color: #e8e8e8; color: #f5f5f5; }
+      .mission-card.mc-custom .m-name { color: #f5f5f5; }
+      .mission-card.mc-custom .m-desc { color: #c2c2c2; }
+      .mission-card.mc-custom::after { content: "🎛️"; }
+      /* selected state for themed cards: keep the mission's own
+         background/pattern — mark selection with a bright white
+         inner ring + accent glow instead of repainting the card */
+      .mission-grid .mission-card[class*="mc-"][aria-pressed="true"] { border-color: #fff; box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px rgba(0,0,0,.35), 0 0 16px rgba(255,255,255,.28), 0 3px 0 #05090f; }
       /* ---- mission picker paging buttons (8 missions per page) ---- */
       #missionPageBtn { width: 100%; margin-top: 10px; font-family: var(--head-font); letter-spacing: .03em; }
       #missionPagePrevBtn { width: 100%; margin-bottom: 10px; font-family: var(--head-font); letter-spacing: .03em; }
@@ -1249,10 +1628,17 @@
         border-radius: 10px;
         font-size: 1rem; font-weight: 600; line-height: 1.7;
       }
-      /* solo (単独解除): the light orange made white text unreadable —
-         deepened orange + near-black text for strong contrast */
-      .howto .act.solo { --ac: #e56f00; --ac-deep: #4a2400; }
-      .howto .act.solo .act-head { color: #241100; text-shadow: none; }
+      /* solo (単独解除): the old orange + black text read dull and
+         heavy — replaced with a bright, clean mint/teal: pale aqua
+         gradient head with deep-teal text (strong contrast on the
+         light fill), teal frame and shadow */
+      .howto .act.solo { --ac: #17c3a5; --ac-deep: #065f52; }
+      .howto .act.solo .act-head {
+        color: #03302a; text-shadow: none;
+        background: linear-gradient(180deg, #c8f7ec 0%, #6fe8cd 55%, #2fd3b3 100%);
+        border-color: #065f52;
+        box-shadow: 0 3px 0 #065f52, inset 0 1px 0 rgba(255, 255, 255, .75);
+      }
       .howto .act .act-head {
         display: inline-block; margin-bottom: 7px;
         font-family: var(--head-font); font-weight: 800; font-size: 1.12rem; letter-spacing: .02em;
@@ -1266,7 +1652,7 @@
         background: rgba(63, 159, 216, .18); border: 1px dashed var(--blue);
         border-radius: 6px; padding: 1px 7px; white-space: nowrap;
       }
-      .howto .act.solo .say { background: rgba(229, 111, 0, .18); border-color: #e56f00; }
+      .howto .act.solo .say { background: rgba(23, 195, 165, .16); border-color: #17c3a5; }
       .howto .hl-win { color: var(--green); font-weight: 800; font-size: 1.06em; }
       .howto .hl-miss { color: #ff7a6e; font-weight: 800; }
       /* explosion warning: full danger frame */
@@ -1278,6 +1664,7 @@
       }
       .howto .boom .b-icon { font-size: 1.9rem; line-height: 1; flex: 0 0 auto; }
       .howto .boom .hl-boom { color: #ff8d80; font-size: 1.1em; }
+      .howto .boom .boom-note { font-size: .82em; font-weight: 700; color: var(--muted); white-space: nowrap; }
       /* closing banner: the 66-stage challenge */
       .howto .finale {
         margin: 14px 0 0; padding: 14px;
@@ -1340,11 +1727,41 @@
       .howto .fig .fig-branch .b-tag { font-family: var(--head-font); font-weight: 800; font-size: .88rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
       .howto .fig .fig-branch.ok .b-tag { background: var(--green); color: #fff; }
       .howto .fig .fig-branch.ng .b-tag { background: var(--red); color: #fff; }
-      /* ascending-order figure: 1〜6 tiles, then a thick curved
-         arrow bending up to the right (no ＜ separators) */
-      .howto .fig .fig-lt { font-weight: 900; color: #7cc4f5; font-size: 1rem; flex: 0 0 auto; }
-      .howto .fig .fig-curve-arrow { width: 64px; height: 52px; flex: 0 0 auto; overflow: visible; margin-left: 2px; }
-      @media (max-width: 480px) { .howto .fig .fig-curve-arrow { width: 52px; height: 43px; } }
+      /* pair-cut figure: simplified white people actually doing it —
+         each branch is a little scene, not an equation. A white
+         person holds their own card, asks the mate, and the result
+         (both cut / revealed + gauge) follows the arrow. SVG +
+         borders only — no filters, no animation. */
+      .howto .fig .fig-branch { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 8px 12px; }
+      .howto .fig .branch-top { display: flex; justify-content: flex-start; }
+      .howto .fig .scene { display: flex; align-items: center; justify-content: center; gap: 4px 6px; flex-wrap: wrap; width: 100%; }
+      .howto .fig .pfig { display: flex; flex-direction: column; align-items: center; gap: 1px; flex: 0 0 auto; }
+      .howto .fig .pfig svg { width: 86px; height: 78px; display: block; }
+      .howto .fig .p-name { font-size: .78rem; font-weight: 800; line-height: 1.2; letter-spacing: .03em; }
+      .howto .fig .p-name.me { color: var(--yellow); }
+      .howto .fig .p-name.mate { color: #7cc4f5; }
+      .howto .fig .say-bubble { position: relative; background: #fff; color: #152233; border: 2px solid #10151f; border-radius: 999px; padding: 5px 11px; font-size: .85rem; font-weight: 800; line-height: 1.3; text-align: center; box-shadow: 2px 2px 0 #10151f; white-space: nowrap; margin-bottom: 7px; }
+      .howto .fig .say-bubble::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg); background: inherit; border-right: 2px solid #10151f; border-bottom: 2px solid #10151f; }
+      .howto .fig .say-bubble.reply-ok { background: #d9f6e8; border-color: #0b5a44; box-shadow: 2px 2px 0 #0b5a44; }
+      .howto .fig .say-bubble.reply-ok::after { border-right-color: #0b5a44; border-bottom-color: #0b5a44; }
+      .howto .fig .say-bubble.reply-ng { background: #ffe1dc; border-color: #8f170b; box-shadow: 2px 2px 0 #8f170b; }
+      .howto .fig .say-bubble.reply-ng::after { border-right-color: #8f170b; border-bottom-color: #8f170b; }
+      .howto .fig .scene { align-items: flex-end; }
+      .howto .fig .scene-arrow { font-size: 1.35rem; font-weight: 900; color: var(--yellow); line-height: 1; flex: 0 0 auto; padding: 0 2px; }
+      .howto .fig .scene-result { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 0 0 auto; }
+      .howto .fig .branch-foot { text-align: center; font-weight: 800; font-size: .92rem; line-height: 1.45; }
+      .howto .fig .branch-foot .foot-sub { display: block; font-size: .82rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+      .howto .fig .miss-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+      @media (max-width: 480px) {
+        .howto .fig .pfig svg { width: 76px; height: 69px; }
+        .howto .fig .say-bubble { font-size: .8rem; padding: 4px 9px; }
+        .howto .fig .scene { gap: 2px 4px; }
+      }
+      /* ascending-order figure: 1〜6 tiles with ONE long right
+         arrow running underneath the whole row (no caption text,
+         no side arrow) — the arrow alone shows ascending order */
+      .howto .fig .fig-order { display: flex; flex-direction: column; align-items: stretch; gap: 7px; }
+      .howto .fig .fig-long-arrow { width: 100%; height: 22px; display: block; overflow: visible; }
       /* 66-stage progress figure */
       .howto .fig .fig-stages { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; }
       .howto .fig .fig-stage { font-family: var(--led-font); font-size: .82rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: var(--panel-2); border: 1.5px solid var(--line); color: var(--ink); white-space: nowrap; }
@@ -1381,8 +1798,13 @@
         border-radius: 10px; padding: 10px 12px 10px 10px;
         box-shadow: inset 0 1px 0 rgba(160, 200, 240, .07), 0 2px 6px rgba(0, 0, 0, .35);
       }
-      .rule-row.solo { --rc: #e56f00; --rc-deep: #4a2400; }
-      .rule-row.solo .rule-chip { color: #241100; text-shadow: none; }
+      .rule-row.solo { --rc: #17c3a5; --rc-deep: #065f52; }
+      .rule-row.solo .rule-chip {
+        color: #03302a; text-shadow: none;
+        background: linear-gradient(180deg, #c8f7ec 0%, #6fe8cd 55%, #2fd3b3 100%);
+        border-color: #065f52;
+        box-shadow: 0 3px 0 #065f52, inset 0 1px 0 rgba(255, 255, 255, .75);
+      }
       .rule-row.redsafe { --rc: #ff5347; --rc-deep: #4d0a03; }
       .rule-row.talk { --rc: #ffc81f; --rc-deep: #6b4e00; }
       .rule-row.result { --rc: #2fbf97; --rc-deep: #073d2b; }
@@ -1787,38 +2209,52 @@
             <div class="act">
               <span class="act-head">✂️ 2人での切断</span><br>
               自分の持っている数字と同じだと思う仲間の数字を指して <span class="say">例：「これは7ですか？」</span>と🎯宣言<br><span class="hl-win">当たれば2本とも切れます！</span>　<span class="hl-miss">⚠️外れたら起爆装置が1進んで　本当の数字が公開されます</span>
-              <div class="fig" role="img" aria-label="図：同じ数字を当てれば2本とも切れ、外れると起爆装置が1進んで本当の数字が公開される">
+              <div class="fig" role="img" aria-label="図：白い人が自分のカードを持って仲間に聞く場面。自分がこれは7ですかと聞き、当たりなら仲間がはいと答えて2本とも切れ、外れなら仲間が違いますと答え、本当の数字9が公開されて起爆装置が1進む">
                 <div class="fig-split">
                   <div class="fig-branch ok">
-                    <span class="b-tag">🎯 当たり</span>
-                    <span class="fig-tiles">
-                      <span class="mtile"><span class="m-num">7</span><span class="m-wire"></span></span>
-                    </span>
-                    <span class="fig-eq" aria-hidden="true">＝</span>
-                    <span class="fig-tiles">
-                      <span class="mtile is-point"><span class="m-num">7</span><span class="m-wire"></span></span>
-                    </span>
-                    <span class="fig-arrow" aria-hidden="true">➜</span>
-                    <span class="fig-tiles">
-                      <span class="mtile is-cut"><span class="m-num">7</span><span class="m-wire"></span></span>
-                      <span class="mtile is-cut"><span class="m-num">7</span><span class="m-wire"></span></span>
-                    </span>
-                    <span class="fig-label">✂️ 2本とも切れる</span>
+                    <div class="branch-top"><span class="b-tag">🎯 当たり</span></div>
+                    <div class="scene">
+                      <span class="pfig">
+                        <span class="say-bubble">これは7ですか？</span>
+                        <svg viewBox="0 0 86 78" aria-hidden="true" focusable="false"><circle cx="30" cy="13" r="10" fill="#fff" stroke="#0b1220" stroke-width="2.2"/><circle cx="26.5" cy="12" r="1.6" fill="#0b1220"/><circle cx="33.5" cy="12" r="1.6" fill="#0b1220"/><path d="M26 17 Q30 20 34 17" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><path d="M16 70 L18 38 Q18 24 30 24 Q42 24 42 38 L44 70 Z" fill="#fff" stroke="#0b1220" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 36 L54 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M42 36 L54 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="52" y="34" width="26" height="36" rx="5" fill="#1668c4" stroke="#0b1220" stroke-width="2.2"/><text x="65" y="58" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#fff">7</text><path d="M56 63 L60 60 L64 63 L68 60 L74 63" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span class="p-name me">自分（7を持ってる）</span>
+                      </span>
+                      <span class="pfig">
+                        <span class="say-bubble reply-ok">はい！</span>
+                        <svg viewBox="0 0 86 78" aria-hidden="true" focusable="false"><circle cx="56" cy="13" r="10" fill="#fff" stroke="#0b1220" stroke-width="2.2"/><circle cx="52.5" cy="12" r="1.6" fill="#0b1220"/><circle cx="59.5" cy="12" r="1.6" fill="#0b1220"/><path d="M52 17 Q56 20 60 17" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><path d="M42 70 L44 38 Q44 24 56 24 Q68 24 68 38 L70 70 Z" fill="#fff" stroke="#0b1220" stroke-width="2.2" stroke-linejoin="round"/><path d="M44 36 L32 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M44 36 L32 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="8" y="34" width="26" height="36" rx="5" fill="#1668c4" stroke="#0b1220" stroke-width="2.2"/><text x="21" y="58" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#fff">7</text><path d="M12 63 L16 60 L20 63 L24 60 L30 63" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span class="p-name mate">仲間（本当に7）</span>
+                      </span>
+                      <span class="scene-arrow" aria-hidden="true">➜</span>
+                      <span class="scene-result">
+                        <span class="fig-tiles">
+                          <span class="mtile is-cut"><span class="m-num">7</span><span class="m-wire"></span></span>
+                          <span class="mtile is-cut"><span class="m-num">7</span><span class="m-wire"></span></span>
+                        </span>
+                      </span>
+                    </div>
+                    <p class="branch-foot">✂️ 2本とも切れる！</p>
                   </div>
                   <div class="fig-branch ng">
-                    <span class="b-tag">⚠️ 外れ</span>
-                    <span class="fig-tiles">
-                      <span class="mtile"><span class="m-num">7</span><span class="m-wire"></span></span>
-                    </span>
-                    <span class="fig-eq" aria-hidden="true">≠</span>
-                    <span class="fig-tiles">
-                      <span class="mtile is-open"><span class="m-num">9</span><span class="m-wire"></span></span>
-                    </span>
-                    <span class="fig-label">本当は9 → 公開</span>
-                    <span class="fig-gauge" aria-hidden="true">
-                      <span class="g-seg on" style="--gf:0"></span><span class="g-seg" style="--gf:.25"></span><span class="g-seg" style="--gf:.5"></span><span class="g-seg" style="--gf:.75"></span><span class="g-skull">💀</span>
-                    </span>
-                    <span class="fig-label">起爆装置が1進む</span>
+                    <div class="branch-top"><span class="b-tag">⚠️ 外れ</span></div>
+                    <div class="scene">
+                      <span class="pfig">
+                        <span class="say-bubble">これは7ですか？</span>
+                        <svg viewBox="0 0 86 78" aria-hidden="true" focusable="false"><circle cx="30" cy="13" r="10" fill="#fff" stroke="#0b1220" stroke-width="2.2"/><circle cx="26.5" cy="12" r="1.6" fill="#0b1220"/><circle cx="33.5" cy="12" r="1.6" fill="#0b1220"/><path d="M26 17 Q30 20 34 17" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><path d="M16 70 L18 38 Q18 24 30 24 Q42 24 42 38 L44 70 Z" fill="#fff" stroke="#0b1220" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 36 L54 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M42 36 L54 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="52" y="34" width="26" height="36" rx="5" fill="#1668c4" stroke="#0b1220" stroke-width="2.2"/><text x="65" y="58" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#fff">7</text><path d="M56 63 L60 60 L64 63 L68 60 L74 63" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span class="p-name me">自分（7を持ってる）</span>
+                      </span>
+                      <span class="pfig">
+                        <span class="say-bubble reply-ng">違います…</span>
+                        <svg viewBox="0 0 86 78" aria-hidden="true" focusable="false"><circle cx="56" cy="13" r="10" fill="#fff" stroke="#0b1220" stroke-width="2.2"/><circle cx="52.5" cy="12" r="1.6" fill="#0b1220"/><circle cx="59.5" cy="12" r="1.6" fill="#0b1220"/><path d="M52 18 Q56 15 60 18" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><path d="M42 70 L44 38 Q44 24 56 24 Q68 24 68 38 L70 70 Z" fill="#fff" stroke="#0b1220" stroke-width="2.2" stroke-linejoin="round"/><path d="M44 36 L32 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M44 36 L32 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="8" y="34" width="26" height="36" rx="5" fill="#1668c4" stroke="#0e7a5f" stroke-width="3.5"/><text x="21" y="58" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#fff">9</text><path d="M12 63 L16 60 L20 63 L24 60 L30 63" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span class="p-name mate">仲間（本当は9）</span>
+                      </span>
+                    </div>
+                    <p class="branch-foot">本当は9 → そのカードを公開<span class="foot-sub">切れない</span></p>
+                    <div class="miss-row">
+                      <span class="fig-gauge" aria-hidden="true">
+                        <span class="g-seg on" style="--gf:0"></span><span class="g-seg" style="--gf:.25"></span><span class="g-seg" style="--gf:.5"></span><span class="g-seg" style="--gf:.75"></span><span class="g-skull">💀</span>
+                      </span>
+                      <span class="fig-label" style="color:#ff7a6e;">💀 起爆装置が1進む</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1850,7 +2286,7 @@
             </div>
             <div class="boom">
               <span class="b-icon" aria-hidden="true">⚠️</span>
-              <span>人数＋1回ミスしたら<span class="hl-boom">💥爆発して失敗</span>です…</span>
+              <span><span id="howtoMissNum">5</span>回ミスしたら<span class="hl-boom">💥爆発して失敗</span>です…<span class="boom-note">(ミス回数は人数+1)</span></span>
             </div>
             <div class="fig" role="img" aria-label="図：起爆装置のゲージが最後まで進むと爆発">
               <span class="fig-gauge" aria-hidden="true">
@@ -1863,17 +2299,18 @@
               <span class="hicon" aria-hidden="true">🔢</span>
               <span class="htext">数字は小さい順に並んでいます　その並びもヒントです</span>
             </div>
-            <div class="fig" role="img" aria-label="図：タイルは左から右へ1から6の順に並び、右へ行くほど大きくなる">
-              <span class="fig-tiles">
-                <span class="mtile"><span class="m-num">1</span><span class="m-wire"></span></span>
-                <span class="mtile"><span class="m-num">2</span><span class="m-wire"></span></span>
-                <span class="mtile"><span class="m-num">3</span><span class="m-wire"></span></span>
-                <span class="mtile"><span class="m-num">4</span><span class="m-wire"></span></span>
-                <span class="mtile"><span class="m-num">5</span><span class="m-wire"></span></span>
-                <span class="mtile"><span class="m-num">6</span><span class="m-wire"></span></span>
+            <div class="fig" role="img" aria-label="図：タイルは1から6の小さい順に並び、その下に右向きの長い矢印が1本通っている">
+              <span class="fig-order">
+                <span class="fig-tiles">
+                  <span class="mtile"><span class="m-num">1</span><span class="m-wire"></span></span>
+                  <span class="mtile"><span class="m-num">2</span><span class="m-wire"></span></span>
+                  <span class="mtile"><span class="m-num">3</span><span class="m-wire"></span></span>
+                  <span class="mtile"><span class="m-num">4</span><span class="m-wire"></span></span>
+                  <span class="mtile"><span class="m-num">5</span><span class="m-wire"></span></span>
+                  <span class="mtile"><span class="m-num">6</span><span class="m-wire"></span></span>
+                </span>
+                <svg class="fig-long-arrow" viewBox="0 0 260 24" aria-hidden="true" focusable="false"><path d="M7 12 L236 12" fill="none" stroke="#05090f" stroke-width="12" stroke-linecap="round"/><path d="M7 12 L236 12" fill="none" stroke="#ffc81f" stroke-width="7" stroke-linecap="round"/><polygon points="257,12 233,2 233,22" fill="#ffc81f" stroke="#05090f" stroke-width="3" stroke-linejoin="round"/></svg>
               </span>
-              <svg class="fig-curve-arrow" viewBox="0 0 72 56" aria-hidden="true" focusable="false"><path d="M8 48 C28 48 44 40 55 17" fill="none" stroke="#05090f" stroke-width="12" stroke-linecap="round"/><path d="M8 48 C28 48 44 40 55 17" fill="none" stroke="#ffc81f" stroke-width="7.5" stroke-linecap="round"/><polygon points="66,3 45,9 57,25" fill="#ffc81f" stroke="#05090f" stroke-width="3" stroke-linejoin="round"/></svg>
-              <span class="fig-label">左 → 右で大きくなる</span>
             </div>
             <p class="finale">
               <span class="f-line1">🗺️ ミッションごとに新たなルールが追加？！</span>
@@ -2693,11 +3130,15 @@
       var mg = $("missionGrid"); mg.innerHTML = "";
       MISSIONS.slice(missionPage * MISSION_PAGE_SIZE, missionPage * MISSION_PAGE_SIZE + MISSION_PAGE_SIZE).forEach(function (m) {
         var b = document.createElement("button");
-        b.type = "button"; b.className = "mission-card" + (m.id === "M66" ? " m66-boss" : "");
+        b.type = "button"; b.className = "mission-card mc-" + m.id.toLowerCase() + (m.id === "M66" ? " m66-boss" : "");
         b.setAttribute("aria-pressed", setup.mission === m.id ? "true" : "false");
-        var nm = document.createElement("div"); nm.className = "m-name"; nm.textContent = m.name;
+        var idEl = document.createElement("div"); idEl.className = "m-id"; idEl.textContent = m.id === "CUSTOM" ? "カスタム" : m.id;
+        var body = document.createElement("div"); body.className = "m-body";
+        var title = m.name.indexOf(m.id + " ") === 0 ? m.name.slice(m.id.length + 1) : m.name;
+        if (m.id !== "CUSTOM") { var nm = document.createElement("div"); nm.className = "m-name"; nm.textContent = title; body.appendChild(nm); }
         var ds = document.createElement("div"); ds.className = "m-desc"; ds.textContent = m.data ? dataDesc(m, setup.players) : m.desc;
-        b.appendChild(nm); b.appendChild(ds);
+        body.appendChild(ds);
+        b.appendChild(idEl); b.appendChild(body);
         b.addEventListener("click", function () { setup.mission = m.id; saveSetupChoice(); renderSetup(); });
         mg.appendChild(b);
       });
@@ -2730,6 +3171,9 @@
       $("customYellowUseVal").textContent = setup.custom.yellowUse;
       $("missMaxVal").textContent = setup.missMax;
       $("missMaxHint").textContent = "デフォルトはプレイヤー数＋1";
+      // howto explosion line: show the concrete miss count for the
+      // currently selected player count (人数+1), e.g. 4人 → 5回.
+      var hmn = $("howtoMissNum"); if (hmn) hmn.textContent = setup.players + 1;
       // stand-rule seg (本家ルール / テレみルール): right-aligned on
       // the miss-limit row, next to the プレイヤー数＋1 hint.
       // Default is 本家ルール; the choice is kept (and synced via
