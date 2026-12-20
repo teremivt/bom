@@ -1565,6 +1565,10 @@
       /* equipment modes (swap / ≠ token): selectable & selected tiles */
       .tile.selectable { outline: 3px solid var(--yellow); outline-offset: 2px; cursor: pointer !important; }
       .tile.selected { outline: 3px solid var(--green); outline-offset: 2px; box-shadow: 0 0 16px rgba(47, 191, 151, .65); }
+      /* イレカエレシーバー交換アニメーション中の2枚: 明るい緑の枠で
+         光る。移動そのものは transform のみ (JS の swapFx 参照) で、
+         ここでは枠と浮き上がり順だけを持つ。フィルターは使わない。 */
+      .tile.swap-glow { outline: 3px solid #3dff6e; outline-offset: 2px; box-shadow: 0 0 18px rgba(61, 255, 110, .85); position: relative; z-index: 6; }
       /* pointed-at tile (a player tapped a partner's tile):
          yellow frame + a white hand with its index finger
          pointing down, bobbing above the tile — modelled on
@@ -1579,6 +1583,15 @@
          enough that it never touches the tile, even at the
          bottom of the bob. */
       .tile.is-pointed { outline: 3px solid var(--yellow); outline-offset: 2px; z-index: 2; }
+      /* pointed tile that ALSO carries an info token (公開済み):
+         the token floats in the hand's usual spot above the tile,
+         so the hand rides above the token instead — finger still
+         pointing down at the tile, and the token's number stays
+         readable. The extra headroom this needs is reserved per
+         stands-row (.has-high-point below), so every tile row in
+         the row keeps the same height and stays aligned. */
+      .tile.is-pointed.has-token .point-mark { bottom: calc(100% + 54px); }
+      .stands-row.has-high-point .tiles { margin-top: 96px; }
       .tile .point-mark {
         position: absolute; left: 50%; bottom: calc(100% + 9px); z-index: 9;
         transform: translateX(-50%);
@@ -2794,7 +2807,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月21日0:31</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月21日1:22</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -4896,7 +4909,7 @@
       return {
         turn: effectiveCaptain(), turnSeq: 0, // 手番の通し番号: 手番が1回進む（手動・自動・自由手番の取得すべて）たびに +1 して turn と一緒に同期する。turn の値そのものには新旧の情報が無いため、古い画面のまま操作した端末のスナップショットが新しい手番を巻き戻し、「〇〇の番です」表示と実際の順番がズレていた。turnSeq が大きい手番チェーンだけが勝つマージ（mergeRemoteState 参照）にすることで、巻き戻りは構造的に起きない
         miss: 0, missStamp: 0, outcome: null, outcomeStamp: 0, // 結果（成功/爆発）の変更スタンプ（同期用）: 結果の確定も取り消しもスタンプを進めるので、「ミスを上限未満に戻して失敗を帳消し」が全端末に伝わり、古い爆発スナップショットが fold-in で復活することもない（mergeRemoteState 参照）
-        sel: [], selStamp: 0, // タイル選択の視覚表示: 指した仲間のタイルのリスト [{tile, by}]（古い順→新しい順、by=指したプレイヤー）。通常は直近1つだけだが、フツーノ探知機使用時は直近2つ、ミッツケル探知機（装備3）使用時は直近3つが光る（selLimit() 参照）。lastCut と同じ stamp 方式で同期し、新しいスタンプの状態（解除の空リスト含む）が勝つので古い状態で巻き戻らない
+        sel: [], selStamp: 0, selTomb: 0, // タイル選択の視覚表示: 指した仲間のタイルのリスト [{tile, by, at}]（古い順→新しい順、by=指したプレイヤー、at=付けた時のスタンプ）。通常は直近1つだけだが、フツーノ探知機使用時は直近2つ、ミッツケル探知機（装備3）使用時は直近3つが光る（selLimit() 参照）。エントリ単位の at と解除の墓標 selTomb で同期し、古い状態で巻き戻らない
         boostDetTurn: -1, boostMitsuTurn: -1, boostStamp: 0, // 選択上限ブーストの「使用中」記録: フツーノ探知機／ミッツケル探知機を「使った手番」の turnSeq。カードの使用済みフラグ（detectorUsed / equip.used は消費記録として残り続ける）とは別に持ち、上限が上がるのは boost の手番と現在の手番が一致する間だけ。手番が移れば自動で失効して上限は通常の1本に戻り、「未使用に戻す」で使い終わりにした場合もその場で失効する（setDetBoost / setMitsuBoost 参照）。stamp 方式で同期
         attempt: activeAttempt, attemptStamp: 0, // 挑戦回数とその変更スタンプ（同期用。下の attempt 参照）
         turnCooldownUntil: 0, // auto-advance cooldown deadline (ms epoch, synced): no auto-advance before this time
@@ -4937,10 +4950,18 @@
        仲間のタイルをタップすると、そのタイルが「選択中」になる
        （黄色枠＋白い手）。選択はあくまで表示であり、公開／切断
        などの既存操作の流れには一切干渉しない。
-       状態は play.sel [{tile, by} のリスト] + selStamp で、
-       lastCut と同じ stamp 方式で MQTT 同期する: 付け替えも
-       解除（空リスト）もスタンプを進めて送るので、全端末で
-       同じ枠が見え、古いスナップショットで巻き戻ることはない。
+       状態は play.sel [{tile, by, at} のリスト] + selStamp +
+       selTomb で MQTT 同期する（エントリ単位マージ。詳細は
+       mergeRemoteState の sel マージ参照）: 各エントリは付けた
+       時のスタンプ at を持ち、解除は「実際に解除したエントリ
+       の at の最大値」を墓標 selTomb として送る。解除した端末
+       がまだ受け取っていない新しい指さしはその端末のリストに
+       無いので墓標に含まれず、届いた端末では必ず表示される
+       （以前のリスト丸ごとのスタンプ勝負では、持ち主が声で
+       聞いて先に操作し、解除スタンプが進んだだけで、指された
+       本人の画面にだけ枠と手が届かないことがあった）。全端末
+       で同じ枠が見え、古いスナップショットで巻き戻ることは
+       ない。
        【本数】通常は黄枠＋手は1本だけ。フツーノ探知機を
        使っている間は2本に増え、ミッツケル探知機（装備3）を
        使っている間は3本に増える。「使っている間」とはどち
@@ -4960,7 +4981,9 @@
        いつでも指せて、選択中は常に枠＋手をセットで表示する。
        消えるのは「もう一度タップで解除」「手番が移った時
        （clearSelection が同期付きで解除）」「対象タイルが
-       公開・切断・安全化で解決済みになった時」だけ。 */
+       切断・安全化で解決済みになった時」だけ。公開（info）は
+       値が見えているだけで未切断＝未解決なので、公開済みの
+       タイルも指せる（isPointableTile のコメント参照）。 */
     function stampSel() { play.selStamp = nextStamp(play.selStamp); }
     // play.sel は通常 [{tile, by}] のリスト。旧形式（単体オブジェクト
     // のスナップショットが残っている場合）に触れても壊れないよう、
@@ -4969,7 +4992,21 @@
       if (!play || !play.sel) return [];
       return Array.isArray(play.sel) ? play.sel : [play.sel];
     }
-    function clearSelection() { if (play && selList().length) { play.sel = []; stampSel(); } }
+    // エントリの実効スタンプ: at を持つエントリはその値、旧形式
+    // のエントリ（at 無し）はリスト全体のスタンプで代用する。
+    function selEntryAt(e, fallback) { return e && typeof e.at === "number" ? e.at : (fallback || 0); }
+    // 解除の墓標 (selTomb) を、実際に解除するエントリの実効
+    // スタンプの最大値まで進める。墓標は「その値以下の at の
+    // エントリは解除済み」という意味で全端末に同期される。
+    // 解除する端末がまだ受け取っていない指さしは、その端末の
+    // リストに無いので墓標に含まれず、届いた時に表示される。
+    function tombstoneSel(entries) {
+      if (!play || !entries) return;
+      var m = play.selTomb || 0;
+      for (var i = 0; i < entries.length; i++) { var a = selEntryAt(entries[i], play.selStamp || 0); if (a > m) m = a; }
+      play.selTomb = m;
+    }
+    function clearSelection() { if (play && selList().length) { tombstoneSel(selList()); play.sel = []; stampSel(); } }
     function stampBoost() { if (play) play.boostStamp = nextStamp(play.boostStamp); }
     // 上限が下がった瞬間に、光っている選択も新しい上限まで
     // 切り詰める（古いものから消し、直近だけ残す）。これを
@@ -4978,7 +5015,7 @@
       if (!play) return;
       var lim = selLimit();
       var list = selList();
-      if (list.length > lim) { play.sel = list.slice(list.length - lim); stampSel(); }
+      if (list.length > lim) { tombstoneSel(list.slice(0, list.length - lim)); play.sel = list.slice(list.length - lim); stampSel(); }
     }
     // フツーノ探知機の「使用中」の開始／終了。使用済みフラグ
     // （消費記録）とは切り離し、ここで記録した手番の間だけ
@@ -5016,12 +5053,19 @@
       return n;
     }
     // 指さしできる（＝選択表示を出せる）タイルの唯一の判定:
-    // まだ公開（info）・切断（cut）・安全化（safe）されていない
-    // 未解決のタイルだけ。タップ側・表示側・カーソル側は全部
-    // この関数を通すので、条件がずれることはない。
+    // まだ切断（cut）・安全化（safe）されていない未解決の
+    // タイルだけ。タップ側・表示側・カーソル側は全部この関数
+    // を通すので、条件がずれることはない。
+    // 公開（info）は「解決」ではない: チップで値が見えている
+    // （＝表向きになっている）だけで、コードはまだ切れて
+    // いない（progress() の解決数も cut / safe だけを数える）。
+    // 以前は info も解決扱いで除外していたため、公開済みの
+    // タイルだけタップしても全端末で光らなかった（同期の
+    // 問題ではない）。「値が分かったこの1本を切って」が
+    // 指さしの主な使い道なので、公開済みこそ指せる。
     function isPointableTile(tile) {
       var o = tileState(tile);
-      return !o.cut && !o.info && !o.safe;
+      return !o.cut && !o.safe;
     }
     // そのタイルが今「選択中」として表示されるべきか:
     // 選択が付いていて、タイルがまだ未解決なら常に表示する
@@ -5041,14 +5085,17 @@
       var ix = -1;
       for (var i = 0; i < list.length; i++) if (list[i].tile === tile.id) { ix = i; break; }
       if (ix !== -1 && list[ix].by === setup.me) {
-        list.splice(ix, 1); // 同じタイルをもう一度タップで解除（その1本だけ消える）
+        tombstoneSel([list[ix]]); // 同じタイルをもう一度タップで解除（その1本だけ消える）
+        list.splice(ix, 1);
+        play.sel = list; stampSel();
       } else {
-        if (ix !== -1) list.splice(ix, 1); // 既に光っているタイルは「直近」として並べ直す
-        list.push({ tile: tile.id, by: setup.me });
+        if (ix !== -1) { tombstoneSel([list[ix]]); list.splice(ix, 1); } // 既に光っているタイルは「直近」として並べ直す（古いエントリは墓標にして、新しい at で付け直す）
+        stampSel(); // この指さしの at: 自分が見た全スタンプより大きいことが nextStamp で保証される
+        list.push({ tile: tile.id, by: setup.me, at: play.selStamp });
         var lim = selLimit();
-        while (list.length > lim) list.shift(); // 上限を超えた分は古いものから消え、直近 lim 本だけが光る
+        while (list.length > lim) tombstoneSel([list.shift()]); // 上限を超えた分は古いものから消え、直近 lim 本だけが光る
+        play.sel = list;
       }
-      play.sel = list; stampSel();
       publishAndRender();
     }
     /* 安全化（赤コード専用）: safe フラグの付け外し「だけ」を行う、
@@ -5559,6 +5606,7 @@
       prevEquipUnlocked = null;
       prevTileAnimState = null;
       lastRenderSig = null;
+      endSwapFx();
       gameStartedAt = Date.now();
       resetEquipUnlockPopup();
       game = generateGame();
@@ -5868,6 +5916,72 @@
     }
     var animCutIds = {};          // tileIds whose cut flipped in the current render
     var animInfoIds = {};         // tileIds whose info flipped in the current render
+    /* ---------- イレカエレシーバー交換アニメーション ----------
+       交換する2枚が決まった瞬間、両タイルが明るい緑の枠で光り、
+       2秒かけて (transform のみ) それぞれ交換先のスロットへ移動
+       する。到着後スタンドは昇順にソートされる: 実データは
+       rebuildStands() が交換と同時にソート済みなので、見た目は
+       「交換先スロット → ソート済みの最終位置」への短いスライド
+       でその並び替えを表現する。ソート完了から3秒後に緑の枠が
+       消える。同期: 交換は play.swaps の union マージで全端末に
+       届くため、新しいペアを検知した端末はどこでも (自分が交換
+       した端末でも、受け取った端末でも) 同じ演出を再生する。
+       開始位置の座標は各端末の現在の画面から取るので、レイア
+       ウトが端末ごとに違っても破綻しない。フィルター類は使わ
+       ず、移動は WAAPI の transform キーフレームのみ。 */
+    var SWAP_MOVE_MS = 2000;  // 交換先スロットへの移動時間
+    var SWAP_SORT_MS = 600;   // 到着後のソート (最終位置へのスライド)
+    var SWAP_HOLD_MS = 3000;  // ソート完了後に緑の枠を残す時間
+    var swapFx = null;        // { aId, bId, aFrom:{x,y}, bFrom:{x,y}, t0, reduced }
+    var swapFxTimer = null;
+    function findTileEl(tileId) {
+      return document.querySelector('.tile[data-tid="' + tileId + '"]');
+    }
+    // 交換が確定した瞬間に呼ぶ: 再描画前の画面で2枚の現在位置を
+    // 記録する (この後 renderPlay で DOM が作り直され、タイルは
+    // 交換＋ソート済みの最終位置に置かれる)。
+    function beginSwapFx(aId, bId) {
+      var elA = findTileEl(aId), elB = findTileEl(bId);
+      if (!elA || !elB) return; // 盤面が描画されていない端末では演出なし
+      var ra = elA.getBoundingClientRect(), rb = elB.getBoundingClientRect();
+      if (swapFxTimer) { clearTimeout(swapFxTimer); swapFxTimer = null; }
+      var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      swapFx = { aId: aId, bId: bId, aFrom: { x: ra.left, y: ra.top }, bFrom: { x: rb.left, y: rb.top }, t0: performance.now(), reduced: reduced };
+      elA.classList.add("swap-glow"); elB.classList.add("swap-glow");
+      swapFxTimer = setTimeout(endSwapFx, reduced ? SWAP_HOLD_MS : SWAP_MOVE_MS + SWAP_SORT_MS + SWAP_HOLD_MS);
+    }
+    function endSwapFx() {
+      if (swapFxTimer) { clearTimeout(swapFxTimer); swapFxTimer = null; }
+      swapFx = null;
+      document.querySelectorAll(".tile.swap-glow").forEach(function (el) { el.classList.remove("swap-glow"); });
+    }
+    // renderPlay() の末尾から呼ばれる: 作り直されたばかりの2枚に
+    // 緑の枠と移動アニメーションを付ける。演出の途中で再描画
+    // されても、経過時間ぶん進めた位置から再生し直すので枠も
+    // 移動も途切れない。
+    function applySwapFx() {
+      if (!swapFx) return;
+      var elA = findTileEl(swapFx.aId), elB = findTileEl(swapFx.bId);
+      if (!elA || !elB) return;
+      elA.classList.add("swap-glow"); elB.classList.add("swap-glow");
+      if (swapFx.reduced || typeof elA.animate !== "function") return;
+      var total = SWAP_MOVE_MS + SWAP_SORT_MS;
+      var elapsed = performance.now() - swapFx.t0;
+      if (elapsed >= total) return; // ソート済み位置に到着済み: 枠だけ残す
+      slideSwapTile(elA, swapFx.aFrom, swapFx.bFrom, elapsed, total);
+      slideSwapTile(elB, swapFx.bFrom, swapFx.aFrom, elapsed, total);
+    }
+    function slideSwapTile(el, from, mid, elapsed, total) {
+      var r = el.getBoundingClientRect(); // transform 未適用 = ソート済みの最終位置
+      var dx0 = from.x - r.left, dy0 = from.y - r.top;  // 交換前の自分の位置
+      var dx1 = mid.x - r.left, dy1 = mid.y - r.top;   // 交換先スロット (= 相手の元の位置)
+      var anim = el.animate([
+        { transform: "translate(" + dx0 + "px," + dy0 + "px)", easing: "ease-in-out", offset: 0 },
+        { transform: "translate(" + dx1 + "px," + dy1 + "px)", easing: "ease-in-out", offset: SWAP_MOVE_MS / total },
+        { transform: "translate(0px,0px)", offset: 1 }
+      ], { duration: total, fill: "forwards" });
+      if (elapsed > 0) { try { anim.currentTime = elapsed; } catch (e) {} }
+    }
     var equipUnlockQueue = [];
     var equipUnlockShowing = false;
     var equipUnlockTimer = null;
@@ -6039,6 +6153,9 @@
           renderPlay(); return;
         }
         if (o.cut || o.safe) { equipMode.msg = "未切断のタイルだけ交換できます。"; renderPlay(); return; }
+        // 交換が決まった瞬間: 再描画で位置が入れ替わる前に、
+        // 今の画面での2枚の位置を記録して緑枠の演出を開始する。
+        beginSwapFx(equipMode.firstId, tile.id);
         play.swaps.push([equipMode.firstId, tile.id]);
         game.equip[equipMode.equipIdx].used = true; stampEquip(equipMode.equipIdx);
         equipMode = null;
@@ -6133,6 +6250,7 @@
       var modeCls = equipTileClass(tile, mine);
       var b = document.createElement("button");
       b.type = "button";
+      b.dataset.tid = tile.id; // 交換アニメーション (swapFx) がタイルIDで要素を引くため
       var pos = document.createElement("span"); pos.className = "t-pos"; pos.textContent = String.fromCharCode(65 + ti);
       b.appendChild(pos);
       if (mine) {
@@ -6221,10 +6339,18 @@
          絞ってはいけない。 */
       if (isSelectedTile(tile)) {
         b.classList.add("is-pointed");
+        // 公開チップ付きのタイルでは、手の定位置にチップが
+        // 浮いているので、手をチップの上へ逃がす (CSS の
+        // .has-token)。チップの数字が手で隠れないように。
+        if (b.querySelector(".info-token")) b.classList.add("has-token");
         var pf = document.createElement("span"); pf.className = "point-mark"; pf.setAttribute("aria-hidden", "true"); pf.innerHTML = '<svg viewBox="0 0 64 64" fill="#ffffff" stroke="#0b1220" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20 4 h20 a8 8 0 0 1 8 8 v6 l10 4 a5.5 5.5 0 0 1 -1 10 l-9 0 v6 h-2 v14 a6.5 6.5 0 0 1 -13 0 v-9 a3.5 3.5 0 0 1 -7 0 a3.5 3.5 0 0 1 -7 0 a3.5 3.5 0 0 1 -7 0 v-31 a8 8 0 0 1 8 -8 Z"/></svg>';
         b.appendChild(pf);
         b.setAttribute("aria-label", b.getAttribute("aria-label") + "（選択中）");
       }
+      // イレカエレシーバー交換アニメーション中の2枚は、演出の
+      // 途中で再描画されても緑の枠を引き継ぐ (移動の再生は
+      // renderPlay 末尾の applySwapFx が担当)。
+      if (swapFx && (tile.id === swapFx.aId || tile.id === swapFx.bId)) b.classList.add("swap-glow");
       if (neqFlagHere(tile, si, ti)) {
         var nf = document.createElement("span"); nf.className = "neq-flag"; nf.textContent = "≠";
         b.appendChild(nf);
@@ -6276,6 +6402,13 @@
         wrap.appendChild(base);
       }
       return wrap;
+    }
+    /* 公開チップ付きタイルが指されているスタンド行は、手を
+       チップの上に逃がすぶん上方向の余白が要る。行内のどれか
+       1台でも該当したら行全体の .tiles の margin-top を広げ、
+       行内のタイル列の高さをそろえたままにする。 */
+    function markHighPoint(row) {
+      if (row && row.querySelector(".tile.is-pointed.has-token")) row.classList.add("has-high-point");
     }
     function colorChips(prog) {
       var html = "";
@@ -6633,6 +6766,7 @@
       var mtb = $("myTurnBtn");
       if (mtb) mtb.classList.toggle("hidden", !(isFreeTurnMission() && play.turn !== setup.me && !(noRepeatBan && play.noRepeat === setup.me)));
       mineList.forEach(function (x) { mh.appendChild(standBlock(x, true)); });
+      markHighPoint(mh);
       // others
       var op = $("otherPlayers"); op.innerHTML = "";
       for (var step = 1; step < setup.players; step++) {
@@ -6657,6 +6791,7 @@
         block.appendChild(head);
         var srow = document.createElement("div"); srow.className = "stands-row";
         pList.forEach(function (x) { srow.appendChild(standBlock(x, false)); });
+        markHighPoint(srow);
         block.appendChild(srow);
         op.appendChild(block);
       }
@@ -6989,6 +7124,7 @@
       }
       fitEquipEffects();
       lastRenderSig = renderSignature();
+      applySwapFx();
     }
 
     /* ---------- M11-66 mission support panel ----------
@@ -8573,8 +8709,9 @@
         turnCooldownUntil: play.turnCooldownUntil || 0,
         lastCut: play.lastCut ? { player: play.lastCut.player, key: play.lastCut.key } : null,
         lastCutStamp: play.lastCutStamp || 0,
-        sel: selList().map(function (s) { return { tile: s.tile, by: s.by }; }),
+        sel: selList().map(function (s) { var o = { tile: s.tile, by: s.by }; if (typeof s.at === "number") o.at = s.at; return o; }),
         selStamp: play.selStamp || 0,
+        selTomb: play.selTomb || 0,
         boost: { detTurn: typeof play.boostDetTurn === "number" ? play.boostDetTurn : -1, mitsuTurn: typeof play.boostMitsuTurn === "number" ? play.boostMitsuTurn : -1, stamp: play.boostStamp || 0 },
         hintExempt: !!play.hintExempt, hintExemptStamp: play.hintExemptStamp || 0,
         debugUnlock: !!play.debugUnlock, debugUnlockStamp: play.debugUnlockStamp || 0,
@@ -8685,7 +8822,14 @@
         msg.swaps.forEach(function (p) {
           if (!Array.isArray(p) || p.length !== 2) return;
           var k = pairKey(p[0], p[1]);
-          if (!seenSwap[k]) { seenSwap[k] = true; play.swaps.push([p[0], p[1]]); }
+          if (!seenSwap[k]) {
+            seenSwap[k] = true; play.swaps.push([p[0], p[1]]);
+            // 仲間の端末で決まった交換: この端末でも同じ緑枠の
+            // 交換アニメーションを再生する (途中参加の初回同期
+            // では再生しない)。この時点ではまだ再描画前なので、
+            // 2枚は交換前の位置で記録できる。
+            if (!firstSync) beginSwapFx(p[0], p[1]);
+          }
         });
       }
       // ≠ / = pairs: union by unordered tile-ID pair
@@ -8840,25 +8984,59 @@
         if (lrs > lls) { play.lastCut = rLastCut; play.lastCutStamp = lrs; }
         else if (lrs === lls && lrs === 0 && rLastCut && !play.lastCut) play.lastCut = rLastCut;
       }
-      // タイル選択の視覚表示 (play.sel): stamp merge, same scheme as
-      // lastCut — 選択の付け替えも解除 (空リスト) もスタンプを進める
-      // ので、新しいスタンプの状態がそのまま勝ち、古いスナップ
-      // ショットが消えたはずの枠を復活させることはない。Equal
-      // stamps (legacy stamp-less messages, both 0) only fill an
-      // empty local slot.
+      // タイル選択の視覚表示 (play.sel): エントリ単位マージ。
+      // 各エントリは付けた時のスタンプ at を持ち、解除は「実際に
+      // 解除したエントリの at の最大値」を墓標 (selTomb) として
+      // 同期する。マージはタイルごとの和集合から墓標以下の
+      // エントリを落とすだけなので、ある端末が「まだ届いて
+      // いない新しい指さし」を知らずに手番を進めて選択を解除
+      // しても、その解除は古い選択だけを消し、新しい指さしは
+      // 墓標より新しい at を持つため生き残って全端末に表示
+      // される。以前の「リスト丸ごとスタンプ勝負」では、持ち主
+      // が声で聞いて先に操作した（＝解除スタンプが進んだ）だけ
+      // で、指された本人の画面にだけ枠と手が永遠に届かなかった。
+      // at も selTomb も無い旧形式メッセージは従来のスタンプ
+      // 勝負にフォールバックする（Equal stamps, both 0, only
+      // fill an empty local slot）。
       if (typeof msg.selStamp === "number" || msg.sel) {
         var srs2 = typeof msg.selStamp === "number" ? msg.selStamp : 0;
         var sls2 = play.selStamp || 0;
-        // sel は [{tile, by}] のリスト（古い順）。旧形式の単体
-        // オブジェクトで届いた場合は1件のリストとして読み替える。
+        // sel は [{tile, by, at?}] のリスト（古い順）。旧形式の
+        // 単体オブジェクトで届いた場合は1件のリストとして
+        // 読み替える。
         var rSel = [];
         var rawSel = Array.isArray(msg.sel) ? msg.sel : (msg.sel ? [msg.sel] : []);
+        var selAware2 = typeof msg.selTomb === "number";
         for (var rsi = 0; rsi < rawSel.length; rsi++) {
           var rsItem = rawSel[rsi];
-          if (rsItem && typeof rsItem.tile === "string" && typeof rsItem.by === "number") rSel.push({ tile: rsItem.tile, by: rsItem.by });
+          if (rsItem && typeof rsItem.tile === "string" && typeof rsItem.by === "number") {
+            var rsEntry = { tile: rsItem.tile, by: rsItem.by };
+            if (typeof rsItem.at === "number") { rsEntry.at = rsItem.at; selAware2 = true; }
+            rSel.push(rsEntry);
+          }
         }
-        if (srs2 > sls2) { play.sel = rSel; play.selStamp = srs2; }
-        else if (srs2 === sls2 && srs2 === 0 && rSel.length && !selList().length) play.sel = rSel;
+        if (selAware2) {
+          var tomb2 = Math.max(play.selTomb || 0, typeof msg.selTomb === "number" ? msg.selTomb : 0);
+          var byTile2 = {};
+          var putEntry2 = function (e2, at2) {
+            var cur2 = byTile2[e2.tile];
+            if (!cur2 || at2 > cur2.at) byTile2[e2.tile] = { tile: e2.tile, by: e2.by, at: at2 };
+          };
+          selList().forEach(function (e2) { putEntry2(e2, selEntryAt(e2, sls2)); });
+          rSel.forEach(function (e2) { putEntry2(e2, selEntryAt(e2, srs2)); });
+          var merged2 = [];
+          Object.keys(byTile2).forEach(function (k2) { var e3 = byTile2[k2]; if (e3.at > tomb2) merged2.push(e3); });
+          merged2.sort(function (a2, b2) { return a2.at - b2.at; });
+          play.sel = merged2;
+          play.selTomb = tomb2;
+          var mStamp2 = Math.max(sls2, srs2, tomb2);
+          merged2.forEach(function (e2) { if (e2.at > mStamp2) mStamp2 = e2.at; });
+          play.selStamp = mStamp2;
+          trimSelectionToLimit();
+        } else {
+          if (srs2 > sls2) { play.sel = rSel; play.selStamp = srs2; }
+          else if (srs2 === sls2 && srs2 === 0 && rSel.length && !selList().length) play.sel = rSel;
+        }
       }
       // scalars
       var turnAdopted = false; // このメッセージの手番を採用したら true（noRepeat の同時取り込み用）
@@ -9139,10 +9317,10 @@
        安全化 back does not advance. The advance happens inside the action
        itself, before publishAndRender(), so the new turn goes out
        in the same synced publish as the action.
-       COOLDOWN (8s): in a 2人での切断 the partner cuts their own
+       COOLDOWN (5s): in a 2人での切断 the partner cuts their own
        tile right after the first player's cut; without a guard that
        second cut would advance the turn a second time, skipping a
-       player. So every auto-advance starts an 8-second cooldown:
+       player. So every auto-advance starts a 5-second cooldown:
        while it runs, NO auto-advance fires on any terminal. The
        deadline (turnCooldownUntil, ms epoch) is part of the synced
        state and merges by max, so the cooldown the first player's
@@ -9163,7 +9341,7 @@
        lastCut, so a match only counts for two cuts in a row.
        Yellow wires all share the key "Y" (黄コード同士は同じ値
        として扱う); red wires have no key and never pair. */
-    var AUTO_ADVANCE_COOLDOWN_MS = 8000;
+    var AUTO_ADVANCE_COOLDOWN_MS = 5000;
     function autoAdvanceAfterAction() {
       // Free turn order missions (M10 "Quack!" / M45 "チョキン！")
       // are NOT clockwise: never auto-advance there. The turn
@@ -9496,6 +9674,7 @@
       prevEquipUnlocked = null;
       prevTileAnimState = null;
       lastRenderSig = null;
+      endSwapFx();
       gameStartedAt = Date.now();
       resetEquipUnlockPopup();
       ncRevealStart = {};
