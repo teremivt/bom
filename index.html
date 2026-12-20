@@ -247,11 +247,6 @@
         border: 1.5px solid #6e5200;
         box-shadow: inset 0 1px 0 rgba(255, 255, 235, .8);
       }
-      .tile .info-token .tk-sq.red {
-        background: linear-gradient(180deg, #ff9a86, #f03a24 60%, #a81305);
-        border-color: #4d0801;
-        box-shadow: inset 0 1px 0 rgba(255, 220, 210, .8);
-      }
       /* The token headroom is reserved on EVERY stand, token or not:
          stands sharing a row must keep their tile rows and bases at
          exactly the same height, so the space above the tiles is
@@ -2011,6 +2006,9 @@
       .howto .fig .fig-label { font-size: .8rem; font-weight: 800; color: var(--muted); letter-spacing: .04em; text-align: center; line-height: 1.3; }
       .howto .fig .fig-label.me { color: var(--yellow); }
       .howto .fig .fig-label.mate { color: #7cc4f5; }
+      /* the 💡 takeaway line under the told-number tile: yellow and
+         a touch bigger than a normal caption so it reads as the point */
+      .howto .fig .fig-label.hint-note { color: var(--yellow); font-size: .95rem; }
       .howto .fig .fig-tiles { display: flex; gap: 5px; flex-wrap: nowrap; justify-content: center; }
       .howto .fig .fig-arrow { font-size: 1.35rem; font-weight: 900; color: var(--yellow); line-height: 1; flex: 0 0 auto; }
       .howto .fig .fig-arrow.blue { color: #7cc4f5; }
@@ -2062,6 +2060,12 @@
       .howto .fig .scene { display: flex; align-items: center; justify-content: center; gap: 4px 6px; flex-wrap: wrap; width: 100%; }
       .howto .fig .pfig { display: flex; flex-direction: column; align-items: center; gap: 1px; flex: 0 0 auto; }
       .howto .fig .pfig svg { width: 86px; height: 78px; display: block; }
+      /* gaze arrow (pair-cut figure): the red line of sight is
+         drawn inside the LEFT person's svg but runs past its
+         right edge — across the gap and into the mate's svg,
+         ending at the mate's card — so this svg must not clip
+         its own overflow */
+      .howto .fig .pfig svg.gaze { overflow: visible; }
       .howto .fig .p-name { font-size: .78rem; font-weight: 800; line-height: 1.2; letter-spacing: .03em; }
       .howto .fig .p-name.me { color: var(--yellow); }
       .howto .fig .p-name.mate { color: #7cc4f5; }
@@ -2081,6 +2085,11 @@
         .howto .fig .pfig svg { width: 76px; height: 69px; }
         .howto .fig .say-bubble { font-size: .8rem; padding: 4px 9px; }
         .howto .fig .scene { gap: 2px 4px; }
+        /* at this width the pair-cut scene stacks vertically
+           (the mate stands BELOW, not to the right), so the
+           rightward gaze arrow would point into empty space —
+           hide it; the stacked order still reads ask → answer */
+        .howto .fig .pfig svg .gaze-arrow { display: none; }
       }
       /* ascending-order figure: 1〜6 tiles with ONE long right
          arrow running underneath the whole row (no caption text,
@@ -2481,8 +2490,85 @@
          it disappears the moment the card unlocks. */
       #equipList .equip-card { position: relative; }
       .equip-card .e-lock {
-        position: absolute; inset: 0; z-index: 2; pointer-events: none;
+        position: absolute; inset: 0; z-index: 3; pointer-events: none;
         border-radius: inherit; overflow: hidden;
+      }
+      /* M12: the 数値カード laid ON the equipment card, as with
+         the physical cards — a real 数値カード (the .ms-card
+         teal face with the rabbit artwork and the big number)
+         at EXACTLY the equipment card's own size: same width,
+         same height, same 59:86 shape (the ±2px / +4px below
+         only cancel the card's 2px border, so the overlay's
+         outer box matches the equipment card's outer box; the
+         equipment card itself is never resized). It is slid
+         DOWN by 18% of the card height so the equipment's
+         header row (value tag + name) stays fully visible
+         above it, and its bottom end sticks out past the
+         equipment card's bottom edge — the exact placement of
+         the reference photo (pixel-measured: same left edge,
+         same width, top edge 59px below the card top on a
+         328px card ≈ 18%, bottom end ~48px past the card's
+         bottom edge). It covers the timing chip, the effect
+         panel and the use button while it is there (just like
+         the real card hides them); the moment its value is
+         cut twice the card is removed and the equipment card
+         shows in full again. The small chip along its bottom
+         edge carries the cut progress. Absolute positioning +
+         the shared .ms-card face only — no filters, no
+         animation (performance rule). */
+      #equipList .equip-card .e-nc {
+        position: absolute; z-index: 2; pointer-events: none;
+        top: calc(18% - 2px); left: -2px;
+        width: calc(100% + 4px); height: calc(100% + 4px);
+        aspect-ratio: auto; margin: 0;
+      }
+      #equipList .equip-card .e-nc .ms-v { font-size: min(11vw, 8.6rem); }
+      /* while the 数値カード lies on an equipment card, the
+         card lets the overlay spill past its bottom edge and
+         stacks above the next row, so the spilled end lies on
+         top of what is below — as in the reference photo. The
+         equipment card's own box, size and grid are untouched:
+         min-width / min-height 0 are REQUIRED for that —
+         with overflow visible, a grid item's automatic minimum
+         size would otherwise grow the card (and, through its
+         aspect-ratio, its width) to fit its content, which is
+         exactly the "equipment card got bigger" failure this
+         rule must never reintroduce (measured: 266×387 with
+         the minimums missing, 226×329 with them — identical
+         to a plain detector card). The watermark art (the
+         only other piece that bleeds past the card's edge)
+         keeps its old clipped look via clip-path. Clicks pass
+         through the spilled end (.e-nc is pointer-events:
+         none). */
+      #equipList .equip-card.has-nc { overflow: visible; z-index: 5; min-width: 0; min-height: 0; }
+      #equipList .equip-card.has-nc .e-art { clip-path: inset(10px 10px 0 0); }
+      /* M12 spacing: while a 数値カード lies on an equipment card,
+         its bottom end spills 18% of the card height + 2px past
+         the card's bottom edge (card height = column width ×
+         86/59, so the spill ≈ 5.25cqw of the panel width). That
+         spilled end used to land on whatever sits below — the
+         next row of cards, and below the last row the buttons
+         of the panel underneath. Widen the space AROUND the
+         cards instead — the equipment cards themselves keep
+         exactly the same size: while any .has-nc card is in the
+         grid, the row gap grows by the spill amount so the end
+         floats in the gap between rows, and the grid gains the
+         same amount of bottom padding so the last row's spill
+         also stays inside this panel, clear of the buttons
+         below. #equipPanel is the size container, so cqw tracks
+         the real grid width at every viewport size. Plain
+         layout only — no filters, no animation. */
+      #equipPanel { container-type: inline-size; }
+      #equipGrid:has(.equip-card.has-nc) {
+        row-gap: calc(5.25cqw + 10px);
+        padding-bottom: calc(5.25cqw - 6px);
+      }
+      .equip-card .e-nc .e-nc-count {
+        flex: 0 0 auto; align-self: center; position: relative; z-index: 1;
+        background: rgba(8, 38, 29, .55); color: #eafff8;
+        border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px;
+        font-size: .62rem; font-weight: 700; line-height: 1.5;
+        padding: 0 8px; white-space: nowrap;
       }
       .equip-card .e-lock .e-padlock {
         position: absolute; left: 50%; top: 47%; width: min(72%, 80px); height: auto;
@@ -2703,7 +2789,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日20:52</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月20日23:22</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -2837,15 +2923,15 @@
             <div class="turn-head"><span class="t-arrow" aria-hidden="true">➡️</span>どうやってコードを切るの？</div>
             <div class="act">
               <span class="act-head">✂️ 2人での切断</span><br>
-              自分の持っている数字と同じだと思う仲間の数字を指して <span class="say">例：「これは7ですか？」</span>と🎯宣言<br><span class="hl-win">当たれば2本とも切れます！</span>　<span class="hl-miss">⚠️外れたら起爆装置が1進んで　本当の数字が公開されます</span>
-              <div class="fig" role="img" aria-label="図：白い人が自分のカードを持って仲間に聞く場面。自分がこれは7ですかと聞き、当たりなら仲間がはいと答えて2本とも切れ、外れなら仲間が違いますと答え、本当の数字9が公開されて起爆装置が1進む">
+              自分の持っている数字と同じだと思う仲間の数字を指して <span class="say">例：「それは7ですか？」</span>と🎯宣言<br><span class="hl-win">当たれば2本とも切れます！</span>　<span class="hl-miss">⚠️外れたら起爆装置が1進んで　本当の数字が公開されます</span>
+              <div class="fig" role="img" aria-label="図：白い人が自分のカードを持って仲間に聞く場面。自分の目から相手のカードへ赤い矢印が伸びている。自分がそれは7ですかと聞き、当たりなら仲間がはいと答えて2本とも切れ、外れなら仲間が違いますと答え、本当の数字9が公開されて起爆装置が1進む">
                 <div class="fig-split">
                   <div class="fig-branch ok">
                     <div class="branch-top"><span class="b-tag">🎯 当たり</span></div>
                     <div class="scene">
                       <span class="pfig">
-                        <span class="say-bubble">これは7ですか？</span>
-                        <svg viewBox="0 0 86 78" aria-hidden="true" focusable="false"><circle cx="30" cy="13" r="10" fill="#fff" stroke="#0b1220" stroke-width="2.2"/><circle cx="26.5" cy="12" r="1.6" fill="#0b1220"/><circle cx="33.5" cy="12" r="1.6" fill="#0b1220"/><path d="M26 17 Q30 20 34 17" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><path d="M16 70 L18 38 Q18 24 30 24 Q42 24 42 38 L44 70 Z" fill="#fff" stroke="#0b1220" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 36 L54 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M42 36 L54 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="52" y="34" width="26" height="36" rx="5" fill="#1668c4" stroke="#0b1220" stroke-width="2.2"/><text x="65" y="58" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#fff">7</text><path d="M56 63 L60 60 L64 63 L68 60 L74 63" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span class="say-bubble">それは7ですか？</span>
+                        <svg class="gaze" viewBox="0 0 86 78" aria-hidden="true" focusable="false"><circle cx="30" cy="13" r="10" fill="#fff" stroke="#0b1220" stroke-width="2.2"/><circle cx="26.5" cy="12" r="1.6" fill="#0b1220"/><circle cx="33.5" cy="12" r="1.6" fill="#0b1220"/><path d="M26 17 Q30 20 34 17" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><path d="M16 70 L18 38 Q18 24 30 24 Q42 24 42 38 L44 70 Z" fill="#fff" stroke="#0b1220" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 36 L54 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M42 36 L54 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="52" y="34" width="26" height="36" rx="5" fill="#1668c4" stroke="#0b1220" stroke-width="2.2"/><text x="65" y="58" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#fff">7</text><path d="M56 63 L60 60 L64 63 L68 60 L74 63" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><g class="gaze-arrow"><path d="M35 13 L164 48" fill="none" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M35 13 L164 48" fill="none" stroke="#e8402f" stroke-width="4.2" stroke-linecap="round"/><polygon points="178,52 162.8,54.6 166.2,42" fill="#e8402f" stroke="#0b1220" stroke-width="2" stroke-linejoin="round"/></g></svg>
                         <span class="p-name me">自分（7を持ってる）</span>
                       </span>
                       <span class="pfig">
@@ -2867,8 +2953,8 @@
                     <div class="branch-top"><span class="b-tag">⚠️ 外れ</span></div>
                     <div class="scene">
                       <span class="pfig">
-                        <span class="say-bubble">これは7ですか？</span>
-                        <svg viewBox="0 0 86 78" aria-hidden="true" focusable="false"><circle cx="30" cy="13" r="10" fill="#fff" stroke="#0b1220" stroke-width="2.2"/><circle cx="26.5" cy="12" r="1.6" fill="#0b1220"/><circle cx="33.5" cy="12" r="1.6" fill="#0b1220"/><path d="M26 17 Q30 20 34 17" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><path d="M16 70 L18 38 Q18 24 30 24 Q42 24 42 38 L44 70 Z" fill="#fff" stroke="#0b1220" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 36 L54 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M42 36 L54 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="52" y="34" width="26" height="36" rx="5" fill="#1668c4" stroke="#0b1220" stroke-width="2.2"/><text x="65" y="58" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#fff">7</text><path d="M56 63 L60 60 L64 63 L68 60 L74 63" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span class="say-bubble">それは7ですか？</span>
+                        <svg class="gaze" viewBox="0 0 86 78" aria-hidden="true" focusable="false"><circle cx="30" cy="13" r="10" fill="#fff" stroke="#0b1220" stroke-width="2.2"/><circle cx="26.5" cy="12" r="1.6" fill="#0b1220"/><circle cx="33.5" cy="12" r="1.6" fill="#0b1220"/><path d="M26 17 Q30 20 34 17" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><path d="M16 70 L18 38 Q18 24 30 24 Q42 24 42 38 L44 70 Z" fill="#fff" stroke="#0b1220" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 36 L54 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M42 36 L54 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="52" y="34" width="26" height="36" rx="5" fill="#1668c4" stroke="#0b1220" stroke-width="2.2"/><text x="65" y="58" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#fff">7</text><path d="M56 63 L60 60 L64 63 L68 60 L74 63" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><g class="gaze-arrow"><path d="M35 13 L164 48" fill="none" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M35 13 L164 48" fill="none" stroke="#e8402f" stroke-width="4.2" stroke-linecap="round"/><polygon points="178,52 162.8,54.6 166.2,42" fill="#e8402f" stroke="#0b1220" stroke-width="2" stroke-linejoin="round"/></g></svg>
                         <span class="p-name me">自分（7を持ってる）</span>
                       </span>
                       <span class="pfig">
@@ -2963,6 +3049,27 @@
                   <span class="mtile"><span class="m-num">6</span><span class="m-wire"></span></span>
                 </span>
                 <svg class="fig-long-arrow" viewBox="0 0 260 24" aria-hidden="true" focusable="false"><path d="M7 12 L236 12" fill="none" stroke="#05090f" stroke-width="12" stroke-linecap="round"/><path d="M7 12 L236 12" fill="none" stroke="#ffc81f" stroke-width="7" stroke-linecap="round"/><polygon points="257,12 233,2 233,22" fill="#ffc81f" stroke="#05090f" stroke-width="3" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+            <div class="hrow">
+              <span class="hicon" aria-hidden="true">🗣️</span>
+              <span class="htext">最初にみんな、自分の青い数字を1本ずつ教えます<span class="hsub">(これがヒントになる！)</span></span>
+            </div>
+            <div class="fig" role="img" aria-label="図：仲間のタイルの青い数字2・6・10を教えてもらうと、その数字がヒントになる">
+              <span class="fig-group">
+                <span class="fig-tiles">
+                  <span class="mtile blue"><span class="m-num">2</span><span class="m-wire"></span></span>
+                  <span class="mtile blue"><span class="m-num">6</span><span class="m-wire"></span></span>
+                  <span class="mtile blue"><span class="m-num">10</span><span class="m-wire"></span></span>
+                </span>
+                <span class="fig-label mate">仲間のタイル</span>
+              </span>
+              <span class="fig-arrow" aria-hidden="true">➜</span>
+              <span class="fig-group">
+                <span class="fig-tiles">
+                  <span class="mtile blue"><span class="m-num">6</span><span class="m-wire"></span></span>
+                </span>
+                <span class="fig-label hint-note">💡 教えてもらった青い数字＝ヒント</span>
               </span>
             </div>
             <p class="finale">
@@ -3417,7 +3524,7 @@
       M9: "【ツール内】数値カード3枚は開始時に自動で引かれ、プレイ画面の「優先順位（数値カード）」に全員共通で表示されます。手番の人の残りの未切断コードが、今は切れないロック中の値だけになった場合（赤の公開もできない場合）は、パネルに警告が出て爆発判定になります。",
       M10: "【ツール内】制限時間タイマーはプレイ画面右上のポップアップにあります。手番は自動では進まないので、「チョキン！」と言った人が「チョキン！」ボタンで手番を取ってください。残りのプレイヤーが3人以上のときは、同じ人の連続取得はボタンが押せないようになっています。装備11（いつでもコーヒー）は配布時に自動で別のカードに差し替えられます。",
       M11: "【ツール内】数値カードは補助パネルに裏向き12枚のデッキとして置かれ、最初に隊長が1枚引きます（引いたカードは全員に同期して公開されます。引けるのは隊長だけです）。引いた値の青コードは「赤扱い」になり、切ると爆発します（その値だけが残った状態で、安全化ボタンから公開できます）。引いた値と同じ値の装備カードは、配布時に自動で別のカードに差し替えられます。その値のコードの外側に情報トークンを置くこともできます（任意）。",
-      M12: "【ツール内】各装備には数値カードの値が自動で割り当てられ、装備パネルに表示されます。解放には装備の値2本＋数値カードの値2本の切断が必要です。ある値のコードを2本切断すると、対応する装備と対応する数値カードの両方が解除されます。ヒミツ底は装備カードの1枚として登場します。ヒミツ底を使うと、新たなヒミツ底の装備カード2枚が数値カード付きで自動で追加されます（値は全端末で同期します）。",
+      M12: "【ツール内】各装備には数値カードの値が自動で割り当てられ、装備パネルに表示されます。解放には装備の値2本＋数値カードの値2本の切断が必要です。ある値のコードを2本切断すると、対応する装備と対応する数値カードの両方が解除されます。ヒミツ底は装備カードの1枚として登場します。ヒミツ底を使うと、まだ場に出ていない通常の装備カード2枚が数値カード付きで自動で追加されます（選出はシード由来で全端末で一致します）。",
       M13: "【ツール内】赤コード3本は、隊長から時計回り順に1本ずつ（2人ゲームでは隊長に2本・各スタンドに1本ずつ）先に配られてから、残りのコードが配られます。補助パネルの「特殊アクション」から、未切断のタイル3本を選んで同時切断の判定ができます（3本とも赤なら成功、1本でも違えば爆発）。赤の切断に装備／個人装備は使えません。探知機類で「赤」と宣言することもできません。情報トークンは公式ではランダムに1枚得ます（このツールでは各自の最初の公開で代用してください）。",
       M14: "【ツール内】新人（隊長カードのプレイヤー）は開始時に自動で決まり、補助パネルに全員共通で表示されます。新人が切断に失敗して公開（ミス）が発生すると、即座に爆発判定になります。新人は装備9（万能氷）を使えません（新人本人の画面では使用ボタンが押せません）。",
       M15: "【ツール内】数値カードの山は自動で作られ、補助パネルに現在の対象値を表示します。対象の値の4本が全部切れたら、装備が左から1枚ずつ表向きになります（値の条件は無し）。表向きにした時点でその値がすでに全部切れていたカードは、装備を表向きにせずスキップされます。",
@@ -3942,6 +4049,14 @@
       return m.desc ? m.desc : dataDesc(m, setup.players);
     }
 
+    // Double-tap detection for mission cards: tapping the SAME
+    // mission card twice in quick succession joins the room
+    // (starts the game) with that mission. The tracker lives
+    // outside the cards because selecting a mission re-renders
+    // the grid — the second tap lands on a freshly built button.
+    var missionTapId = null;
+    var missionTapAt = 0;
+
     // Fill a mission grid element with one page (8 cards). Used for
     // the resting grid and for the incoming page on the paging reel.
     function fillMissionGrid(gridEl, page) {
@@ -3957,7 +4072,21 @@
         var ds = document.createElement("div"); ds.className = "m-desc"; ds.textContent = missionDescText(m);
         body.appendChild(ds);
         b.appendChild(idEl); b.appendChild(body);
-        b.addEventListener("click", function () { setup.mission = m.id; saveSetupChoice(); renderSetup(); });
+        b.addEventListener("click", function () {
+          // 2回連続タップ (ダブルタップ) でそのまま入室する。
+          // 判定は再描画をまたいで効くよう missionTapId /
+          // missionTapAt で行い、対象は静止グリッドのカード
+          // のみ (ページ送りリールの複製カードは除く)。
+          var nowTap = Date.now();
+          var isDoubleTap = gridEl.id === "missionGrid" && !missionSlideBusy &&
+            missionTapId === m.id && nowTap - missionTapAt < 400;
+          missionTapId = m.id; missionTapAt = nowTap;
+          setup.mission = m.id; saveSetupChoice(); renderSetup();
+          if (isDoubleTap) {
+            missionTapId = null; missionTapAt = 0;
+            startGame();
+          }
+        });
         gridEl.appendChild(b);
       });
     }
@@ -4505,7 +4634,6 @@
         if (equip.length) {
           support.hzSlot = Math.floor(makeRng(seedStr + "|M12HZ")() * equip.length);
           equip[support.hzSlot].hz = true;
-          equip[support.hzSlot].hzPath = "0";
         }
       }
       if (setup.mission === "M14") {
@@ -4690,7 +4818,7 @@
        専用イラストを持つ。解放条件は通常の装備ではなく M12 の
        二重開放 (装備の値2本＋上の数値カードの値2本) に従う。 */
     var HZ_INFO = { name: "ヒミツ底", timing: "いつでも",
-      effect: "使うと、新たなヒミツ底の装備カードが2枚登場する（各カードの上に数値カードが1枚ずつ載る）。" };
+      effect: "使うと、まだ場に出ていない装備カードが2枚新しく登場する（各カードの上に数値カードが1枚ずつ載る）。" };
     /* ヒミツ底のイラスト: 二重底の箱と、底の下に隠れたカード。
        フィルター不使用。 */
     var HZ_ART =
@@ -5020,8 +5148,9 @@
       return null;
     }
     /* M12 ヒミツ底: そのスロットの装備がヒミツ底かどうか。
-       最初の1枚は support.hzSlot (生成時に equip 側にも hz を
-       付けてある)、使用で増えた分は equip エントリ自身の hz。 */
+       ヒミツ底は最初の1枚だけ (support.hzSlot、生成時に equip
+       側にも hz を付けてある)。使用で増えるのは通常装備なので、
+       追加分のエントリに hz は付かない。 */
     function isHzEquip(idx) {
       if (!game || setup.mission !== "M12" || !game.equip) return false;
       var eq = game.equip[idx]; if (!eq) return false;
@@ -5037,45 +5166,43 @@
       var eq = game.equip ? game.equip[idx] : null;
       return eq && typeof eq.nc === "number" ? eq.nc : null;
     }
-    /* ヒミツ底の子カードの値と数値カードの値: 親のパスから
-       専用シードで導くので、全端末が同じ「ランダムな」値を
-       再現でき、値そのものを同期する必要がない。 */
-    function hzChildSpec(path) {
-      var rng = makeRng((game && game.seedStr ? game.seedStr : "") + "|M12HZ|" + path);
-      var max = (game && game.blueMax) || 12;
-      return { value: 1 + Math.floor(rng() * max), nc: 1 + Math.floor(rng() * max) };
-    }
-    /* ヒミツ底を使ったら、新たなヒミツ底の装備カード2枚が
-       登場する (公式JPカード M12)。使用済みフラグは同期される
-       ので、syncM15 と同じく「同期状態からの導出」で全端末が
-       同じタイミングで同じ2枚を盤面へ足す。各カードの上に
-       数値カードが1枚ずつ載る (値は hzChildSpec で導出)。
-       子カードは一度出たら残る: 親を未使用に戻しても取り除か
-       ない (実物でも出した装備は盤面に残る)。再使用で重複
-       しないよう、親ごとに1回だけ出す。子の数値カードの値が
-       すでに2本切断済みなら、その数値カードは登場した時点で
-       取り除かれた扱いになる — 解放判定 (equipUnlocked) が
-       「装備の値2本＋数値カードの値2本」の合算なので、切断
-       済みの値はそのまま条件を満たし、表示側も取り除かれた
-       状態を示す。 */
+    /* ヒミツ底を使ったら、まだ場に出ていない通常の装備カード
+       2枚が新たに登場する (公式ENカード M12: "Double Bottom
+       Equipment: If this equipment is used, a Number card is
+       placed on each of the 2 new equipment." — 増えるのは
+       ヒミツ底自身ではなく通常装備)。選出は未使用プール
+       (値 1..blueMax のうち、いま場に出ている装備の値に
+       含まれないもの) を専用シードでシャッフルして決める。
+       使用済みフラグは同期されるので、syncM15 と同じく
+       「同期状態からの導出」で全端末が同じタイミングで同じ
+       2枚を盤面へ足せる。各カードの上に数値カードが1枚ずつ
+       載る (値もシード由来)。追加されたカードは通常装備
+       としてそのまま使える (ヒミツ底は増えない)。
+       追加分は一度出たら残る: ヒミツ底を未使用に戻しても
+       取り除かない (実物でも出した装備は盤面に残る)。再使用
+       で重複しないよう、ヒミツ底ごとに1回だけ出す。追加分の
+       数値カードの値がすでに2本切断済みなら、その数値カード
+       は登場した時点で取り除かれた扱いになる — 解放判定
+       (equipUnlocked) が「装備の値2本＋数値カードの値2本」の
+       合算なので、切断済みの値はそのまま条件を満たし、表示側
+       も取り除かれた状態を示す。 */
     function syncM12Hz() {
       if (!game || setup.mission !== "M12" || !game.equip) return;
-      var guard = 0, changed = true;
-      while (changed && guard++ < 30) {
-        changed = false;
-        for (var i = 0; i < game.equip.length; i++) {
-          var eq = game.equip[i];
-          if (!eq.used || !isHzEquip(i)) continue;
-          var has = false;
-          game.equip.forEach(function (e) { if (e.hzParent === i) has = true; });
-          if (has) continue;
-          var base = eq.hzPath || ("s" + i);
-          ["a", "b"].forEach(function (sfx) {
-            var spec = hzChildSpec(base + sfx);
-            game.equip.push({ value: spec.value, used: false, hz: true, nc: spec.nc, hzParent: i, hzPath: base + sfx });
-          });
-          changed = true;
-        }
+      for (var i = 0; i < game.equip.length; i++) {
+        var eq = game.equip[i];
+        if (!eq.used || !isHzEquip(i)) continue;
+        var has = false;
+        game.equip.forEach(function (e) { if (e.hzParent === i) has = true; });
+        if (has) continue;
+        var inPlay = {};
+        game.equip.forEach(function (e) { inPlay[e.value] = true; });
+        var pool = [];
+        for (var v = 1; v <= (game.blueMax || 12); v++) if (!inPlay[v]) pool.push(v);
+        var picks = shuffled(pool, makeRng((game.seedStr || "") + "|M12HZPOOL")).slice(0, 2);
+        picks.forEach(function (val) {
+          var nc = 1 + Math.floor(makeRng((game.seedStr || "") + "|M12HZNC|" + val)() * (game.blueMax || 12));
+          game.equip.push({ value: val, used: false, nc: nc, hzParent: i });
+        });
       }
     }
     /* 装備の解放判定 (ミッション別)。prog = progress() の結果。 */
@@ -5885,9 +6012,11 @@
     /* The info token: black chip with the notch on its TOP end
        (spikes up), bottom end straight, and just a white number on
        it — no brackets.
-       Yellow and red wires carry a coloured square instead of a
-       number (yellow square for yellow, red square for red); only
-       blue wires show their number. */
+       Yellow wires carry a coloured square instead of a number
+       (yellow square for yellow); only blue wires show their
+       number. Red wires have NO info token at all: a red wire is
+       never revealed by a chip — it is only turned face-up by
+       安全化 (see infoTokenEl, which returns null for red). */
     /* Infoトークンの表示モード (ミッション別):
        num=通常の数字 / parity=偶数・奇数 (M21/M33/M40の一部) /
        count=×本数 (M24/M40の一部) / lie=偽情報≠ (M52全員・M17の
@@ -5909,12 +6038,16 @@
       return "num";
     }
     function infoTokenEl(tile, numText, si, owner) {
+      // 赤コードにはチップを置かない (赤公開を知らせるチップは
+      // 実物にも無い)。赤は「安全化」でタイル自体を表向きにする
+      // だけなので、info が立っていてもチップは表示しない。
+      if (tile.type === "red") return null;
       var mode = tokenModeFor(tile, si, owner);
       if (mode === "none") return null;
       var t = document.createElement("span"); t.className = "info-token"; t.setAttribute("aria-hidden", "true");
       var tkSh = document.createElement("span"); tkSh.className = "tk-shadow"; t.appendChild(tkSh);
-      if (tile.type === "yellow" || tile.type === "red") {
-        var sq = document.createElement("span"); sq.className = "tk-sq" + (tile.type === "red" ? " red" : ""); t.appendChild(sq);
+      if (tile.type === "yellow") {
+        var sq = document.createElement("span"); sq.className = "tk-sq"; t.appendChild(sq);
       } else if (mode === "marker") {
         // M50: 他プレイヤーのチップはマーカーだけ (数値は出さない)
         var mk = document.createElement("span"); mk.className = "tk-num"; mk.textContent = "・"; t.appendChild(mk);
@@ -6005,7 +6138,7 @@
           b.appendChild(midOnly);
         }
         if (sh.info) { var tokOther = infoTokenEl(tile, nText2, si, game.stands[si].player); if (tokOther) { if (animInfoIds[tile.id]) tokOther.classList.add("anim-drop"); b.appendChild(tokOther); } }
-        b.setAttribute("aria-label", "他人のタイル " + String.fromCharCode(65 + ti) + (sh.info ? "（チップで公開中）" : "") + (sh.cut ? "（切断済み・公開中）" : "") + (!sh.cut && tile.type === "red" && sh.safe ? "（安全化・公開中）" : ""));
+        b.setAttribute("aria-label", "他人のタイル " + String.fromCharCode(65 + ti) + (sh.info && tile.type !== "red" ? "（チップで公開中）" : "") + (sh.cut ? "（切断済み・公開中）" : "") + (!sh.cut && tile.type === "red" && sh.safe ? "（安全化・公開中）" : ""));
       }
       if (isXWire(tile)) {
         var xf = document.createElement("span"); xf.className = "x-flag"; xf.textContent = "X";
@@ -6536,12 +6669,12 @@
           var ncNote = "";
           if (setup.mission === "M12") {
             var ncVal = equipNcOf(idx);
-            if (ncVal !== null && ncVal !== undefined) {
+            if (ncVal !== null && ncVal !== undefined && (prog.blue[ncVal] || 0) >= 2) {
               // その値のコードを2本切断した時点で、数値カードは
-              // 取り除かれる (公式)。表示もそれに合わせる。
-              ncNote = (prog.blue[ncVal] || 0) >= 2
-                ? " <span class='e-timing'>数値カード " + ncVal + "（2本切断済み・取り除かれました）</span>"
-                : " <span class='e-timing'>数値カード " + ncVal + "（解放には " + ncVal + " も2本必要）</span>";
+              // 取り除かれる (公式)。残っている間は文字ラベルでは
+              // なく、実物どおり数値カード自体を装備カードの上に
+              // 重ねて表示する (下の .e-nc オーバーレイ)。
+              ncNote = " <span class='e-timing'>数値カード " + ncVal + "（2本切断済み・取り除かれました）</span>";
             }
           }
           var faceDown15 = setup.mission === "M15" && !unlocked && !eq.used;
@@ -6693,10 +6826,32 @@
             card.style.cursor = "pointer";
             card.addEventListener("click", function () { showBlockedNote(blockedReason); });
           }
+          /* M12: 数値カードそのものを装備カードの上に重ねて
+             置く (実物の置き方)。数値カードの値が2本切断された
+             時点で取り除かれるので、その間だけ表示する。
+             数値カードの顔 (.ms-card) をそのまま小さく使う。 */
+          if (setup.mission === "M12" && ncVal !== null && ncVal !== undefined && (prog.blue[ncVal] || 0) < 2) {
+            // has-nc: 装備カードと同サイズの数値カードが下端から
+            // はみ出して重なるための印 (CSS の .has-nc を参照)。
+            // 装備カード自体の寸法は変えない。
+            card.classList.add("has-nc");
+            var ncEl = document.createElement("div");
+            ncEl.className = "ms-card e-nc";
+            ncEl.setAttribute("role", "img");
+            ncEl.setAttribute("aria-label", "数値カード " + ncVal + "（解放にはこの値のコードも2本必要）");
+            var ncNum = document.createElement("div");
+            ncNum.className = "ms-v"; ncNum.textContent = ncVal;
+            var ncCnt = document.createElement("div");
+            ncCnt.className = "e-nc-count";
+            ncCnt.textContent = "あと" + (2 - (prog.blue[ncVal] || 0)) + "本";
+            ncEl.appendChild(ncNum); ncEl.appendChild(ncCnt);
+            card.appendChild(ncEl);
+          }
           /* locked (unusable) cards show one big padlock; the
              overlay is only rendered while locked, so unlocking
-             a card makes it disappear */
-          if (!unlocked && !eq.used) {
+             a card makes it disappear. M12だけは鍵マークを
+             出さない (数値カードが上に乗るので鍵は不要)。 */
+          if (!unlocked && !eq.used && setup.mission !== "M12") {
             var lk = document.createElement("div");
             lk.className = "e-lock"; lk.setAttribute("aria-hidden", "true");
             lk.innerHTML = PADLOCK_SVG;
@@ -6936,11 +7091,9 @@
         h = ncDrawHtml("M11", !!ms.m11Drawn, sup.ncSingle, "m11Draw",
           "<span>数値カード「" + sup.ncSingle + "」。" + sup.ncSingle + "の青コードは赤コードとなります。</span><span>解除するには、" + sup.ncSingle + "だけ残った状態で「安全化」をします。</span>");
       } else if (id === "M12") {
-        var hzCount12 = 0;
-        game.equip.forEach(function (eq, i) { if (isHzEquip(i)) hzCount12++; });
         h = msStatusHtml([
           ["解放の条件", "装備の値2本 ＋ 数値カードの値2本"],
-          ["ヒミツ底", hzCount12 + " 枚登場中（使うと2枚増える）"]
+          ["ヒミツ底", "使うと通常の装備が2枚増える"]
         ]);
         h += "<p>各装備に載っている数値カード：</p><div class='ms-cards'>";
         game.equip.forEach(function (eq, i) {
@@ -6948,7 +7101,7 @@
           var ncGone12 = nc !== null && nc !== undefined && (prog.blue[nc] || 0) >= 2;
           h += msCardHtml(nc, (isHzEquip(i) ? "ヒミツ底 " : "装備 ") + eq.value + " の上（" + eq.value + ":" + (prog.blue[eq.value] || 0) + "/2・" + nc + ":" + (prog.blue[nc] || 0) + "/2）" + (ncGone12 ? "・数値カードは取り除かれました" : ""), equipUnlocked(i, prog) ? "done" : "");
         });
-        h += "</div><p class='hint' style='margin:0;'>ある値のコードを2本切断すると、対応する装備と対応する数値カードの両方が解除されます（数値カードは取り除かれます）。ヒミツ底を使うと、新たなヒミツ底の装備カードが2枚登場し、各カードに数値カードが1枚ずつ載ります。その値がすでに2本切断されていた数値カードは、登場した時点で取り除かれます。</p>";
+        h += "</div><p class='hint' style='margin:0;'>ある値のコードを2本切断すると、対応する装備と対応する数値カードの両方が解除されます（数値カードは取り除かれます）。ヒミツ底を使うと、まだ場に出ていない装備カードが2枚登場し、各カードに数値カードが1枚ずつ載ります。その値がすでに2本切断されていた数値カードは、登場した時点で取り除かれます。</p>";
       } else if (id === "M13") {
         h = msStatusHtml([
           ["特殊アクション", "赤コード 3本を同時に切断"],
@@ -8215,12 +8368,16 @@
         }
         var actionRow = document.createElement("div"); actionRow.className = "action-row";
         mkBtn(o.cut ? "切断済みを<br>取り消す" : "切る", o.cut, function () { if (!o.cut) { var cutReason = cutBlockedReason(tile, game.stands[si].player); if (cutReason) { showBlockedNote(cutReason); return false; } } var wasCut = o.cut; o.cut = !o.cut; stampCut(tile.id); if (o.cut) { if (o.safe) stampSafe(tile.id); o.safe = false; if ((tile.type === "red" || isRedLike(tile)) && play.miss !== setup.missMax) { play.miss = setup.missMax; stampMiss(); } } if (!wasCut && o.cut) handleCutAdvance(tile, game.stands[si].player); else if (wasCut && !o.cut) clearLastCut(); }, true, actionRow, "danger", true);
-        // 公開: 赤コードの公開は「安全化」の仕上げ（ルール要約の
-        // 「赤を公開して終わり」）であって失敗した予想ではないので、
-        // 自動ミス (autoMissOnReveal) の対象にしない。赤を公開した
-        // だけで起爆ダイヤルが進み、最後のスペースに届いて
-        // 爆発表示になることは絶対にないようにする。
-        if (setup.mission === "M58") {
+        // 公開: 赤コードには公開ボタンを出さない。赤の公開は
+        // チップではなく「安全化」でタイル自体を表向きにする
+        // 扱いなので、赤のシートのボタンは「切る」と「安全化」
+        // だけにする (安全化は下で追加される)。
+        // それ以外 (青・黄・赤扱いの青) の公開は失敗した予想として
+        // 自動ミス (autoMissOnReveal) の対象になるが、赤扱いの青は
+        // 安全化の仕上げなので対象にしない。
+        if (tile.type === "red") {
+          // 赤: 公開ボタンなし (ボタンは切ると安全化だけ)
+        } else if (setup.mission === "M58") {
           var m58Note = document.createElement("p");
           m58Note.className = "yellow-first-note";
           m58Note.textContent = "M58：Infoトークンは使いません（公開ボタンはありません）。";
@@ -8259,7 +8416,7 @@
           body.appendChild(rlNote);
         }
         body.appendChild(actionRow);
-        if ((tile.type === "red" || isRedLike(tile)) && game.cfg.equip) {
+        if (tile.type === "red" || isRedLike(tile)) {
           mkBtn(o.safe ? "安全化を取り消す" : "安全化", o.safe, function () { if (!o.safe) { var safeReason = safeBlockedReason(tile, game.stands[si].player); if (safeReason) { showBlockedNote(safeReason); return false; } } applySafeToggle(tile); }, true, actionRow);
         }
       });
