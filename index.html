@@ -2971,7 +2971,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月21日10:04</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月21日10:16</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -7306,12 +7306,12 @@
           // （M9・M16共通）。内容は段階式の説明で、値と必要本数は
           // 実際のカードとルールから差し込む
           // （M9=2本・A面 / M16=4本・B面）。
-          // 改行は2文構成で固定: 1文目は「「a」のコードをN本
+          // 改行は2文構成で固定: 1文目は「「a」をN本
           // 切ったら「b」が切れます。」、2文目は「「b」をN本
-          // 切ったら「c」のコードが切れるようになります。」。
+          // 切ったら「c」が切れます。」。
           // 改行位置は自動折り返しに任せず span (display:block)
           // で明示的に区切る。
-          pHtml += "<p class='m11-note'><span>「" + game.priority[0] + "」のコードを" + pNeed + "本切ったら「" + game.priority[1] + "」が切れます。</span><span>「" + game.priority[1] + "」を" + pNeed + "本切ったら「" + game.priority[2] + "」のコードが切れるようになります。</span></p></div>";
+          pHtml += "<p class='m11-note'><span>「" + game.priority[0] + "」を" + pNeed + "本切ったら「" + game.priority[1] + "」が切れます。</span><span>「" + game.priority[1] + "」を" + pNeed + "本切ったら「" + game.priority[2] + "」が切れます。</span></p></div>";
         }
         if (priorityStuck >= 0) {
           pHtml += "<p style='margin:8px 0 0; color:var(--red); font-weight:800;'>⚠ 警告：" + escHtml(playerLabel(priorityStuck)) + " の手札には、今はまだ切れない値のコードしか残っていません（赤の公開もできません）→ 爆発します。</p>";
@@ -10665,6 +10665,12 @@
     }
 
     function startGame(keepJump) {
+      // keepJump はミッションジャンプ時の明示的な true のみ有効。
+      // ボタンの click リスナーから直接呼ばれると第1引数に
+      // MouseEvent (truthy) が入ってしまい、true 扱いで名前
+      // チェックをすり抜けて入室できてしまう事故があったため、
+      // === true 以外は通常入室として扱う。
+      keepJump = keepJump === true;
       if (keepJump) { startGameNow(keepJump); return; }
       // 名前未入力なら進まない (番号の確保より先に判定する)。
       var nameInput = $("myNameInput");
@@ -10719,6 +10725,7 @@
     }
 
     function startGameNow(keepJump) {
+      keepJump = keepJump === true;
       // 名前が未入力なら次の画面へは進まない (セットアップから
       // の開始のみ。ミッションジャンプは名前入力済みが前提)。
       // 代わりに名前欄の枠を赤色に軽く点滅させて知らせる。
@@ -10781,7 +10788,7 @@
       syncConnect();
       window.scrollTo({ top: 0 });
     }
-    $("startBtn").addEventListener("click", startGame);
+    $("startBtn").addEventListener("click", function () { startGame(); });
 
     /* ---------- 音声ミッション用プレイヤー (M19/M30/M42/M54/M66) ----------
        音声ファイルは HTML に埋め込まず、index.html と同じ場所に
