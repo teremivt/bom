@@ -2971,7 +2971,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月21日10:00</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月21日10:04</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -6789,15 +6789,17 @@
     }
     /* タイルの位置ラベル: 左から A, B, C, … と数え、Z の次は
        ギリシャ文字 Δ, Θ, Ξ, Π, Σ, Φ, Ψ, Ω (この順で8文字) が続き、
-       その後は A2, B2, … と2周目に入る (27番目 = Δ、34番目 = Ω、
-       35番目 = A2)。2周目以降も同じ並び (A2〜Z2、Δ2〜Ω2) を繰り返し、
+       その次にキリル文字 Б, Д, Ж, И, У, Ш, Ы, Э, Ю, Я (この順で10文字)
+       が続き、その後は A2, B2, … と2周目に入る (27番目 = Δ、34番目 = Ω、
+       35番目 = Б、44番目 = Я、45番目 = A2)。2周目以降も同じ並び
+       (A2〜Z2、Δ2〜Ω2、Б2〜Я2) を繰り返し、
        周回数がそのまま接尾辞の数字になる。
        スタンドに27本以上並ぶゲーム (2人・テレみルールで
        スタンド1台に全タイルが載る場合など) でも、文字コードが
        Z の次の文字 (「[」) に化けないようにするための共通変換。
        タイル上の位置表示・シート見出し・補助パネルのチップ
        表記・aria-label はすべてこれを使う。 */
-    var TILE_POS_SEQ = "ABCDEFGHIJKLMNOPQRSTUVWXYZΔΘΞΠΣΦΨΩ".split("");
+    var TILE_POS_SEQ = "ABCDEFGHIJKLMNOPQRSTUVWXYZΔΘΞΠΣΦΨΩБДЖИУШЫЭЮЯ".split("");
     function tilePosLabel(ti) {
       var cyc = Math.floor(ti / TILE_POS_SEQ.length);
       return TILE_POS_SEQ[ti % TILE_POS_SEQ.length] + (cyc > 0 ? String(cyc + 1) : "");
