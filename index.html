@@ -125,7 +125,7 @@
         touch-action: manipulation;
       }
       .mission-card[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); box-shadow: inset 0 0 0 1px var(--blue); }
-      .mission-card .m-name { font-weight: 800; font-size: .98rem; }
+      .mission-card .m-name { font-weight: 800; font-size: .98rem; white-space: pre-line; }
       .mission-card .m-desc { font-size: .8rem; color: var(--muted); margin-top: 2px; }
       .stepper { display: flex; align-items: center; gap: 10px; }
       .stepper button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink); font-size: 1.25rem; font-weight: 800; cursor: pointer; }
@@ -314,7 +314,7 @@
         border: 1.5px solid var(--line); background: var(--panel-2);
         font-size: .9rem;
       }
-      .mission-detail .md-name { font-weight: 800; font-size: 1rem; }
+      .mission-detail .md-name { font-weight: 800; font-size: 1rem; white-space: pre-line; }
       .mission-detail .md-comp { font-weight: 700; margin-top: 2px; }
       .mission-detail p { margin: 6px 0 0; }
       .rules-text { font-size: .92rem; white-space: pre-wrap; }
@@ -358,6 +358,21 @@
       .mrp-toggle.is-collapsed .mrp-arrow { clip-path: polygon(50% 100%, 100% 0, 0 0); }
       .mrp-close { justify-self: end; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; aspect-ratio: 1 / 1; flex: 0 0 auto; padding: 0; border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel-2); color: var(--muted); font-size: 1.7rem; font-weight: 700; line-height: 1; cursor: pointer; }
       .mrp-close:active { background: var(--blue-soft); color: var(--ink); }
+      /* ---- invite QR code: the ▼ toggle (same wide-triangle
+         button as .mrp-toggle) sits at the right end of the
+         「プレイヤー人数」 label row; opening it reveals the QR panel
+         below the top-fields row, holding a QR code generated
+         from the current invite link. The QR itself renders on
+         white so any phone camera can read it in both colour
+         schemes. ---- */
+      .players-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 6px; }
+      .players-label-row label.field { margin: 0; }
+      .players-label-row .qr-toggle { flex: 0 0 auto; width: auto; min-height: 0; margin: 0; padding: 4px 14px; }
+      .players-label-row .qr-toggle .mrp-arrow { width: 44px; height: 13px; }
+      .qr-panel { margin-top: 14px; text-align: center; }
+      .qr-box { display: inline-block; background: #fff; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; line-height: 0; max-width: 100%; }
+      .qr-box img, .qr-box canvas, .qr-box table { display: block; max-width: 100%; height: auto; }
+      .qr-box .qr-fallback { display: block; max-width: 390px; line-height: 1.5; color: #111; font-size: .85rem; word-break: break-all; }
       /* ---- M10 floating timer popup: a separate layer fixed at
          the top-right of the screen, front-most, that follows
          the player while they scroll. Scaled 1.5x, and it carries
@@ -618,6 +633,25 @@
         box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55);
       }
       input[type="text"]:focus, select:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+      /* name placeholder (例：てれみ) sits much fainter than the
+         entered text so it blends into the field */
+      #myNameInput::placeholder { opacity: .32; }
+      /* empty-name guard: pressing 入室 with no name does not
+         advance — the name field's border blinks gently in
+         red instead (border-color only, nothing heavy) */
+      @keyframes nameBlink {
+        0%, 100% { border-color: var(--line); }
+        50% { border-color: #e8402f; }
+      }
+      /* the alert also recolours the FOCUS outline red: the generic
+         input:focus outline is light blue (var(--blue)), and the
+         guard calls focus() on the field, so without this the field
+         showed a light-blue frame next to the blinking red border.
+         Name-empty framing is red everywhere, no blue left. */
+      #myNameInput.name-alert { animation: nameBlink .85s ease-in-out 3; outline: 2px solid #e8402f; outline-offset: 1px; }
+      @media (prefers-reduced-motion: reduce) {
+        #myNameInput.name-alert { animation: none; border-color: #e8402f; }
+      }
       input.code-input {
         font-family: var(--led-font); font-size: 1.7rem; font-weight: 400; letter-spacing: .35em;
         background: #0d0503; border: 2px solid #3a3f47; border-radius: 8px;
@@ -748,6 +782,28 @@
       }
       .swap-confirm-popup .scp-btn:active { transform: translateY(2px); }
       @media (prefers-reduced-motion: reduce) { .swap-confirm-popup { transition: none; } }
+      /* ---- 入室状況 (roster) slots: DISPLAY ONLY. They reuse the
+         player-number seg buttons' look, but they are <span>s —
+         not buttons — so there is no press behaviour at all: no
+         :active dip, no focus, no tap response. Empty slot =
+         the unselected seg look (dark slate, plain "NP" text).
+         Occupied slot = the selected seg look (bright blue,
+         glowing) with the occupant's NAME in place of "NP".
+         Every slot follows the same rule, 1P through 8P. ---- */
+      .seg .roster-slot {
+        flex: 1 1 0; min-width: 0; padding: 10px 6px; border-radius: 10px;
+        border: 1.5px solid #0a101d; text-align: center;
+        background: linear-gradient(180deg, #22334f, #16233a); color: var(--ink);
+        font-size: 1rem; font-weight: 700; font-family: var(--head-font);
+        box-shadow: 0 3px 0 #05090f, inset 0 1px 0 rgba(190, 220, 250, .14);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        cursor: default; user-select: none; -webkit-user-select: none;
+      }
+      .seg .roster-slot.occupied {
+        background: linear-gradient(180deg, #57b6ec, #2b83c4 55%, #1d6ea8);
+        border-color: #0b2f4a; color: #fff;
+        box-shadow: 0 3px 0 #0b2f4a, 0 0 14px rgba(63, 159, 216, .45), inset 0 1px 0 rgba(220, 245, 255, .5);
+      }
       /* top row: 自分の名前 / ゲームコード / 招待リンクをコピー — 3 across, one row */
       .top-fields { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr) minmax(0, .95fr); gap: 6px 16px; align-items: stretch; }
       .top-fields .top-field { min-width: 0; display: flex; flex-direction: column; }
@@ -1375,6 +1431,31 @@
         color: #ff4a33; text-shadow: 0 0 6px rgba(255, 62, 32, .9);
         box-shadow: inset 0 0 10px rgba(0, 0, 0, .85);
       }
+      /* ゲームコードの右のホームボタン: 色合いは
+         「ホームに戻る」 (#backBtn = .btn.ghost) と同じ
+         (背景 rgba(20,34,56,.55)、枠は水色 #5fbcd3)。
+         大きさは枠の太さも含めてゲームコードの枠
+         (.status-code) と完全一致させる: 外寸 = フォント
+         1.3rem × 行間 1.3 + 上下 padding 2px + 枠線
+         1.5px×2 = 1.69rem + 5px、枠線も .status-code と
+         同じ 1.5px・角丸 6px、幅も同値で正方形にする
+         (外側の影は付けない — .status-code にも無いので、
+         付けると枠の大きさが違って見える)。家マークは
+         白いピクトグラムをボタンの地色の上に直接描く
+         (インラインSVG、ドア部分は抜き) */
+      .status-top .home-icon-btn {
+        flex: 0 0 auto; align-self: flex-start;
+        width: calc(1.69rem + 5px); height: calc(1.69rem + 5px);
+        min-height: 0; padding: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: rgba(20, 34, 56, .55); color: var(--ink);
+        border: 1.5px solid #5fbcd3; border-radius: 6px;
+        cursor: pointer; overflow: hidden;
+      }
+      .status-top .home-icon-btn svg {
+        display: block; width: 90%; height: 90%;
+      }
+      .status-top .home-icon-btn:active { background: rgba(20, 34, 56, .85); }
       .turn-line { font-weight: 800; font-size: 1.68rem; line-height: 1.2; }
       /* captain badge: inline in the turn line, between the name and 「の番です」 */
       .turn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 0; grid-column: 1; grid-row: 4; min-width: 0; align-self: start; justify-self: start; }
@@ -1628,6 +1709,13 @@
          enough that it never touches the tile, even at the
          bottom of the bob. */
       .tile.is-pointed { outline: 3px solid var(--yellow); outline-offset: 2px; z-index: 2; }
+      /* 緑枠は黄枠より優先: 指さし (黄色枠＋手) が付いている
+         タイルが、イレカエの選択中 (selected) や交換演出
+         (swap-glow) で緑に光ったら、枠と光は緑で上書きする。
+         指さしの手そのものは残る (消えるのは枠の色の競合だけ)。
+         セレクタを3クラスに重ねて is-pointed 単体より強くする。 */
+      .tile.is-pointed.selected { outline: 3px solid var(--green); outline-offset: 2px; box-shadow: 0 0 16px rgba(47, 191, 151, .65); }
+      .tile.is-pointed.swap-glow { outline: 3px solid #3dff6e; outline-offset: 2px; box-shadow: 0 0 18px rgba(61, 255, 110, .85); z-index: 6; }
       /* pointed tile that ALSO carries an info token (公開済み):
          the token floats in the hand's usual spot above the tile,
          so the hand rides above the token instead — finger still
@@ -1885,6 +1973,34 @@
         .fail-smoke i { animation: none; opacity: .3; transform: translate(-50%, -30px) scale(1.4); }
         .fail-smoke i:nth-child(n+6) { display: none; }
       }
+      /* ---- win confetti: fired by launchWinConfetti() the moment
+         the synced outcome flips to "win" — i.e. at the same time
+         the success banner appears, on EVERY terminal (the win
+         state is synced, so each terminal's render sees the flip
+         and launches its own burst). Paper pieces shoot UP out of
+         the success banner, spread sideways, spin, then flutter
+         down past it and fade. transform + opacity ONLY — no
+         filters, no shadows, nothing loops; the layer is removed
+         from the DOM when the burst ends. No sound, ever. ---- */
+      .confetti-layer {
+        position: fixed; inset: 0; overflow: hidden;
+        pointer-events: none; z-index: 120;
+      }
+      .confetti-layer i {
+        position: absolute; left: 0; top: 0;
+        opacity: 0; will-change: transform;
+        animation: confetti-burst var(--dur, 3s) cubic-bezier(.17, .67, .32, 1) var(--delay, 0s) forwards;
+      }
+      .confetti-layer i.round { border-radius: 50%; }
+      @keyframes confetti-burst {
+        0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+        6% { opacity: 1; }
+        38% { transform: translate(calc(var(--dx, 0px) * .72), var(--peak, -300px)) rotate(calc(var(--spin, 360deg) * .55)); opacity: 1; }
+        100% { transform: translate(var(--dx, 0px), var(--drop, 62vh)) rotate(var(--spin, 360deg)); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .confetti-layer { display: none; }
+      }
       /* ---- modal sheet ---- */
       .sheet {
         background: linear-gradient(180deg, #16263f, #0c1626); color: var(--ink);
@@ -2123,8 +2239,9 @@
       .howto .fig .pfig svg { width: 86px; height: 78px; display: block; }
       /* gaze arrow (pair-cut figure): the red line of sight is
          drawn inside the LEFT person's svg but runs past its
-         right edge — across the gap and into the mate's svg,
-         ending at the mate's card — so this svg must not clip
+         right edge — across the gap toward the mate's svg,
+         starting clear of the asker's face and ending just
+         before the mate's card — so this svg must not clip
          its own overflow */
       .howto .fig .pfig svg.gaze { overflow: visible; }
       .howto .fig .p-name { font-size: .78rem; font-weight: 800; line-height: 1.2; letter-spacing: .03em; }
@@ -2297,7 +2414,7 @@
         align-self: flex-start;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
       }
-      /* ヒミツ底 (M12): 左上のタグは数字ではなく黄色い四角
+      /* ヒミツ底: 左上のタグは数字ではなく黄色い四角
          (黄コードの印)。黒タグの中に黄色い四角だけを置く。
          四角は情報トークンの黄マスと同じ見た目 (グラデ+濃い縁)。
          サイズは em 指定なのでグリッド縮小表示でも追随する。
@@ -2585,7 +2702,9 @@
         width: calc(100% + 4px); height: calc(100% + 4px);
         aspect-ratio: auto; margin: 0;
       }
-      #equipList .equip-card .e-nc .ms-v { font-size: min(11vw, 8.6rem); }
+      /* the number on the overlaid 数値カード only: 80% of the
+         normal .ms-v size — the card itself keeps its size */
+      #equipList .equip-card .e-nc .ms-v { font-size: min(8.8vw, 6.88rem); }
       /* while the 数値カード lies on an equipment card, the
          card lets the overlay spill past its bottom edge and
          stacks above the next row, so the spilled end lies on
@@ -2852,7 +2971,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月21日7:22</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月21日9:43</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -2875,11 +2994,18 @@
               <button type="button" class="btn invite-btn" id="copyInviteBtn">招待リンクをコピー</button>
             </div>
           </div>
+          <div class="qr-panel hidden" id="qrPanel">
+            <div class="qr-box" id="qrBox"></div>
+          </div>
 
-          <label class="field">プレイヤー人数</label>
+          <div class="players-label-row">
+            <label class="field">プレイヤー人数</label>
+            <button type="button" class="mrp-toggle qr-toggle is-collapsed" id="qrToggleBtn" aria-expanded="false" aria-controls="qrPanel" aria-label="QRコードの表示を開く"><span class="mrp-arrow" aria-hidden="true"></span></button>
+          </div>
           <div class="seg" id="playerCountSeg" role="group" aria-label="プレイヤー人数"></div>
-          <label class="field">わたしは</label>
-          <div class="seg" id="meSeg" role="group" aria-label="自分のプレイヤー番号"></div>
+          <label class="field">入室状況</label>
+          <div class="seg roster-seg" id="meSeg" role="group" aria-label="入室状況"></div>
+          <p class="hint" style="margin-top:6px;">プレイヤー番号は入室した順に自動で割り当てられます（最初の人が1P、2番目が2P…）。入室中の人の欄は名前で光ります。</p>
 
           <label class="field">ミッション（全66種＋ボーナス3種）</label>
           <button type="button" class="btn" id="missionPagePrevBtn">前の8件 ▲</button>
@@ -2962,39 +3088,18 @@
                 <span class="fig-label mate">👀 仲間（見えない）</span>
               </span>
             </div>
-            <div class="hrow">
-              <span class="hicon" aria-hidden="true">💡</span>
-              <span class="htext">最初にみんな、自分の<span class="hl-blue">青い数字</span>を1本ずつ教えます<span class="hsub">(これが<span class="hl-hint">ヒント</span>になる！)</span></span>
-            </div>
-            <div class="fig" role="img" aria-label="図：仲間のタイルのうち青い数字を1本だけ教えてもらう">
-              <span class="fig-group">
-                <span class="fig-tiles has-point">
-                  <span class="mtile"><span class="m-num">2</span><span class="m-wire"></span></span>
-                  <span class="mtile blue is-point"><span class="m-point" aria-hidden="true"><svg viewBox="0 0 64 64" fill="#ffffff" stroke="#0b1220" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20 4 h20 a8 8 0 0 1 8 8 v6 l10 4 a5.5 5.5 0 0 1 -1 10 l-9 0 v6 h-2 v14 a6.5 6.5 0 0 1 -13 0 v-9 a3.5 3.5 0 0 1 -7 0 a3.5 3.5 0 0 1 -7 0 a3.5 3.5 0 0 1 -7 0 v-31 a8 8 0 0 1 8 -8 Z"/></svg></span><span class="m-num">6</span><span class="m-wire"></span></span>
-                  <span class="mtile"><span class="m-num">10</span><span class="m-wire"></span></span>
-                </span>
-                <span class="fig-label mate">仲間のタイル</span>
-              </span>
-              <span class="fig-arrow" aria-hidden="true">➜</span>
-              <span class="fig-group">
-                <span class="fig-tiles">
-                  <span class="mtile blue"><span class="m-num">6</span><span class="m-wire"></span></span>
-                </span>
-                <span class="fig-label">💡 教えてもらった青い数字＝ヒント</span>
-              </span>
-            </div>
             <div class="turn-head"><span class="t-arrow" aria-hidden="true">➡️</span>どうやってコードを切るの？</div>
             <div class="act">
               <span class="act-head">✂️ 2人での切断</span><br>
-              自分の持っている数字と同じだと思う仲間の数字を指して <span class="say">例：「それは7ですか？」</span>と🎯宣言<br><span class="hl-win">当たれば2本とも切れます！</span>　<span class="hl-miss">⚠️外れたら起爆装置が1進んで　本当の数字が公開されます</span>
-              <div class="fig" role="img" aria-label="図：白い人が自分のカードを持って仲間に聞く場面。自分の目から相手のカードへ赤い矢印が伸びている。自分がそれは7ですかと聞き、当たりなら仲間がはいと答えて2本とも切れ、外れなら仲間が違いますと答え、本当の数字9が公開されて起爆装置が1進む">
+              自分の持っている数字と同じだと思う仲間の数字を指して <span class="say">例：「それは7ですか？」</span>と🎯宣言<br><span class="hl-win">当たれば2本とも切れます！</span>　<span class="hl-miss">⚠️ハズレたら起爆装置が1進んで　本当の数字が公開されます</span>
+              <div class="fig" role="img" aria-label="図：白い人が自分のカードを持って仲間に聞く場面。自分の顔の横から相手のカードの手前へ赤い矢印が伸びている。自分がそれは7ですかと聞き、当たりなら仲間がはいと答えて2本とも切れ、ハズレなら仲間が違いますと答え、本当の数字9が公開されて起爆装置が1進む">
                 <div class="fig-split">
                   <div class="fig-branch ok">
                     <div class="branch-top"><span class="b-tag">🎯 当たり</span></div>
                     <div class="scene">
                       <span class="pfig">
                         <span class="say-bubble">それは7ですか？</span>
-                        <svg class="gaze" viewBox="0 0 86 78" aria-hidden="true" focusable="false"><circle cx="30" cy="13" r="10" fill="#fff" stroke="#0b1220" stroke-width="2.2"/><circle cx="26.5" cy="12" r="1.6" fill="#0b1220"/><circle cx="33.5" cy="12" r="1.6" fill="#0b1220"/><path d="M26 17 Q30 20 34 17" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><path d="M16 70 L18 38 Q18 24 30 24 Q42 24 42 38 L44 70 Z" fill="#fff" stroke="#0b1220" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 36 L54 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M42 36 L54 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="52" y="34" width="26" height="36" rx="5" fill="#1668c4" stroke="#0b1220" stroke-width="2.2"/><text x="65" y="58" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#fff">7</text><path d="M56 63 L60 60 L64 63 L68 60 L74 63" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><g class="gaze-arrow"><path d="M35 13 L164 48" fill="none" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M35 13 L164 48" fill="none" stroke="#e8402f" stroke-width="4.2" stroke-linecap="round"/><polygon points="178,52 162.8,54.6 166.2,42" fill="#e8402f" stroke="#0b1220" stroke-width="2" stroke-linejoin="round"/></g></svg>
+                        <svg class="gaze" viewBox="0 0 86 78" aria-hidden="true" focusable="false"><circle cx="30" cy="13" r="10" fill="#fff" stroke="#0b1220" stroke-width="2.2"/><circle cx="26.5" cy="12" r="1.6" fill="#0b1220"/><circle cx="33.5" cy="12" r="1.6" fill="#0b1220"/><path d="M26 17 Q30 20 34 17" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><path d="M16 70 L18 38 Q18 24 30 24 Q42 24 42 38 L44 70 Z" fill="#fff" stroke="#0b1220" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 36 L54 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M42 36 L54 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="52" y="34" width="26" height="36" rx="5" fill="#1668c4" stroke="#0b1220" stroke-width="2.2"/><text x="65" y="58" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#fff">7</text><path d="M56 63 L60 60 L64 63 L68 60 L74 63" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><g class="gaze-arrow"><path d="M50 17.1 L146 43.1" fill="none" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M50 17.1 L146 43.1" fill="none" stroke="#e8402f" stroke-width="4.2" stroke-linecap="round"/><polygon points="160,47.1 144.8,49.7 148.2,37.1" fill="#e8402f" stroke="#0b1220" stroke-width="2" stroke-linejoin="round"/></g></svg>
                         <span class="p-name me">自分（7を持ってる）</span>
                       </span>
                       <span class="pfig">
@@ -3013,11 +3118,11 @@
                     <p class="branch-foot">✂️ 2本とも切れる！</p>
                   </div>
                   <div class="fig-branch ng">
-                    <div class="branch-top"><span class="b-tag">⚠️ 外れ</span></div>
+                    <div class="branch-top"><span class="b-tag">⚠️ ハズレ</span></div>
                     <div class="scene">
                       <span class="pfig">
                         <span class="say-bubble">それは7ですか？</span>
-                        <svg class="gaze" viewBox="0 0 86 78" aria-hidden="true" focusable="false"><circle cx="30" cy="13" r="10" fill="#fff" stroke="#0b1220" stroke-width="2.2"/><circle cx="26.5" cy="12" r="1.6" fill="#0b1220"/><circle cx="33.5" cy="12" r="1.6" fill="#0b1220"/><path d="M26 17 Q30 20 34 17" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><path d="M16 70 L18 38 Q18 24 30 24 Q42 24 42 38 L44 70 Z" fill="#fff" stroke="#0b1220" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 36 L54 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M42 36 L54 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="52" y="34" width="26" height="36" rx="5" fill="#1668c4" stroke="#0b1220" stroke-width="2.2"/><text x="65" y="58" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#fff">7</text><path d="M56 63 L60 60 L64 63 L68 60 L74 63" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><g class="gaze-arrow"><path d="M35 13 L164 48" fill="none" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M35 13 L164 48" fill="none" stroke="#e8402f" stroke-width="4.2" stroke-linecap="round"/><polygon points="178,52 162.8,54.6 166.2,42" fill="#e8402f" stroke="#0b1220" stroke-width="2" stroke-linejoin="round"/></g></svg>
+                        <svg class="gaze" viewBox="0 0 86 78" aria-hidden="true" focusable="false"><circle cx="30" cy="13" r="10" fill="#fff" stroke="#0b1220" stroke-width="2.2"/><circle cx="26.5" cy="12" r="1.6" fill="#0b1220"/><circle cx="33.5" cy="12" r="1.6" fill="#0b1220"/><path d="M26 17 Q30 20 34 17" fill="none" stroke="#0b1220" stroke-width="1.8" stroke-linecap="round"/><path d="M16 70 L18 38 Q18 24 30 24 Q42 24 42 38 L44 70 Z" fill="#fff" stroke="#0b1220" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 36 L54 42" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M42 36 L54 42" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><rect x="52" y="34" width="26" height="36" rx="5" fill="#1668c4" stroke="#0b1220" stroke-width="2.2"/><text x="65" y="58" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#fff">7</text><path d="M56 63 L60 60 L64 63 L68 60 L74 63" fill="none" stroke="#cfeaff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><g class="gaze-arrow"><path d="M50 17.1 L146 43.1" fill="none" stroke="#0b1220" stroke-width="7" stroke-linecap="round"/><path d="M50 17.1 L146 43.1" fill="none" stroke="#e8402f" stroke-width="4.2" stroke-linecap="round"/><polygon points="160,47.1 144.8,49.7 148.2,37.1" fill="#e8402f" stroke="#0b1220" stroke-width="2" stroke-linejoin="round"/></g></svg>
                         <span class="p-name me">自分（7を持ってる）</span>
                       </span>
                       <span class="pfig">
@@ -3031,7 +3136,7 @@
                       <span class="fig-gauge" aria-hidden="true">
                         <span class="g-seg on" style="--gf:0"></span><span class="g-seg" style="--gf:.25"></span><span class="g-seg" style="--gf:.5"></span><span class="g-seg" style="--gf:.75"></span><span class="g-skull">💀</span>
                       </span>
-                      <span class="fig-label" style="color:#ff7a6e;">💀 起爆装置が1進む</span>
+                      <span class="fig-label" style="color:#ff7a6e;">起爆装置が1進む</span>
                     </div>
                   </div>
                 </div>
@@ -3159,7 +3264,7 @@
       <section id="playView" class="hidden">
         <div class="statusbar">
           <div class="status-top">
-            <span class="status-left"><span id="stMission" class="badge gray"></span><span id="stAttempt" style="font-size:.78rem; font-weight:700; color:var(--muted);"></span></span><span class="status-code" id="stCode"></span>
+            <span class="status-left"><span id="stMission" class="badge gray"></span><span id="stAttempt" style="font-size:.78rem; font-weight:700; color:var(--muted);"></span></span><span class="status-code" id="stCode"></span><button type="button" class="home-icon-btn" id="homeBtn" aria-label="ホームに戻る"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="#ffffff"><rect x="61" y="29" width="10" height="18" /><path d="M50 27 L83 57 L75.5 64.5 L50 41 L24.5 64.5 L17 57 Z" /><path fill-rule="evenodd" d="M31 59 L50 43 L69 59 L69 81 L31 81 Z M44.5 81 L44.5 65 L55.5 65 L55.5 81 Z" /></g></svg></button>
           </div>
           <div id="syncWarn"></div>
           <div class="turn-row"><div class="turn-line" id="stTurn"></div></div>
@@ -3245,7 +3350,7 @@
           <h2>ルール要約</h2>
           <div>
             <div class="rule-summary">
-              <div class="rule-row duo"><span class="rule-chip">2人での切断</span><span class="rule-body">自分が持ってる数字のみ宣言できる。「これは〇(数字)ですか？」と聞いて、当たれば自分と相手、両方とも切断できる。外れたらミス、それを公開する。黄は「これは黄色ですか？」と宣言して切る。</span></div>
+              <div class="rule-row duo"><span class="rule-chip">2人での切断</span><span class="rule-body">自分が持ってる数字のみ宣言できる。「これは〇(数字)ですか？」と聞いて、当たれば自分と相手、両方とも切断できる。ハズレたらミス、それを公開する。黄は「これは黄色ですか？」と宣言して切る。</span></div>
               <div class="rule-row solo"><span class="rule-chip">単独解除</span><span class="rule-body">同じ数字が4本あれば1ターンで全部切れる。数字が2本切断済みで、残り2本を持っていれば全部切れる。<span class="solo-stand-3p hidden">スタンド2台持ちの場合、それぞれのスタンドから1本ずつ選んで単独解除できる。</span></span></div>
               <div class="rule-row redsafe"><span class="rule-chip">赤の安全化</span><span class="rule-body">赤を切ったら即爆発。一番最後に赤だけを残せれば、赤を公開して終わり。</span></div>
               <div class="rule-row talk"><span class="rule-chip">会話の禁止</span><span class="rule-body">自分の数字や推理を喋るのは禁止。</span></div>
@@ -3304,6 +3409,7 @@
     </div>
 
     <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
     "use strict";
     /* ---------- seeded RNG ---------- */
@@ -3347,25 +3453,25 @@
     function poolRed(maxInt) { var p = []; for (var i = 1; i <= maxInt; i++) p.push(i + 0.5); return p; }
     function poolYellow(maxInt) { var p = []; for (var i = 1; i <= maxInt; i++) p.push(i + 0.1); return p; }
     var MISSIONS = [
-      { id: "M1", name: "M1 訓練1日目", equip: false,
+      { id: "M1", name: "M1 訓練 1日目", equip: false,
         cfg: function () { return { blueMax: 6, red: null, yellow: null, note: "" }; },
         desc: "青1〜6のみ24本。赤・黄なし、装備なし。" },
-      { id: "M2", name: "M2 訓練2日目", equip: false,
+      { id: "M2", name: "M2 訓練 2日目", equip: false,
         cfg: function () { return { blueMax: 8, red: null, yellow: { draw: 2, use: 2, pool: poolYellow(7) }, note: "" }; },
         desc: "青1〜8の32本＋黄2本（1.1〜7.1から抽選）。" },
-      { id: "M3", name: "M3 訓練3日目", equip: true,
+      { id: "M3", name: "M3 訓練 3日目", equip: true,
         cfg: function () { return { blueMax: 10, red: { draw: 1, use: 1, pool: poolRed(9) }, yellow: null, note: "" }; },
         desc: "青1〜10の40本＋赤1本（1.5〜9.5から抽選）。装備解禁。" },
-      { id: "M4", name: "M4 応用編", equip: true,
+      { id: "M4", name: "M4 実地訓練 1日目", equip: true,
         cfg: function (n) { return { blueMax: 12, red: { draw: 1, use: 1, pool: poolRed(11) }, yellow: { draw: n === 2 ? 4 : 2, use: n === 2 ? 4 : 2, pool: poolYellow(11) }, note: n === 2 ? "2人時：黄4本" : "" }; },
         desc: "青48本＋赤1＋黄2（2人時は黄4）。" },
-      { id: "M5", name: "M5 模擬試験・前編", equip: true,
+      { id: "M5", name: "M5 実地訓練 2日目", equip: true,
         cfg: function (n) { return { blueMax: 12, red: { draw: n === 2 ? 2 : 1, use: n === 2 ? 2 : 1, pool: poolRed(11) }, yellow: { draw: 3, use: 2, pool: poolYellow(11) }, note: n === 2 ? "2人時：赤2本" : "" }; },
         desc: "青48本＋赤1＋黄はこの3本のうち2本（2人時は赤2）。" },
-      { id: "M6", name: "M6 模擬試験・後編", equip: true,
+      { id: "M6", name: "M6 実地訓練 3日目", equip: true,
         cfg: function (n) { return { blueMax: 12, red: { draw: n === 2 ? 2 : 1, use: n === 2 ? 2 : 1, pool: poolRed(11) }, yellow: { draw: 4, use: 4, pool: poolYellow(11) }, note: "黄は必ず切らなければならない" + (n === 2 ? "／2人時：赤2本" : "") }; },
         desc: "青48本＋赤1＋黄4（黄は必ず切る）。2人時は赤2。" },
-      { id: "M7", name: "M7 卒業演習", equip: true,
+      { id: "M7", name: "M7 訓練課程の最終科目", equip: true,
         cfg: function (n) { return { blueMax: 12, red: { draw: n === 2 ? 3 : 2, use: 1, pool: poolRed(11) }, yellow: null, note: n === 2 ? "2人時：赤はこの3本のうち1本" : "" }; },
         desc: "青48本＋赤はこの2本のうち1本（2人時はこの3本のうち1本）。" },
       { id: "M8", name: "M8 最終試験", equip: true,
@@ -3381,7 +3487,7 @@
       { id: "M12", name: "M12 失われた装備", equip: true, rules: "準備: 登場した各装備カード上に数値カードを表向きで1枚ずつ置く（装備の数値が見えるように少しずらしておく）。ルール: 装備を使えるようにする前に、その装備の数値のコード2本と、その装備上の数値カードの数値のコード2本を切断しなければならない（順番は重要ではない）。ヒミツ底の装備を使った場合、新たな2枚の各装備カード上に数値カードを1枚ずつ置く。それらの数値カードのコードがすでに2本切断されている場合、その数値カードを即座に取り除く。ある数値のコードを2本切断したとき、対応する装備（登場している場合）と、対応する数値カード（登場している場合）の両方が解除される。", tpText: "赤×2・黄×4", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:[2, 2],tpYellow:[4, 4]} },
       { id: "M13", name: "M13 非常警報！", equip: true, rules: "準備: 赤コード3本は他のコードと一緒にせず、混ぜない。隊長から始めて時計回り順に、赤コードを裏向きで1本ずつ配る（2人ゲームでは隊長が2本受け取り、各タイルスタンド上に1本ずつ置く）。そのあと青コードを配る。情報トークンを選ぶ代わりに、各プレイヤーは情報トークンをランダムに1枚得て、対応する手札の外側に置く（その数値のコードを持っていない場合、脇に置く。「黄」情報トークンを引いた場合、引き直す）。2人ゲームでは準備中、隊長は情報トークンを置かない。ルール: 特殊アクション「3本の赤コードを同時に切断する」: 手番プレイヤーは、まだ切断されていないコードの中にある3本の赤コードを指し示さなければならない。指し示したコードのうち1本以上が赤ではなかった場合、爆弾は爆発する。4／5人ゲームでは、手札に赤コードがないプレイヤーもこのアクションを実行できる。あるプレイヤーが持っているコードが赤コードだけになった場合、そのプレイヤーはこの特殊アクションを実行しなければならない。3本の赤コードを切断するために装備／個人装備を使うことはできない。すべての赤コードは「赤」という同じ数値を持っていると見なされる。探知機類で「赤」と宣言することはできない。", tpText: "キャプテンはセットアップ時にInfoトークンを置かない（配線変更なし）", data: {blueMax:12,red:[3,3],yellow:null,tpRed:null,tpYellow:null} },
       { id: "M14", name: "M14 ハイリスクな爆弾処理専門家", equip: true, rules: "準備: キャラクターカードを裏向きにしてよく混ぜ、各プレイヤーに1枚ずつ配る。各プレイヤーは自分のカードを公開する。隊長カードを持っているプレイヤーを「新人」と呼ぶ。ルール: 新人が2人での切断に失敗した場合、爆弾は即座に爆発する。新人は装備9（万能氷）を使うことができない。", tpText: "赤×3・黄×4", data: {blueMax:12,red:[2,2],yellow:[3,2],tpRed:[3, 3],tpYellow:[4, 4]} },
-      { id: "M15", name: "M15 НОВОСИБИРСК(発音不明)でのミッション", equip: true, rules: "準備: 装備カードの表面を見ずに、裏向きでボード上に置く。数値カード12枚をよく混ぜ、裏向きの山札にして置き、一番上のカードを表向きにする。ルール: 1枚目の数値カードに対応している4本のコードが切断されたとき、装備カードのうち1枚を表向きにする。この装備は即座に使えるようになる（その数値に関係なく）。そのあと、次の数値カードを表向きにする。数値カードを表向きにしたとき、その数値の4本のコードがすでに切断されている場合、どの装備カードも表向きにせずに次の数値カードに置き換える。", tpText: "赤はこの3本のうち2本", data: {blueMax:12,red:[3,1],yellow:null,tpRed:[3, 2],tpYellow:null} },
+      { id: "M15", name: "M15 НОВОСИБИРСКでのミッション", equip: true, rules: "準備: 装備カードの表面を見ずに、裏向きでボード上に置く。数値カード12枚をよく混ぜ、裏向きの山札にして置き、一番上のカードを表向きにする。ルール: 1枚目の数値カードに対応している4本のコードが切断されたとき、装備カードのうち1枚を表向きにする。この装備は即座に使えるようになる（その数値に関係なく）。そのあと、次の数値カードを表向きにする。数値カードを表向きにしたとき、その数値の4本のコードがすでに切断されている場合、どの装備カードも表向きにせずに次の数値カードに置き換える。", tpText: "赤はこの3本のうち2本", data: {blueMax:12,red:[3,1],yellow:null,tpRed:[3, 2],tpYellow:null} },
       { id: "M16", name: "M16 つじつまは合っている", equip: true, rules: "準備: 数値カードをよく混ぜて3枚引き、表向きに横1列に並べ、順番カード（B面）を左端の数値カードの上側に置く。ルール: aの数値のコードを4本すべて切断するまで、bとcの数値のコードは切断できない。bの数値のコードを4本すべて切断するまで、cの数値のコードは切断できない。他の数値のコードは任意の順番で切断できる。aを4本切断したとき、aカードを裏返して順番カードをbカードの上側に移動させる。bについても同様。手番プレイヤーの手札に切断できないコードしかない場合、爆弾が爆発する。", tpText: "赤×2・黄×4", data: {blueMax:12,red:[1,1],yellow:[3,2],tpRed:[2, 2],tpYellow:[4, 4]} },
       { id: "M17", name: "M17 セルジオ・エル・ミトー", equip: true, rules: "準備: キャラクターカードを裏向きにしてよく混ぜ、各プレイヤーに1枚ずつ配る。各プレイヤーは自分のカードを公開する。隊長カードを持っているプレイヤーを「セルジオ・エル・ミトー」と呼び、そのあと隊長カードを箱に戻す。このプレイヤーは「フツーノ探知機」を使えない。手札の外側に情報トークンを1枚置く代わりに、セルジオは2枚置く。これらのトークンは偽物でなければならない（どちらの数値も、割り当てたコードの数値と一致していてはならない）。情報トークンを赤コードの外側に置くことはできない。ルール: セルジオの情報トークンはすべて偽物である。セルジオが手札の外側に情報トークンを置いたとき、それは「このコードはこの数値ではない」ということを意味する。セルジオの手札を指し示した2人での切断が失敗したとき、セルジオはそのコードの外側に、宣言された数値の情報トークンを（間違っている情報として）置く。セルジオは装備カードを使うことはできないが、装備2（イレカエレシーバー）と8（なんでもレーダー）の効果に参加することはできる。", tpText: "赤×3", data: {blueMax:12,red:[3,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M18", name: "M18 コウモリの救いの手", equip: true, rules: "準備: 数値カード12枚をよく混ぜ、裏向きの山札にして置く。装備8（なんでもレーダー）を表向きでボード上に置く。他の装備カードは置かない。例外的に、ゲームの準備中に情報トークンを置かない。ルール: 「なんでもレーダー」は常に利用可能になる。手番プレイヤーは以下のステップを実行する。1 山札の一番上の数値カードを表向きにする。2 この数値カードの数値に対して装備8（なんでもレーダー）を使う。3 この数値のコードで切断アクションを実行しなければならないプレイヤーを1人選ぶ（自分でも可）。山札が尽きた場合、すべての数値カードを混ぜ直して新たな山札を作る。対応する4本のコードが切断されたら、その数値カードを捨て札にする。手番開始時、手札に赤コードしかない場合、手番プレイヤーは赤コードの公開アクションを実行する。手番プレイヤーは切断アクションを実行するプレイヤーだけを選ぶ。選ばれたプレイヤーが切断するコードを選ぶ。忘れやすいルール: 以前のラウンドにおける「なんでもレーダー」の結果について発言することはできない。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
@@ -3389,7 +3495,7 @@
       { id: "M20", name: "M20 悪い狼", equip: true, rules: "準備: 各タイルスタンドに配られた最後のコードは手札に加えず、その数値に関係なくタイルスタンドの右端に置き、その外側に「X」トークンを置かなければならない。装備2（イレカエレシーバー）を引いた場合、別のカードに置き換える。ルール: 特殊ルールなし（通常通りにプレイする）。ただし、「X」トークンで示されているコードは数値順には並んでいないことを忘れずに。装備カードを「X」コードに対して使うことはできない。「X」コードはすべての装備（個人装備、「スーパー探知機（5）」、「なんでもレーダー（8）」を含む）から無視される。", tpText: "赤はこの3本のうち2本・黄×4", data: {blueMax:12,red:[2,2],yellow:[2,2],tpRed:[3, 2],tpYellow:[4, 4]} },
       { id: "M21", name: "M21 ハギスによる死", equip: true, rules: "準備: すべての情報トークンを偶数／奇数トークンに置き換える（情報トークンは箱に戻す）。ゲームの準備中、情報トークンの代わりに偶数／奇数トークンを置く。このため、チームメイトに与える情報はそのコードの数値ではなく、そのコードの数値が偶数か奇数のどちらかということだけになる。ルール: このミッション中は常に、情報トークンの代わりに偶数／奇数トークンを使う。これは2人での切断に失敗したときと、装備4（ヒント付箋）を使ったときに適用される。忘れやすいルール: 赤コードは「数値」を持っていないので、偶数でも奇数でもない。", tpText: "赤×2", data: {blueMax:12,red:[2,1],yellow:null,tpRed:[2, 2],tpYellow:null} },
       { id: "M22", name: "M22 やらせはしない！", equip: true, rules: "準備: 通常通りに情報トークンを選ぶ代わりに、各プレイヤーは自分の手札にない数値のトークンを同時に2枚取り、手札の脇に置く。「黄」情報トークンを取ってもよい。タイルスタンドを2台持っているプレイヤーは、トークンを2枚選んで取り、各タイルスタンドの脇に1枚ずつ置く。自分の手札にない数値が1つ以下しかない場合、そのプレイヤーは数値トークンを1枚以下しか置かない。ルール: 最初の2本の黄コードが切断されたらすぐに、各プレイヤーは（隊長から始めて時計回り順に）ボードから情報トークンを1枚選び、左隣のプレイヤーに渡す。各プレイヤーは受け取ったトークンを、手札の外側に正しく置く（その数値のコードを持っていない場合、手札の脇に置く）。", tpText: "カード表面に2人用ルールの記載なし", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} },
-      { id: "M23", name: "M23 フォードウィッチでのミッション（住人381人、ロンドンから64マイル）", equip: true, rules: "準備: どの装備カードも表向きでボード上に置かない。装備カードをランダムに7枚選んでよく混ぜ、裏向きの山札にしてボード上に置く。数値カードをランダムに1枚選び、このミッションカードの横に表向きで置く。ルール: 数値カードに対応している4本のコードは同時に切断しなければならない。特殊アクション: 数値カードの数値のコードを（装備や「フツーノ探知機」を使わずに）4本指し示す。成功した場合、それらを切断する。失敗した場合、爆弾が爆発する。特殊アクションが実行されるまで、各ラウンド終了時（隊長の次の手番の前）に、7枚の装備カードのうち1枚を捨て札にする。特殊アクションが実行されたら、どのコードが切断されているかにかかわらず、残っているすべての装備が利用可能になる。", tpText: "赤はこの3本のうち2本", data: {blueMax:12,red:[3,1],yellow:null,tpRed:[3, 2],tpYellow:null} },
+      { id: "M23", name: "M23 フォードウィッチでのミッション\n（住人381人、ロンドンから64マイル）", equip: true, rules: "準備: どの装備カードも表向きでボード上に置かない。装備カードをランダムに7枚選んでよく混ぜ、裏向きの山札にしてボード上に置く。数値カードをランダムに1枚選び、このミッションカードの横に表向きで置く。ルール: 数値カードに対応している4本のコードは同時に切断しなければならない。特殊アクション: 数値カードの数値のコードを（装備や「フツーノ探知機」を使わずに）4本指し示す。成功した場合、それらを切断する。失敗した場合、爆弾が爆発する。特殊アクションが実行されるまで、各ラウンド終了時（隊長の次の手番の前）に、7枚の装備カードのうち1枚を捨て札にする。特殊アクションが実行されたら、どのコードが切断されているかにかかわらず、残っているすべての装備が利用可能になる。", tpText: "赤はこの3本のうち2本", data: {blueMax:12,red:[3,1],yellow:null,tpRed:[3, 2],tpYellow:null} },
       { id: "M24", name: "M24 万事問題なし！", equip: true, rules: "準備: 情報トークンを「×1」、「×2」、「×3」トークンに置き換える。これらのトークンはこのミッションの準備中とゲーム中に使われる。これらのトークンは、指し示しているコードの数値がそのタイルスタンド上に（すでに切断されているコードを含めて）1つか2つか3つあるということを示す。×2と×3は、同じ数値を持つ任意のコードの外側に置くことができる。これらのトークンを赤コードの外側に置くことはできない。ルール: このミッション中は常に、情報トークンの代わりに×1、×2、×3トークンを使う。これは2人での切断に失敗したときと、装備4（ヒント付箋）を使ったときに適用される。装備4（ヒント付箋）を使ったときには、これらのトークンを切断されているコードの外側に置くこともできる。", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M25", name: "M25 おまえたちの声がよく聞こえるようにだよ……", equip: true, rules: "ルール: プレイヤーはコードの数値を宣言することはできない。プレイヤーは数値をほのめかすこと（漢字の画数を示す、音を立てる、指の数で示す、「1週間の日数」と言うなど）をなんでも実行することができる。プレイヤーがこのルールを忘れ、数値を大声で宣言した場合、起爆ダイヤルが1スペース進む。言葉に気をつけること！", tpText: "赤×3", data: {blueMax:12,red:[2,2],yellow:null,tpRed:[3, 3],tpYellow:null} },
       { id: "M26", name: "M26 狼の話をすれば……", equip: true, rules: "準備: 数値カードを表向きでテーブル上に置く。装備10（ドッチカアタ・レイ）を引いた場合、別のカードに置き換える。ルール: 自分の手番中、プレイヤーは表向きの数値カードを1枚選んで裏向きにしなければならない。そのあと、その数値のコードを（2人での切断か単独での切断で）切断しなければならない。手番ごとに、各プレイヤーはまだ見えている数値のコードしか切断することができない。すべての数値カードが裏向きの場合、すべて表向きにする。ある数値のコードが4本すべて切断されたとき、対応する数値カードをゲームから除外する。手番プレイヤーの手札に、見えている数値に対応しているコードがない場合、そのプレイヤーの手番を飛ばす（起爆ダイヤルは進まない）。対応しているコードがある場合、プレイヤーは見えている数値のコードを切断しなければならない。", tpText: "カード表面に2人用ルールの記載なし（注記: 装備10（ドッチカアタ・レイ）を引いたら置き換える）", data: {blueMax:12,red:[2,2],yellow:null,tpRed:null,tpYellow:null} },
@@ -3437,7 +3543,7 @@
       { id: "B2", name: "ボーナス2 平行ワイヤー", equip: true, rules: "書き込み式カード。チェックできるのは、その数字がラインの中で「アクセス可能」なワイヤーだけ——ライン内で最も左にある未チェックの数字。ペアを切る: その数字が最も左の未チェックであるラインのいずれかでチェックする。単独解除の例外: 値の4本全てを切ると、対応する2つの数字の両方にチェックできる（片方がアクセス不可でもよいが、少なくとも1つはアクセス可能でなければならない）。ラインはどの順序で始めてもよい。ラインを完成させるとコーヒーを1つ得る。切れるワイヤーがない（アクセス可能なワイヤーがない）プレイヤーは、起爆装置を1ステップ進めるか、コーヒーを使わなければならない。コーヒー: 手番開始時にアクセス可能なコーヒーにチェックを入れることで手番をスキップし、次のプレイヤーを指名できる。開始時にコーヒー1つが無料で使える。印刷されたライン: (1,12,8,2,J), (6,2,11,7,3), (10,7,3,10,6), (5,11,8,4,9), (12,4,1,9,5)。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[2,2],tpRed:null,tpYellow:null} },
       { id: "B3", name: "ボーナス3 危険なつながり", equip: true, rules: "書き込み式カード。セットアップ: Infoトークンを置いた後、最初のプレイヤーがSTARTマスと「カートリッジ」（2マスの組）の間に線を1本引く。時計回りの次の2人も同様にし、常に3本の線が引かれる。カートリッジはSTARTと線でつながっていればアクセス可能。切断できるのはSTARTからアクセス可能なカートリッジ内の数字のワイヤーのみ。ペアを切る: アクセス可能なカートリッジ内にある場合に限り、任意のマスでその数字にチェックする。カートリッジの最後の数字にチェックすると、（他の者と相談せずに）STARTからカートリッジへの新しい線を引く権利を得る。カートリッジ内の2つの数字の間に順序はない。単独解除の注意: 対応する両方の数字がアクセス可能でなければならない。コーヒーまたはBonusがチェック済みカートリッジに接続されると、それもアクセス可能になる。切れないプレイヤーは起爆装置を1ステップ進めるか、コーヒーを使う（コーヒー＝手番開始時にアクセス可能なコーヒーにチェックして手番をスキップし、次のプレイヤーを指名）。印刷されたカートリッジ例: (5,6)+コーヒー, (1,11), (5,12), (2,10)+Bonus, (3,9), (6,7), (4,8)+Bonus, (2,8)+コーヒー, (1,12), (4,11), (3,10)+コーヒー, (J,J), (7,9)+Bonus。", tpText: "カードに人数変更の記載なし。ただしMODのLuaスクリプトは2人以下専用に組まれている", data: {blueMax:12,red:[1,1],yellow:[4,4],tpRed:null,tpYellow:null} }
     ];
-    var INFO18 = {"M1": {"rules": "チュートリアル1日目！レッスン1: ワイヤーの切り方。✂ 2人での切断：自分が持っている数字しか切れない。手番が来たら、仲間に「あなたのAは1ですか？」などと聞き、あれば同じ数字のワイヤーを2人で同時に切る。ないと失敗。ミス+１。ミスした場所は公開する。✂ 単独解除：自分が、同じ数字のワイヤーを4本持っている場合は、手番が来たら全部切る。既に2本切れた数字の、残り2本を自分が持っている場合も、全部切る。最初は全員、隊長から1人ずつ、各員がワイヤーを1本公開できる。", "tp": "カードに2人用ルールの記載なし"}, "M2": {"rules": "チュートリアル2日目！レッスン2: 黄色のワイヤー。🟡 黄色は全部同じ数字として扱う。切るときは「これは黄色ですか？」と聞いて、あれば2人で同時に切る。自分が黄色を持っている場合も、同じように切れる。外れたらミス+1。ミスした場所は公開する。", "tp": "カードに2人用ルールの記載なし"}, "M3": {"rules": "チュートリアル3日目！レッスン3: 赤いワイヤーと装備。🔴 赤を切ったら即爆発。一番最後に赤だけを残せれば、赤を公開して終わり。仲間はそのまま続ける。🛠 装備カードが登場。これは、同じ数字を2本切ったら使えるようになる。使えるのは1回だけ。", "tp": "カードに2人用ルールの記載なし"}, "M4": {"rules": "応用編！今まで習ったこと全部入り。装備も、黄色2本も、赤1本も出てくる。準備ができたら最終試験のM8へ進める。", "tp": "青×48・赤×1・黄×4"}, "M5": {"rules": "模擬試験・前編！「この3本のうち2本」の黄色が出てくる。切る黄色は2本だけど、候補は3本ある。どれが本物かは分からない。", "tp": "赤×2・黄はこの3本のうち2本"}, "M6": {"rules": "模擬試験・後編！黄色が4本、全部切らないといけない。2人で2本ずつ切るか、残りの黄色を全部持ってる人が1人で全部切る。", "tp": "赤×2・黄×4"}, "M7": {"rules": "卒業演習！「この2本のうち1本」の赤が出てくる。赤は1本だけど、候補は2本ある。どっちが本物かは分からない。", "tp": "赤はこの3本のうち1本"}, "M8": {"rules": "最終試験！新しいルールはなし。今まで習ったことだけで解く。成功したら正式メンバー認定。次のミッションも開くよ。", "tp": "赤はこの3本のうち1本・黄×4"}};
+    var INFO18 = {"M1": {"rules": "チュートリアル1日目！レッスン1: ワイヤーの切り方。✂ 2人での切断：自分が持っている数字しか切れない。手番が来たら、仲間に「あなたのAは1ですか？」などと聞き、あれば同じ数字のワイヤーを2人で同時に切る。ないと失敗。ミス+１。ミスした場所は公開する。✂ 単独解除：自分が、同じ数字のワイヤーを4本持っている場合は、手番が来たら全部切る。既に2本切れた数字の、残り2本を自分が持っている場合も、全部切る。最初は全員、隊長から1人ずつ、各員がワイヤーを1本公開できる。", "tp": "カードに2人用ルールの記載なし"}, "M2": {"rules": "チュートリアル2日目！レッスン2: 黄色のワイヤー。🟡 黄色は全部同じ数字として扱う。切るときは「これは黄色ですか？」と聞いて、あれば2人で同時に切る。自分が黄色を持っている場合も、同じように切れる。ハズレたらミス+1。ミスした場所は公開する。", "tp": "カードに2人用ルールの記載なし"}, "M3": {"rules": "チュートリアル3日目！レッスン3: 赤いワイヤーと装備。🔴 赤を切ったら即爆発。一番最後に赤だけを残せれば、赤を公開して終わり。仲間はそのまま続ける。🛠 装備カードが登場。これは、同じ数字を2本切ったら使えるようになる。使えるのは1回だけ。", "tp": "カードに2人用ルールの記載なし"}, "M4": {"rules": "応用編！今まで習ったこと全部入り。装備も、黄色2本も、赤1本も出てくる。準備ができたら最終試験のM8へ進める。", "tp": "青×48・赤×1・黄×4"}, "M5": {"rules": "模擬試験・前編！「この3本のうち2本」の黄色が出てくる。切る黄色は2本だけど、候補は3本ある。どれが本物かは分からない。", "tp": "赤×2・黄はこの3本のうち2本"}, "M6": {"rules": "模擬試験・後編！黄色が4本、全部切らないといけない。2人で2本ずつ切るか、残りの黄色を全部持ってる人が1人で全部切る。", "tp": "赤×2・黄×4"}, "M7": {"rules": "卒業演習！「この2本のうち1本」の赤が出てくる。赤は1本だけど、候補は2本ある。どっちが本物かは分からない。", "tp": "赤はこの3本のうち1本"}, "M8": {"rules": "最終試験！新しいルールはなし。今まで習ったことだけで解く。成功したら正式メンバー認定。次のミッションも開くよ。", "tp": "赤はこの3本のうち1本・黄×4"}};
     MISSIONS.forEach(function (m) { if (INFO18[m.id]) { m.rules = INFO18[m.id].rules; m.tpText = INFO18[m.id].tp; } });
     var CUSTOM_ENTRY = MISSIONS.pop();
     MISSIONS = MISSIONS.concat(EXTRA_MISSIONS);
@@ -3516,7 +3622,7 @@
     var MISSION_FEATURES = {
       M1: "ボムバスターズへようこそ！切断の基本。",
       M2: "黄色コード登場！順番に覚えよう。",
-      M3: "赤コードと装備が登場。一撃死に注意。",
+      M3: "赤コードと装備が登場。赤を切ったらドカン！",
       M4: "習った要素全部入りの応用編。",
       M5: "黄は3本のうち2本。どれが本物か分からない。",
       M6: "黄4本は全部切らなければならない！",
@@ -3595,7 +3701,7 @@
       M9: "【ツール内】数値カード3枚は開始時に自動で引かれ、プレイ画面の「優先順位（数値カード）」に全員共通で表示されます。手番の人の残りの未切断コードが、今は切れないロック中の値だけになった場合（赤の公開もできない場合）は、パネルに警告が出て爆発判定になります。",
       M10: "【ツール内】制限時間タイマーはプレイ画面右上のポップアップにあります。手番は自動では進まないので、「チョキン！」と言った人が「チョキン！」ボタンで手番を取ってください。残りのプレイヤーが3人以上のときは、同じ人の連続取得はボタンが押せないようになっています。装備11（いつでもコーヒー）は配布時に自動で別のカードに差し替えられます。",
       M11: "【ツール内】数値カードは補助パネルに裏向き12枚のデッキとして置かれ、最初に隊長が1枚引きます（引いたカードは全員に同期して公開されます。引けるのは隊長だけです）。引いた値の青コードは「赤扱い」になり、切ると爆発します（その値だけが残った状態で、安全化ボタンから公開できます）。引いた値と同じ値の装備カードは、配布時に自動で別のカードに差し替えられます。赤扱いのコードに公開ボタンは無く（赤の情報チップは無いため）、表向きにするのは安全化だけです。",
-      M12: "【ツール内】各装備には数値カードの値が自動で割り当てられ、装備パネルに表示されます。解放には装備の値2本＋数値カードの値2本の切断が必要です。両方の切断が終わった時点で、装備カードの上の数値カードだけが取り除かれ、その装備が使えるようになります（どちらか一方だけでは数値カードは残ります）。ヒミツ底は装備カードの1枚として登場します。ヒミツ底を使うと、まだ場に出ていない通常の装備カード2枚が数値カード付きで自動で追加されます（選出はシード由来で全端末で一致します）。",
+      M12: "【ツール内】各装備には数値カードの値が自動で割り当てられ、装備パネルに表示されます。解放には装備の値2本＋数値カードの値2本の切断が必要です。両方の切断が終わった時点で、装備カードの上の数値カードだけが取り除かれ、その装備が使えるようになります（どちらか一方だけでは数値カードは残ります）。ヒミツ底は装備デッキに1枚混ざっていて、引いた場合にだけ登場します（ヒミツ底の解放条件は、装備側が「装備の値2本」ではなく「黄色のコード2本」になります）。ヒミツ底を使うと、まだ場に出ていない通常の装備カード2枚が数値カード付きで自動で追加されます（選出はシード由来で全端末で一致します）。",
       M13: "【ツール内】赤コード3本は、隊長から時計回り順に1本ずつ（2人ゲームでは隊長に2本・各スタンドに1本ずつ）先に配られてから、残りのコードが配られます。補助パネルの「特殊アクション」から、未切断のタイル3本を選んで同時切断の判定ができます（3本とも赤なら成功、1本でも違えば爆発）。赤の切断に装備／個人装備は使えません。探知機類で「赤」と宣言することもできません。情報トークンは公式ではランダムに1枚得ます（このツールでは各自の最初の公開で代用してください）。",
       M14: "【ツール内】新人（隊長カードのプレイヤー）は開始時に自動で決まり、補助パネルに全員共通で表示されます。新人が切断に失敗して公開（ミス）が発生すると、即座に爆発判定になります。新人は装備9（万能氷）を使えません（新人本人の画面では使用ボタンが押せません）。",
       M15: "【ツール内】数値カードの山は自動で作られ、補助パネルに現在の対象値を表示します。対象の値の4本が全部切れたら、装備が左から1枚ずつ表向きになります（値の条件は無し）。表向きにした時点でその値がすでに全部切れていたカードは、装備を表向きにせずスキップされます。",
@@ -3617,14 +3723,14 @@
       M31: "【ツール内】制約カード（A〜E）の割り当ては開始時に自動で行われ、補助パネルに全員分が表向きで表示されます（実物では隊長から時計回り順に1枚ずつ選び、4人以下では残りを捨て札にします）。自分の手番開始時に制約を適用できなくなった人は、パネルで自分のカードを裏返してください。裏返したあとは、イレカエレシーバーで制約を守れるコードを得ても制約は無視します。",
       M32: "【ツール内】制約カードの山は補助パネルで管理します。現在の制約が表示され、隊長は自分の手番開始時に（相談したあとで）「次の制約に差し替える」ボタンを押せます（任意）。山札が尽きたら「制約なし」と表示されます。制約の内容は実物カードで確認してください。",
       M33: "【ツール内】情報トークンは数字の代わりに偶数／奇数で表示されます（M21と同じ）。赤コードは数値を持たないので、偶数でも奇数でもありません。",
-      M34: "【ツール内】「ウィーケスト・リンク」と各員の制約は自動で配られます。自分の制約は自分のパネルにだけ表示されます。キャラクターカードが隠されているあいだは全員、個人装備（フツーノ探知機）が使えません。補助パネルで自分の手番開始時に指摘（プレイヤー＋制約）ができ、外れたら起爆ダイヤル+1、当たれば解決として記録されます。ウィーケスト・リンクが制約でアクションを実行できない場合は「全員引き直す」ボタンで起爆ダイヤル+2と再配布を行います。",
+      M34: "【ツール内】「ウィーケスト・リンク」と各員の制約は自動で配られます。自分の制約は自分のパネルにだけ表示されます。キャラクターカードが隠されているあいだは全員、個人装備（フツーノ探知機）が使えません。補助パネルで自分の手番開始時に指摘（プレイヤー＋制約）ができ、ハズレたら起爆ダイヤル+1、当たれば解決として記録されます。ウィーケスト・リンクが制約でアクションを実行できない場合は「全員引き直す」ボタンで起爆ダイヤル+2と再配布を行います。",
       M35: "【ツール内】Xコードは各スタンドに1本、青コードから自動で決まり、スタンドの右端に置かれて「X」マークが付きます。黄4本が全て切れるまでXは切れず（切断操作がブロックされます）、装備の対象にもなりません。M20にはこの制限はありません。装備2（イレカエレシーバー）は配布時に自動で別のカードに差し替えられます。",
       M36: "【ツール内】数値カード5枚と順番カードの端は補助パネルに表示されます。先頭の値を2本切るごとにそのカードが取り除き済みになり、2本切ったプレイヤーはパネルで順番カードを両端どちらへでも移せます（他プレイヤーと相談せずに）。",
       M37: "【ツール内】制約カードは補助パネルで管理します。いずれかの値の4本が切れるごとに「次の制約に交換」ボタンが光ります。山札が尽きたら「制約なし」と表示されます。1ラウンド中にどのプレイヤーもアクションを実行できない場合は、起爆ダイヤル+1してから交換してください。制約の内容は実物カードで確認してください。",
       M38: "【ツール内】隊長のコード1本が自動で反転します（本人には裏面、仲間には表向きで表示）。そのコードは隊長本人が通常の切断で切るしかなく、装備の対象にもなりません。反転したコードが赤コードだった場合、隊長は赤コードだけが手札に残った時点で赤コードの公開アクションを行ってください。",
       M39: "【ツール内】表示する数値カードは補助パネルに裏向き12枚のデッキとして置かれ、最初に隊長が1枚引きます（引いたカードは全員に同期して公開されます。引けるのは隊長だけです）。引いた残りから取った山札8枚も補助パネルで管理します（装備カードはボード上に置かないため、このミッションでは装備は使えません）。ラウンド終了時の捨て札もパネルで記録できます。特殊アクション（表示中の値4本の同時指名）の判定もパネルからできます。実行後は残りのカードが隊長から時計回り順に1枚ずつ配られ、各員の受け取った値がパネルに表示されます（手札にない／もう持っていない値や、情報トークンがない場合は無視）。情報トークンは公式ではランダムに1枚得ます（このツールでは各自の最初の公開で代用してください）。",
       M40: "【ツール内】情報トークンはプレイヤーの番手順で自動で切り替わります。隊長から数えて奇数番手（1・3・5番手）は「×本数」、偶数番手（2・4番手）は偶数／奇数で表示されます。",
-      M41: "【ツール内】おとりコード（黄）は他のコードと混ぜず、各プレイヤーに1本ずつ自動で配られます（5人ゲームでは隊長には配られません）。補助パネルの「特殊アクション」から仲間のタイル1本を指名して判定できます（黄＝成功で公開＋起爆ダイヤル−1、青＝失敗で情報トークン配置＋起爆ダイヤル+1、赤＝爆発）。情報トークンは公式ではランダムに1枚得ます（このツールでは各自の最初の公開で代用してください）。ヒミツ底の装備を引いた場合は実物側で別のカードに置き換えてください。起爆ダイヤルの初期位置は実物カードの図のスペースに合わせてください。",
+      M41: "【ツール内】おとりコード（黄）は他のコードと混ぜず、各プレイヤーに1本ずつ自動で配られます（5人ゲームでは隊長には配られません）。補助パネルの「特殊アクション」から仲間のタイル1本を指名して判定できます（黄＝成功で公開＋起爆ダイヤル−1、青＝失敗で情報トークン配置＋起爆ダイヤル+1、赤＝爆発）。情報トークンは公式ではランダムに1枚得ます（このツールでは各自の最初の公開で代用してください）。ヒミツ底はこのミッションでは装備デッキに含まれません（引くことはありません）。起爆ダイヤルの初期位置は実物カードの図のスペースに合わせてください。",
       M42: "【ツール内】音声はプレイ画面の音声プレイヤー（Mission42.mp3）で再生してください（再生・一時停止・再生位置は全員の端末と同期します）。最初の手番の前に再生すること。切断に関する追加ルールはありません。",
       M43: "【ツール内】Nanoの位置は補助パネルのボード（1〜12）で全員同期管理できます。手番終了時に「Nanoを1マス進める」ボタンを押してください。ナノ上のコードは配布の仕組み上そのまま実装できないため、補助パネルに残数（2人：5本／3・4人：4本／5人：3本）を表示します。ナノがいるスペースの数値に対応するコードを切断した人は、パネルのボタンで残数を1本減らし、そのコードを実物の手順で受け取ってください（見せずに手札内の適切な位置へ）。勝利にはナノ上の分も含めてすべてのコードの切断と赤コードの公開が必要です。",
       M44: "【ツール内】酸素トークンは補助パネルで管理します（リザーブ＝人数×2枚）。切断前に値のゾーンぶん（1〜4：1枚／5〜8：2枚／9〜12：3枚）をリザーブから取り、隊長の手番開始時に全てリザーブへ戻せます。酸素不足のパスも、酸素節約のための任意のパスも、どちらも起爆ダイヤル+1として記録できます（その進行は装備9（万能氷）で無視できます）。",
@@ -3762,12 +3868,13 @@
     var setup = {
       code: "", players: 4, captain: 0, me: 0, mission: "M1", missMax: 5, missMaxManual: false,
       myName: "",
-      /* 3人プレイ時のスタンド配布ルール: "honke" = 本家ルール
-         (隊長がスタンド2個、デフォルト) / "teremi" = テレみルール
-         (全員スタンド1個ずつ、隊長も1個)。効くのは3人のときだけ
-         で、2人 (各自2スタンド) と4〜8人 (各自1スタンド) では
-         どちらの選択でも配布は変わらない。選択は人数・ミッション
-         と同じく同期の設定フィンガープリント (syncConfigStr) に
+      /* スタンド配布ルール: "honke" = 本家ルール (デフォルト) /
+         "teremi" = テレみルール (全員スタンド1個ずつ、隊長も1個)。
+         効くのは2人と3人のとき: 2人では本家＝全員スタンド2個ずつ
+         ／テレみ＝全員1個ずつ、3人では本家＝隊長がスタンド2個
+         ／テレみ＝全員1個ずつ。4〜8人 (各自1スタンド) ではどちら
+         の選択でも配布は変わらない。選択は人数・ミッションと
+         同じく同期の設定フィンガープリント (syncConfigStr) に
          含めるので、選択が違う端末同士は既存の警告が出る。 */
       standRule: "honke",
       custom: { blueMax: 12, redDraw: 1, redUse: 1, yellowDraw: 2, yellowUse: 2 }
@@ -3840,7 +3947,7 @@
 
     /* ---------- セットアップの選択を覚える（localStorage） ----------
        名前・ゲームコードと同じ仕組み：プレイヤー人数ボタン、
-       「わたしは」（自分のプレイヤー番号）ボタン、選択中の
+       入室時に自動割り当てされた自分のプレイヤー番号、選択中の
        ミッションを押すたびに保存し、次に開いたときに復元して
        選択状態にする。招待リンクの ?players= / ?mission= が
        ある場合はそちらを優先する（applyUrlParams が読み込み後に
@@ -3877,7 +3984,8 @@
     }
     loadSetupChoice();
 
-    /* ---------- invite link (?code= / players / mission) ---------- */
+    /* ---------- invite link (shortest form: ?c=CODE + only the
+       non-default settings; 2+ differing settings pack into &s=) ---------- */
     var inviteToastTimer = null;
     var urlCodeApplied = false;
     function currentInviteCode() {
@@ -3890,17 +3998,61 @@
     var INVITE_BASE_URL = "https://teremivt.github.io/bom/";
     function buildInviteLink() {
       // The invite link is a full, openable URL on the fixed public
-      // base (https://teremivt.github.io/bom/) plus "?code=..." —
-      // that is the address the game is actually hosted at, so the
-      // copied text works as-is when pasted or tapped. The Muse
-      // shell's own address is not used. applyUrlParams() below
-      // reads the parameters back on open.
+      // base (https://teremivt.github.io/bom/) — that is the address
+      // the game is actually hosted at, so the copied text works
+      // as-is when pasted or tapped. The Muse shell's own address
+      // is not used. applyUrlParams() below reads the parameters
+      // back on open.
+      // SHORTEST FORM (standing rule: whenever a change would
+      // make this link longer, that same change must also add the
+      // shortening that cancels it — links are shared in chat, so
+      // every character counts): "?c=" + code, then ONLY the
+      // settings that differ from the built-in defaults.
+      // - Exactly one differing setting uses its one-letter name:
+      //   p = players (default 4), m = mission (default M1; plain
+      //   missions send just the number, "12" for M12), r = stand
+      //   rule (only "t" = テレみルール is ever sent; the default
+      //   本家ルール is omitted).
+      // - Two or more differing settings are packed into ONE "s"
+      //   parameter, positionally: players (one digit, "-" = the
+      //   default 4), then the mission token ("-" = M1, digits =
+      //   the M-number, "b"+digit = bonus, "u" = CUSTOM), then a
+      //   trailing "t" for テレみルール. E.g. 2人・M12・
+      //   テレみルール is "&s=212t" (7 chars) instead of
+      //   "&p=2&m=12&r=t" (13). The packed form is emitted only
+      //   when it is strictly shorter, and a mission id that does
+      //   not fit the packed grammar falls back to the one-letter
+      //   parameters, so the output is never longer than the
+      //   one-letter form.
+      // An omitted parameter therefore means exactly "the
+      // default", and applyUrlParams() restores the defaults for
+      // omitted parameters when a code is present, so the short
+      // link means exactly what the long one did. Old long-form
+      // links (?code=&players=&mission=&rule=) and the one-letter
+      // form are still accepted by applyUrlParams().
       var code = currentInviteCode();
       if (!code) return "";
-      return INVITE_BASE_URL + "?code=" + encodeURIComponent(code) +
-        "&players=" + encodeURIComponent(String(setup.players)) +
-        "&mission=" + encodeURIComponent(String(setup.mission)) +
-        "&rule=" + encodeURIComponent(String(setup.standRule));
+      var link = INVITE_BASE_URL + "?c=" + code;
+      var pDiff = setup.players !== 4;
+      var mDiff = setup.mission !== "M1";
+      var rDiff = setup.standRule === "teremi";
+      var nDiff = (pDiff ? 1 : 0) + (mDiff ? 1 : 0) + (rDiff ? 1 : 0);
+      // mission token for the packed form; null when the mission
+      // id does not fit the packed grammar
+      var mTok = null;
+      if (/^M\d+$/.test(setup.mission)) mTok = setup.mission.slice(1);
+      else if (/^B\d$/.test(setup.mission)) mTok = "b" + setup.mission.slice(1);
+      else if (setup.mission === "CUSTOM") mTok = "u";
+      var pOk = !pDiff || (setup.players >= 2 && setup.players <= 8);
+      if (nDiff >= 2 && mTok !== null && pOk) {
+        link += "&s=" + (pDiff ? String(setup.players) : "-") +
+          (mDiff ? mTok : "-") + (rDiff ? "t" : "");
+      } else {
+        if (pDiff) link += "&p=" + setup.players;
+        if (mDiff) link += "&m=" + (/^M\d+$/.test(setup.mission) ? setup.mission.slice(1) : setup.mission);
+        if (rDiff) link += "&r=t";
+      }
+      return link;
     }
     function refreshInvitePreview() {
       var el = $("invitePreview");
@@ -3913,6 +4065,38 @@
         el.textContent = link;
         el.style.opacity = "1";
       }
+      refreshQrCode();
+    }
+    /* ---------- invite QR code ----------
+       「プレイヤー人数」ラベルの行の右端の ▼ ボタンで開く場所。開いて
+       いる間は、今の招待リンク (buildInviteLink) から QR コード
+       を生成して表示し、コード・人数・ミッション・ルールが
+       変わってリンクが変わったら作り直す (refreshInvitePreview
+       から呼ばれる)。QR ライブラリが読み込めなかった場合は
+       代わりにリンク文字列そのものを出す。 */
+    var qrOpen = false, qrLastText = "";
+    function refreshQrCode() {
+      var box = $("qrBox");
+      if (!box || !qrOpen) return;
+      var link = buildInviteLink();
+      if (!link) {
+        box.innerHTML = "";
+        qrLastText = "";
+        return;
+      }
+      if (link === qrLastText && box.childNodes.length) return;
+      qrLastText = link;
+      box.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        try {
+          new QRCode(box, { text: link, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+          return;
+        } catch (e) {}
+      }
+      var fb = document.createElement("span");
+      fb.className = "qr-fallback";
+      fb.textContent = link;
+      box.appendChild(fb);
     }
     function showInviteToast(msg) {
       var t = $("inviteToast");
@@ -4007,7 +4191,7 @@
       var applied = false;
       try {
         var q = new URLSearchParams(window.location.search || "");
-        var code = q.get("code");
+        var code = q.get("c") || q.get("code");
         if (code) {
           var cleaned = String(code).trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
           if (cleaned) {
@@ -4015,11 +4199,55 @@
             if (inp) inp.value = cleaned;
             setup.code = cleaned;
             saveGameCode();
+            // Invite link opened: buildInviteLink() omits every
+            // parameter that holds its default value, so an absent
+            // p / m / r here means "the default" — reset the
+            // link-carried settings to the defaults BEFORE the
+            // present ones are applied below. Otherwise this
+            // terminal's own saved choices (loadSetupChoice) would
+            // silently stand in for the sender's defaults and the
+            // short link would mean something different.
+            setup.players = 4;
+            setup.missMax = 5;
+            setup.missMaxManual = false;
+            if (setup.me >= setup.players) setup.me = 0;
+            setup.mission = "M1";
+            setup.standRule = "honke";
             urlCodeApplied = true;
             applied = true;
           }
         }
-        var pl = q.get("players") || q.get("player") || q.get("n");
+        // Packed form ("&s=212t"), emitted by buildInviteLink()
+        // when two or more settings differ from the defaults:
+        // players digit ("-" = the default 4), mission token
+        // ("-" = M1, digits = M-number, "b"+digit = bonus, "u" =
+        // CUSTOM), trailing "t" = テレみルール. Applied BEFORE
+        // the one-letter parameters below, so if both were ever
+        // present the explicit one-letter ones win.
+        var sv = q.get("s");
+        if (sv) {
+          var sm = /^([2-8-])(-|[0-9]+|[bB][0-9]|[uU])([tT])?$/.exec(String(sv).trim());
+          if (sm) {
+            if (sm[1] !== "-") {
+              var pn = parseInt(sm[1], 10);
+              setup.players = pn;
+              setup.missMax = pn + 1;
+              setup.missMaxManual = false;
+              if (setup.me >= pn) setup.me = 0;
+            }
+            var smid = null;
+            if (sm[2] === "-") smid = "M1";
+            else if (/^[0-9]+$/.test(sm[2])) smid = "M" + sm[2];
+            else if (/^[bB][0-9]$/.test(sm[2])) smid = "B" + sm[2].charAt(1);
+            else smid = "CUSTOM";
+            for (var si = 0; si < MISSIONS.length; si++) {
+              if (MISSIONS[si].id === smid) { setup.mission = smid; break; }
+            }
+            if (sm[3]) setup.standRule = "teremi";
+            applied = true;
+          }
+        }
+        var pl = q.get("p") || q.get("players") || q.get("player") || q.get("n");
         if (pl) {
           var n = parseInt(pl, 10);
           if (!isNaN(n) && n >= 2 && n <= 8) {
@@ -4030,7 +4258,7 @@
             applied = true;
           }
         }
-        var mi = q.get("mission") || q.get("m");
+        var mi = q.get("m") || q.get("mission");
         if (mi) {
           var mid = String(mi).trim().toUpperCase();
           if (/^\d+$/.test(mid)) mid = "M" + mid;
@@ -4038,8 +4266,9 @@
             if (MISSIONS[i].id === mid) { setup.mission = mid; applied = true; break; }
           }
         }
-        var rl = q.get("rule");
-        if (rl === "teremi" || rl === "honke") { setup.standRule = rl; applied = true; }
+        var rl = q.get("r") || q.get("rule");
+        if (rl === "t" || rl === "teremi") { setup.standRule = "teremi"; applied = true; }
+        else if (rl === "h" || rl === "honke") { setup.standRule = "honke"; applied = true; }
       } catch (e) {}
       return applied;
     }
@@ -4104,7 +4333,9 @@
     function standsPerPlayer(players, captain) {
       var arr = [];
       for (var i = 0; i < players; i++) arr.push(1);
-      if (players === 2) { arr = [2, 2]; }
+      // 2人: 本家ルールでは全員スタンド2個ずつ。テレみルールでは
+      // 全員1個ずつ。
+      if (players === 2) { arr = setup.standRule === "teremi" ? [1, 1] : [2, 2]; }
       // 3人: 本家ルールでは隊長だけスタンド2個。テレみルールでは
       // 隊長も1個 (全員1個ずつ) になり、配布は3スタンドへ均等に
       // 行く (generateGame はスタンド配列へラウンドロビンで配る
@@ -4235,17 +4466,12 @@
       setup.captain = randomCaptain($("codeInput").value, setup.players);
       var sp = standsPerPlayer(setup.players, setup.captain);
       var totalStands = sp.reduce(function (a, b) { return a + b; }, 0);
-      // me seg
-      var ms = $("meSeg"); ms.innerHTML = "";
-      for (var i = 0; i < setup.players; i++) {
-        (function (idx) {
-          var m = document.createElement("button");
-          m.type = "button"; m.textContent = (idx + 1) + "P";
-          m.setAttribute("aria-pressed", setup.me === idx ? "true" : "false");
-          m.addEventListener("click", function () { setup.me = idx; saveSetupChoice(); renderSetup(); });
-          ms.appendChild(m);
-        })(i);
-      }
+      // 入室状況 (旧「わたしは」番号選択は廃止): 番号は入室順に
+      // 自動割り当てされるので、ここは選ぶ場所ではなく、同じ
+      // コードの部屋に誰が入室しているかを見せる表示専用の欄。
+      // 中身は renderRoster() がロスター (同期で収集) から描く。
+      renderRoster();
+      startRosterWatch();
       // my name: a single field for your own name only. Other players show
       // as P-numbers unless their terminal announces a name via sync.
       var mn = $("myNameInput");
@@ -4303,19 +4529,27 @@
       // the miss-limit row, next to the プレイヤー数＋1 hint.
       // Default is 本家ルール; the choice is kept (and synced via
       // the config fingerprint) even when it has no effect outside
-      // 3-player games.
-      // 本家／テレみルール選択は3人のときだけ表示する（それ以外の
+      // 2- and 3-player games.
+      // 本家／テレみルール選択は2人と3人のとき表示する（それ以外の
       // 人数ではUIに出さない。選択値そのものは保持される）。
-      var showStandRule = setup.players === 3;
+      // 効果: 2人＝本家は全員スタンド2個ずつ／テレみは全員1個ずつ。
+      // 3人＝本家は隊長だけスタンド2個／テレみは全員1個ずつ。
+      var showStandRule = setup.players === 2 || setup.players === 3;
       $("standRuleSeg").classList.toggle("hidden", !showStandRule);
       $("standRuleHint").classList.toggle("hidden", !showStandRule);
+      if (showStandRule) {
+        $("standRuleHint").textContent = setup.players === 2
+          ? "2人プレイ時のスタンド配布：本家ルール＝全員スタンド2個ずつ／テレみルール＝全員スタンド1個ずつ。"
+          : "3人プレイ時のスタンド配布：本家ルール＝隊長がスタンド2個／テレみルール＝全員スタンド1個ずつ（隊長も1個）。";
+      }
+      var honkeNote = setup.players === 2 ? "（2人では全員スタンド2個ずつ）" : "（3人では隊長がスタンド2個）";
       var rs = $("standRuleSeg"); rs.innerHTML = "";
       [["honke", "本家ルール"], ["teremi", "テレみルール"]].forEach(function (opt) {
         var b = document.createElement("button");
         b.type = "button";
         b.textContent = opt[1];
         b.setAttribute("aria-pressed", setup.standRule === opt[0] ? "true" : "false");
-        b.setAttribute("aria-label", opt[1] + (opt[0] === "honke" ? "（3人では隊長がスタンド2個）" : "（3人でも全員スタンド1個ずつ）"));
+        b.setAttribute("aria-label", opt[1] + (opt[0] === "honke" ? honkeNote : "（全員スタンド1個ずつ）"));
         b.addEventListener("click", function () {
           setup.standRule = opt[0];
           saveSetupChoice();
@@ -4416,6 +4650,7 @@
     $("myNameInput").addEventListener("input", function () {
       setup.myName = this.value;
       saveMyName();
+      if (this.value.trim()) this.classList.remove("name-alert");
     });
 
     /* ---------- data-driven missions (9-66 + bonus) ---------- */
@@ -4529,12 +4764,16 @@
         reds13.forEach(function (t, i) {
           var p13 = (capNow + i) % setup.players;
           var k13 = got13[p13] || 0; got13[p13] = k13 + 1;
-          var seen13 = -1;
+          var seen13 = -1, placed13 = false, last13 = -1;
           for (var si13 = 0; si13 < stands.length; si13++) {
             if (stands[si13].player !== p13) continue;
-            seen13++;
-            if (seen13 === k13) { stands[si13].tiles.push(t); break; }
+            seen13++; last13 = si13;
+            if (seen13 === k13) { stands[si13].tiles.push(t); placed13 = true; break; }
           }
+          // テレみルール2人 (1人スタンド1個) など、そのプレイヤー
+          // のスタンド数が受け取り本数より少ないときは、最後の
+          // スタンドに置く (赤タイルが配られず消えるのを防ぐ)。
+          if (!placed13 && last13 >= 0) stands[last13].tiles.push(t);
         });
         rest13.forEach(function (tile, i) { stands[i % stands.length].tiles.push(tile); });
       } else if (setup.mission === "M41") {
@@ -4572,12 +4811,15 @@
         yel48.forEach(function (t, i) {
           var p48 = (capNow + i) % setup.players;
           var k48 = got48[p48] || 0; got48[p48] = k48 + 1;
-          var seen48 = -1;
+          var seen48 = -1, placed48 = false, last48 = -1;
           for (var si48 = 0; si48 < stands.length; si48++) {
             if (stands[si48].player !== p48) continue;
-            seen48++;
-            if (seen48 === k48) { stands[si48].tiles.push(t); break; }
+            seen48++; last48 = si48;
+            if (seen48 === k48) { stands[si48].tiles.push(t); placed48 = true; break; }
           }
+          // M13 と同じフォールバック: スタンド数が足りないとき
+          // (テレみルール2人など) は最後のスタンドに置く。
+          if (!placed48 && last48 >= 0) stands[last48].tiles.push(t);
         });
         rest48.forEach(function (tile, i) { stands[i % stands.length].tiles.push(tile); });
       } else {
@@ -4741,14 +4983,28 @@
         var ncRng12 = makeRng(seedStr + "|M12NC");
         var ncPool12 = shuffled(supPool(), ncRng12);
         support.equipNc = equip.map(function (e, i) { return ncPool12[i % ncPool12.length]; });
-        // ヒミツ底 (公式JPカード M12): M12の装備カードのうち1枚が
-        // ヒミツ底になる。どのスロットかは専用シードから決めるので
-        // 全端末で一致する。そのスロットは値と数値カードをそのまま
-        // 持ち、解放条件もM12の二重開放 (装備の値2本＋数値カードの
-        // 値2本) のまま。名前と効果だけがヒミツ底になる。
-        if (equip.length) {
-          support.hzSlot = Math.floor(makeRng(seedStr + "|M12HZ")() * equip.length);
-          equip[support.hzSlot].hz = true;
+      }
+      // ヒミツ底 (Double Bottom): M12だけの装備ではなく、M12
+      // 以降は装備デッキに1枚混ざっていて、引いたら出てくる。
+      // デッキは「値カード blueMax 枚 + ヒミツ底 1枚」で、
+      // ヒミツ底のデッキ内位置 (専用シードで 0..blueMax の
+      // 一様分布) が配布範囲 (先頭 equip.length 枚) に入って
+      // いれば、そのスロットがヒミツ底になる (全端末で一致。
+      // 入っていなければそのゲームには登場しない)。スロット
+      // は内部の値をそのまま持つが、値はタグに表示しない
+      // (黄色い四角になる)。解放条件は装備側が「黄色の
+      // コード2本」(M12 ではさらに数値カード側の条件が付く。
+      // equipUnlocked / m12EquipSideCuts 参照)。名前と効果も
+      // ヒミツ底になる。
+      // 混ぜないミッション: M41 (公式指定によりデッキ自体に
+      // 入らない)、M15・M18・M23 (装備の構成がミッション専用
+      // に組まれている)、CUSTOM。黄色コードが場に2本未満しか
+      // 出ないミッションでは解放できなくなるため混ぜない。
+      if (hzDeckApplies() && equip.length && yellowInfo.used.length >= 2) {
+        var hzPos = Math.floor(makeRng(seedStr + "|HZDECK")() * (cfg.blueMax + 1));
+        if (hzPos < equip.length) {
+          support.hzSlot = hzPos;
+          equip[hzPos].hz = true;
         }
       }
       if (setup.mission === "M14") {
@@ -4928,12 +5184,13 @@
       12: { name: "イコールラベル", timing: "いつでも",
             effect: "隣り合う同じ数字の2本のコードの前に「=」トークンを置く。片方は切断済みでもよい。黄2本・赤2本も可" }
     };
-    /* ヒミツ底 (M12の装備カードの1枚として登場する特殊装備)。
+    /* ヒミツ底 (M12以降の装備デッキに1枚混ざる特殊装備)。
        値による EQUIP_INFO とは別に、名前・タイミング・効果と
-       専用イラストを持つ。解放条件は通常の装備ではなく M12 の
-       二重開放 (装備の値2本＋上の数値カードの値2本) に従う。 */
+       専用イラストを持つ。解放条件は装備側が黄色のコード2本
+       (M12 ではさらに上の数値カードの値2本も必要)。 */
     var HZ_INFO = { name: "ヒミツ底", timing: "いつでも",
-      effect: "使うと、まだ場に出ていない装備カードが2枚新しく登場する（各カードの上に数値カードが1枚ずつ載る）。" };
+      effect: "使うと、まだ場に出ていない装備カードが2枚新しく登場する（各カードの上に数値カードが1枚ずつ載る）。",
+      effectPlain: "使うと、まだ場に出ていない装備カードが2枚新しく登場する。" };
     /* ヒミツ底のイラスト: 二重底の箱と、底の下に隠れたカード。
        フィルター不使用。 */
     var HZ_ART =
@@ -4963,12 +5220,14 @@
         turn: effectiveCaptain(), turnSeq: 0, // 手番の通し番号: 手番が1回進む（手動・自動・自由手番の取得すべて）たびに +1 して turn と一緒に同期する。turn の値そのものには新旧の情報が無いため、古い画面のまま操作した端末のスナップショットが新しい手番を巻き戻し、「〇〇の番です」表示と実際の順番がズレていた。turnSeq が大きい手番チェーンだけが勝つマージ（mergeRemoteState 参照）にすることで、巻き戻りは構造的に起きない
         miss: 0, missStamp: 0, outcome: null, outcomeStamp: 0, // 結果（成功/爆発）の変更スタンプ（同期用）: 結果の確定も取り消しもスタンプを進めるので、「ミスを上限未満に戻して失敗を帳消し」が全端末に伝わり、古い爆発スナップショットが fold-in で復活することもない（mergeRemoteState 参照）
         sel: [], selStamp: 0, selTomb: 0, // タイル選択の視覚表示: 指した仲間のタイルのリスト [{tile, by, at}]（古い順→新しい順、by=指したプレイヤー、at=付けた時のスタンプ）。通常は直近1つだけだが、フツーノ探知機使用時は直近2つ、ミッツケル探知機（装備3）使用時は直近3つが光る（selLimit() 参照）。エントリ単位の at と解除の墓標 selTomb で同期し、古い状態で巻き戻らない
+        swapPick: null, swapPickStamp: 0, // イレカエレシーバー: 1枚目に選んだ自分のタイル {tile, by}（緑枠の選択中表示）。交換が決まる前から全端末に光らせるため、equipMode（ローカル）とは別に stamp 方式で同期する。2枚目が決まった・選び直した・解除した・キャンセルした時に null へ戻すのもスタンプを進めて送るので、古いスナップショットが光を復活させることはない（setSwapPick / mergeRemoteState 参照）
         boostDetTurn: -1, boostMitsuTurn: -1, boostStamp: 0, // 選択上限ブーストの「使用中」記録: フツーノ探知機／ミッツケル探知機を「使った手番」の turnSeq。カードの使用済みフラグ（detectorUsed / equip.used は消費記録として残り続ける）とは別に持ち、上限が上がるのは boost の手番と現在の手番が一致する間だけ。手番が移れば自動で失効して上限は通常の1本に戻り、「未使用に戻す」で使い終わりにした場合もその場で失効する（setDetBoost / setMitsuBoost 参照）。stamp 方式で同期
         attempt: activeAttempt, attemptStamp: 0, // 挑戦回数とその変更スタンプ（同期用。下の attempt 参照）
         turnCooldownUntil: 0, // auto-advance cooldown deadline (ms epoch, synced): no auto-advance before this time
         lastCut: null, lastCutStamp: 0, // 直前の切断 {player, key} (key: "B<値>" / 黄は全て "Y") — 2人での切断のペア判定用に同期する。ペア成立・他の操作で null に戻る
         hintExempt: false, hintExemptStamp: 0, // ヒント付箋: while true, the NEXT 公開 (info false->true) is exempt from the auto-miss and consumes the flag (synced, stamp-aware like safe)
         debugUnlock: false, debugUnlockStamp: 0, // デバッグボタン: while true, ALL equipment cards count as unlocked (equipUnlocked() returns true for every slot). Synced, stamp-aware like hintExempt; reset per attempt via freshPlay()
+        debugReveal: false, debugRevealStamp: 0, // デバッグボタン: while true, EVERY player's tiles render face-up on every screen (tileEl の faceUp / revHidden 判定). Synced, stamp-aware like debugUnlock; reset per attempt via freshPlay()
         timerEndsAt: 0, timerLeftMs: missionTimerMs(), timerRunning: false, timerStamp: 0, // M10制限時間タイマー: endsAt=計測中の終了時刻(epoch ms) / leftMs=停止中の残り / running / timerStamp=変更スタンプ（同期用、stamp方式）
         ms: null, msStamp: 0, // M11-66ミッション補助状態 (数値カードの山・酸素・Nano・制約など)。中身は freshMs()、同期はタイマーと同じ stamp 方式
         swBase: 0, swStartAt: 0, swRunning: false, swStamp: 0, // M30ストップウォッチ: base=停止中の累計ms / startAt=計測中の開始時刻 / running / swStamp=変更スタンプ
@@ -5038,6 +5297,30 @@
        値が見えているだけで未切断＝未解決なので、公開済みの
        タイルも指せる（isPointableTile のコメント参照）。 */
     function stampSel() { play.selStamp = nextStamp(play.selStamp); }
+    /* ---------- イレカエレシーバー: 1枚目の選択 (緑枠) の同期 ----------
+       装備モード (equipMode) 自体はローカル専用で、以前は1枚目を
+       選んで緑に光っている間、その光は本人の画面にしか出なかった。
+       そこで「いま誰が・どのタイルを1枚目に選んでいるか」だけを
+       play.swapPick として切り出し、hintExempt と同じ stamp 方式で
+       同期する: 選択・選び直し・解除・キャンセル・交換決定の
+       たびに setSwapPick がスタンプを進めるので、付け外しどちらも
+       新しい状態がそのまま全端末に勝ち、古いスナップショットが
+       消えたはずの光を復活させることはない。表示は tileEl が
+       play.swapPick を見て全端末共通に出す (本人の画面では従来
+       どおり equipMode の selected と重なる)。 */
+    function stampSwapPick() { play.swapPickStamp = nextStamp(play.swapPickStamp); }
+    function setSwapPick(tileId) {
+      if (!play) return;
+      if (tileId) {
+        if (play.swapPick && play.swapPick.tile === tileId && play.swapPick.by === setup.me) return;
+        play.swapPick = { tile: tileId, by: setup.me };
+        stampSwapPick();
+        return;
+      }
+      // 解除は「自分の選択」だけに効く: 他人の選択が入っている
+      // スロットを自分のキャンセルで消したりはしない。
+      if (play.swapPick && play.swapPick.by === setup.me) { play.swapPick = null; stampSwapPick(); }
+    }
     // play.sel は通常 [{tile, by}] のリスト。旧形式（単体オブジェクト
     // のスナップショットが残っている場合）に触れても壊れないよう、
     // 読み取りは必ずこの正規化を通す。
@@ -5176,6 +5459,12 @@
     function setOutcome(v) { if (play.outcome !== v) { play.outcome = v; stampOutcome(); } }
     function stampHintExempt() { play.hintExemptStamp = nextStamp(play.hintExemptStamp); }
     function stampDebugUnlock() { play.debugUnlockStamp = nextStamp(play.debugUnlockStamp); }
+    function stampDebugReveal() { play.debugRevealStamp = nextStamp(play.debugRevealStamp); }
+    /* デバッグ有効中かどうか: デバッグボタンは全解放と全公開を
+       同時に立てるので、どちらか一方でも立っていれば有効と
+       みなす。有効中は他人のタイルもシートから切断・公開・
+       安全化できる (tileEl のクリック処理と openOwnSheet)。 */
+    function debugActive() { return !!(play && (play.debugUnlock || play.debugReveal)); }
     /* ---------- M10 countdown timer ---------- */
     function missionTimerMs() { return setup.mission === "M10" ? (setup.players === 2 ? 12 : 15) * 60 * 1000 : 0; }
     function stampTimer() { play.timerStamp = nextStamp(play.timerStamp); }
@@ -5296,12 +5585,28 @@
       }
       return null;
     }
-    /* M12 ヒミツ底: そのスロットの装備がヒミツ底かどうか。
-       ヒミツ底は最初の1枚だけ (support.hzSlot、生成時に equip
-       側にも hz を付けてある)。使用で増えるのは通常装備なので、
-       追加分のエントリに hz は付かない。 */
+    /* ヒミツ底が装備デッキに混ざるミッションかどうか:
+       M12 以降 (ミッション一覧の並び順で M12 の位置以降 =
+       M12〜M66 とボーナス) が対象。ただし M41 は公式指定で
+       デッキ自体に入らない。M15・M18・M23 は装備の構成が
+       ミッション専用に組まれている (めくり順・固定1枚・
+       裏向きの山札) ため対象外。CUSTOM も対象外。 */
+    function hzDeckApplies() {
+      var id = setup.mission;
+      if (id === "M41" || id === "M15" || id === "M18" || id === "M23" || id === "CUSTOM") return false;
+      var idx12 = -1, idxMe = -1;
+      for (var i = 0; i < MISSIONS.length; i++) {
+        if (MISSIONS[i].id === "M12") idx12 = i;
+        if (MISSIONS[i].id === id) idxMe = i;
+      }
+      return idx12 !== -1 && idxMe >= idx12;
+    }
+    /* ヒミツ底: そのスロットの装備がヒミツ底かどうか。
+       ヒミツ底はデッキに1枚だけ (support.hzSlot、生成時に
+       equip 側にも hz を付けてある)。使用で増えるのは通常
+       装備なので、追加分のエントリに hz は付かない。 */
     function isHzEquip(idx) {
-      if (!game || setup.mission !== "M12" || !game.equip) return false;
+      if (!game || !game.equip) return false;
       var eq = game.equip[idx]; if (!eq) return false;
       if (eq.hz) return true;
       return !!(game.support && game.support.hzSlot === idx);
@@ -5315,18 +5620,30 @@
       var eq = game.equip ? game.equip[idx] : null;
       return eq && typeof eq.nc === "number" ? eq.nc : null;
     }
+    /* M12: 装備側の解放進捗 (必要2本)。通常装備は「装備の値の
+       青コード」の切断数。ヒミツ底だけは例外で、タグが黄色い
+       四角で数値を持たないため、公式ルール (box1_verso) では
+       装備側の条件は「黄色のコード2本の切断」になる (内部で
+       保持している eq.value は解放条件には使わない)。数値
+       カード側は従来どおり、その数値カードの値の青コード2本。 */
+    function m12EquipSideCuts(idx, prog) {
+      var eq = game.equip[idx]; if (!eq) return 0;
+      if (isHzEquip(idx)) return prog.yellowCut || 0;
+      return prog.blue[eq.value] || 0;
+    }
     /* M12: 装備カードの上の数値カードが取り除かれるのは、
        装備の値2本と数値カードの値2本の両方の切断が終わった
        時だけ (どちらか一方だけが2本切れても、数値カードは
        装備の上に残り続ける)。両方が揃った時点で数値カード
        だけが消え、装備カードはそのまま残って使えるように
-       なる (解放判定 equipUnlocked と同じ物差し)。 */
+       なる (解放判定 equipUnlocked と同じ物差し)。ヒミツ底の
+       装備側は黄色のコード2本で数える (m12EquipSideCuts)。 */
     function m12NcRemoved(idx, prog) {
       if (!game || setup.mission !== "M12" || !game.equip) return false;
       var eq = game.equip[idx]; if (!eq) return false;
       var nc = equipNcOf(idx);
       if (nc === null || nc === undefined) return false;
-      return (prog.blue[eq.value] || 0) >= 2 && (prog.blue[nc] || 0) >= 2;
+      return m12EquipSideCuts(idx, prog) >= 2 && (prog.blue[nc] || 0) >= 2;
     }
     /* ヒミツ底を使ったら、まだ場に出ていない通常の装備カード
        2枚が新たに登場する (公式ENカード M12: "Double Bottom
@@ -5337,19 +5654,20 @@
        含まれないもの) を専用シードでシャッフルして決める。
        使用済みフラグは同期されるので、syncM15 と同じく
        「同期状態からの導出」で全端末が同じタイミングで同じ
-       2枚を盤面へ足せる。各カードの上に数値カードが1枚ずつ
-       載る (値もシード由来)。追加されたカードは通常装備
-       としてそのまま使える (ヒミツ底は増えない)。
+       2枚を盤面へ足せる。M12 では各カードの上に数値カード
+       が1枚ずつ載る (値もシード由来。それ以外のミッション
+       では数値カードは載らない)。追加されたカードは通常
+       装備としてそのまま使える (ヒミツ底は増えない)。
        追加分は一度出たら残る: ヒミツ底を未使用に戻しても
        取り除かない (実物でも出した装備は盤面に残る)。再使用
-       で重複しないよう、ヒミツ底ごとに1回だけ出す。追加分の
-       数値カードが取り除かれるのは、装備の値2本＋数値カード
+       で重複しないよう、ヒミツ底ごとに1回だけ出す。(M12)
+       追加分の数値カードが取り除かれるのは、装備の値2本＋数値カード
        の値2本の両方が切断済みの時だけ (m12NcRemoved) —
        登場時点で両方とも切断済みなら最初から取り除かれた
        状態で出て装備はすぐ使え、片方だけ切断済みなら数値
        カードは装備の上に残る。 */
     function syncM12Hz() {
-      if (!game || setup.mission !== "M12" || !game.equip) return;
+      if (!game || !game.equip) return;
       for (var i = 0; i < game.equip.length; i++) {
         var eq = game.equip[i];
         if (!eq.used || !isHzEquip(i)) continue;
@@ -5362,8 +5680,11 @@
         for (var v = 1; v <= (game.blueMax || 12); v++) if (!inPlay[v]) pool.push(v);
         var picks = shuffled(pool, makeRng((game.seedStr || "") + "|M12HZPOOL")).slice(0, 2);
         picks.forEach(function (val) {
-          var nc = 1 + Math.floor(makeRng((game.seedStr || "") + "|M12HZNC|" + val)() * (game.blueMax || 12));
-          game.equip.push({ value: val, used: false, nc: nc, hzParent: i });
+          var child = { value: val, used: false, hzParent: i };
+          // 上に数値カードが載るのは M12 だけ (M12 の解放条件)。
+          // それ以外のミッションでは数値カードは載らない。
+          if (setup.mission === "M12") child.nc = 1 + Math.floor(makeRng((game.seedStr || "") + "|M12HZNC|" + val)() * (game.blueMax || 12));
+          game.equip.push(child);
         });
       }
     }
@@ -5373,8 +5694,11 @@
       if (play && play.debugUnlock) return true; // デバッグボタン: 全装備を解放
       if (setup.mission === "M12") {
         var nc = equipNcOf(idx);
-        return (prog.blue[eq.value] || 0) >= 2 && (nc === null || (prog.blue[nc] || 0) >= 2);
+        return m12EquipSideCuts(idx, prog) >= 2 && (nc === null || (prog.blue[nc] || 0) >= 2);
       }
+      // ヒミツ底 (M12以外): 装備側の条件は黄色のコード2本
+      // (数値カードの条件が付くのは M12 だけ)。
+      if (isHzEquip(idx)) return (prog.yellowCut || 0) >= 2;
       if (setup.mission === "M15") return idx < ((ensureMs().m15Unlocked || 0));
       if (setup.mission === "M23") { var ms23 = ensureMs(); return !!ms23.specialUsed && idx < game.equip.length - (ms23.equipBuried || 0); }
       if (setup.mission === "M39") return false; // M39 (公式): 装備カードをボード上に置かない
@@ -5779,7 +6103,10 @@
     function neqFlagHere(tile, si, ti) { return pairFlagHere(tile, si, ti, play && play.neqPairs); }
     function eqFlagHere(tile, si, ti) { return pairFlagHere(tile, si, ti, play && play.eqPairs); }
     /* Local-only equipment interaction mode (never synced until completed):
-       { type: "swap" | "neq" | "eq", equipIdx, firstId, msg } */
+       { type: "swap" | "neq" | "eq", equipIdx, firstId, msg }
+       例外: swap の1枚目の選択 (firstId) だけは、選んでいる間も
+       全端末で緑に光らせるため play.swapPick として同期する
+       (setSwapPick 参照)。 */
     var equipMode = null;
     /* Local-only SPECIAL ACTION mode (M13/M23/M39/M41/M46/M48):
        pick tiles on any stand, then judge them against the real
@@ -5885,6 +6212,7 @@
     }
     function startSpecial(type, value) {
       equipMode = null;
+      setSwapPick(null); publishState();
       specialMode = { type: type, picks: [], value: value || null, msg: "" };
       renderPlay();
       var target = $("supportPanel");
@@ -5936,6 +6264,13 @@
        wherever a fresh game is dealt (startGame /
        applyAttemptReset, next to prevTileAnimState). */
     var lastRenderSig = null;
+    /* outcome value the previous completed renderPlay saw. The win
+       confetti fires exactly on the transition INTO "win": because
+       the outcome is part of the synced state, every terminal's
+       renderPlay observes the same flip at (near enough) the same
+       moment as its success banner, so the confetti goes up on all
+       screens at once. */
+    var prevOutcomeFx = null;
     function renderSignature() {
       if (!game || !play) return null;
       var standIds = [];
@@ -5949,7 +6284,7 @@
         attempt: activeAttempt, names: remoteNames,
         turn: play.turn, miss: play.miss, outcome: play.outcome,
         noRepeat: typeof play.noRepeat === "number" ? play.noRepeat : -1,
-        sel: play.sel, boost: [play.boostDetTurn, play.boostMitsuTurn], lastCut: play.lastCut, hintExempt: !!play.hintExempt, debugUnlock: !!play.debugUnlock,
+        sel: play.sel, swapPick: play.swapPick || null, boost: [play.boostDetTurn, play.boostMitsuTurn], lastCut: play.lastCut, hintExempt: !!play.hintExempt, debugUnlock: !!play.debugUnlock, debugReveal: !!play.debugReveal,
         own: play.own, swaps: play.swaps, neq: play.neqPairs, eq: play.eqPairs,
         equipUsed: game.equip.map(function (e) { return !!e.used; }),
         detectorUsed: play.detectorUsed, ms: play.ms || null,
@@ -6228,7 +6563,8 @@
         var info = EQUIP_INFO[eq.value];
         var item = { name: isHzEquip(idx) ? "ヒミツ底" : (info ? info.name : "装備カード " + eq.value), value: eq.value };
         if (setup.mission === "M15" || setup.mission === "M23") item.sub = "ミッションの条件を満たしたので、この装備が使えるようになりました。";
-        else if (setup.mission === "M12") item.sub = "値" + eq.value + "と数値カードの値を2本ずつ切断したので、この装備が使えるようになりました。";
+        else if (setup.mission === "M12") item.sub = isHzEquip(idx) ? "黄色のコードと数値カードの値を2本ずつ切断したので、この装備が使えるようになりました。" : "値" + eq.value + "と数値カードの値を2本ずつ切断したので、この装備が使えるようになりました。";
+        else if (isHzEquip(idx)) item.sub = "黄色のコードを2本切断したので、この装備が使えるようになりました。";
         newly.push(item);
       });
       prevEquipUnlocked = cur;
@@ -6338,11 +6674,14 @@
         if (!equipMode.firstId) {
           if (!mine) { equipMode.msg = "まず自分のタイルを選んでください。"; renderPlay(); return; }
           if (o.cut || o.safe) { equipMode.msg = "未切断のタイルだけ交換できます。"; renderPlay(); return; }
-          equipMode.firstId = tile.id; equipMode.msg = ""; renderPlay(); return;
+          // 1枚目の選択はこの瞬間から全端末に同期する: 緑枠は
+          // 本人の画面だけでなく、他の全員の画面でも同じタイルに
+          // 出る (play.swapPick)。交換が決まるまで光り続ける。
+          equipMode.firstId = tile.id; equipMode.msg = ""; setSwapPick(tile.id); publishAndRender(); return;
         }
         if (mine) {
-          if (tile.id === equipMode.firstId) { equipMode.firstId = null; equipMode.msg = ""; }
-          else if (!o.cut && !o.safe) { equipMode.firstId = tile.id; equipMode.msg = ""; }
+          if (tile.id === equipMode.firstId) { equipMode.firstId = null; equipMode.msg = ""; setSwapPick(null); publishAndRender(); return; }
+          else if (!o.cut && !o.safe) { equipMode.firstId = tile.id; equipMode.msg = ""; setSwapPick(tile.id); publishAndRender(); return; }
           else equipMode.msg = "未切断のタイルだけ交換できます。";
           renderPlay(); return;
         }
@@ -6352,6 +6691,14 @@
         // 使用済み化・ソート・同期送信) は移動が終わった時点の
         // commitSwapFx で行う。再描画はモード表示を消すためだけ
         // で、タイルの並びはまだ交換前のまま。
+        // 1枚目選択の同期 (swapPick) はここで畳むが、送信は
+        // commitSwapFx の publishAndRender に相乗りさせる:
+        // 受け側では「選択の光が消える」のと「交換ペアが届いて
+        // 演出 (swap-glow) が始まる」のが同じメッセージになり、
+        // 光が途切れる瞬間ができない。setSwapPick は stageSwapFx
+        // より前に呼ぶ (reduced-motion では stageSwapFx の中で
+        // 同期的に commit が走り、その publish に間に合わせる)。
+        setSwapPick(null);
         stageSwapFx(equipMode.firstId, tile.id, equipMode.equipIdx, false);
         equipMode = null;
         renderPlay();
@@ -6451,7 +6798,8 @@
         var o = tileState(tile);
         // M38/M56/M64 裏向きワイヤー: 本人には裏面で表示される
         // （値は仲間にだけ見える）。切断済みなら通常の表向き。
-        var revHidden = isReversedTile(tile) && !o.cut && !o.safe;
+        // デバッグ全公開が有効な間は裏向きワイヤーも表向きにする。
+        var revHidden = isReversedTile(tile) && !o.cut && !o.safe && !(play && play.debugReveal);
         // M11: 数値カードの値と一致する自分の青コードは赤コードのデザインで表示
         var redLikeMine = isRedLike(tile);
         b.className = "tile " + (revHidden ? "back" : redLikeMine ? "red" : tile.type) + (o.cut ? " is-cut" : "") + (o.cut && animCutIds[tile.id] ? " anim-cut" : "") + (o.safe ? " is-safe" : "") + modeCls;
@@ -6484,7 +6832,7 @@
            it is face-up for everyone (front design + value). When
            安全化 is cancelled, safe clears and it returns to
            face-down. */
-        var faceUp = !!sh.cut || ((tile.type === "red" || isRedLike(tile)) && !!sh.safe) || isReversedTile(tile);
+        var faceUp = !!sh.cut || ((tile.type === "red" || isRedLike(tile)) && !!sh.safe) || isReversedTile(tile) || !!(play && play.debugReveal);
         var cls2 = faceUp ? "tile " + (isRedLike(tile) ? "red" : tile.type) : "tile back";
         // 公開 (info) must NOT change the tile itself in any way — no
         // extra class, no colour change: the tile keeps its exact
@@ -6495,10 +6843,14 @@
         cls2 += modeCls;
         b.className = cls2;
         var canPoint = play && !play.outcome && isPointableTile(tile);
-        b.style.cursor = specialMode || canPoint || modeCls.indexOf("selectable") >= 0 || modeCls.indexOf("selected") >= 0 ? "pointer" : "default";
+        b.style.cursor = specialMode || canPoint || debugActive() || modeCls.indexOf("selectable") >= 0 || modeCls.indexOf("selected") >= 0 ? "pointer" : "default";
         b.addEventListener("click", function () {
           if (specialMode) { handleSpecialTileClick(si, ti); return; }
           if (equipMode) { handleEquipTileClick(si, ti, false); return; }
+          // デバッグ有効中だけ、他人のタイルも自分のタイルと
+          // 同じシートで切断・公開・安全化できる (通常時の
+          // 「自分以外は指さしだけ」の制限を外す)。
+          if (debugActive()) { openOwnSheet(si, ti); return; }
           handleTileSelect(si, ti);
         });
         var nText2, mHtml2;
@@ -6545,6 +6897,12 @@
       // 途中で再描画されても緑の枠を引き継ぐ (移動の再生は
       // renderPlay 末尾の applySwapFx が担当)。
       if (swapFx && (tile.id === swapFx.aId || tile.id === swapFx.bId)) b.classList.add("swap-glow");
+      // イレカエレシーバー: 1枚目の選択 (緑枠) は play.swapPick
+      // で同期されるので、選んだ本人の画面 (equipMode の
+      // selected と重なる) だけでなく全員の画面で同じタイルが
+      // 光る。黄枠 (is-pointed) と重なった場合は CSS 側で緑枠が
+      // 優先される (.tile.is-pointed.selected 参照)。
+      if (play && play.swapPick && play.swapPick.tile === tile.id) b.classList.add("selected");
       if (neqFlagHere(tile, si, ti)) {
         var nf = document.createElement("span"); nf.className = "neq-flag"; nf.textContent = "≠";
         b.appendChild(nf);
@@ -6718,6 +7076,54 @@
       if (equipFitTimer) clearTimeout(equipFitTimer);
       equipFitTimer = setTimeout(fitEquipEffects, 120);
     });
+    /* Win confetti: burst ~70 paper pieces up out of the success
+       banner. Called from renderPlay() exactly on the transition
+       into outcome "win" — the outcome is synced state, so this
+       runs on every terminal at the same moment its success
+       banner appears. Movement is transform-only via the
+       confetti-burst keyframes with per-piece custom properties;
+       no filters, no looping animation, no sound. The layer is
+       pointer-events: none and removes itself when done. */
+    function launchWinConfetti() {
+      try {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var old = document.querySelector(".confetti-layer");
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+        var banner = document.querySelector("#outcomeArea .banner.win");
+        var ox = Math.round(window.innerWidth / 2), oy = Math.round(window.innerHeight * 0.3);
+        if (banner) {
+          var r = banner.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            ox = Math.round(r.left + r.width / 2);
+            oy = Math.round(Math.max(0, r.top + 6));
+          }
+        }
+        var layer = document.createElement("div");
+        layer.className = "confetti-layer";
+        layer.setAttribute("aria-hidden", "true");
+        var colors = ["#ffc81f", "#3f9fd8", "#e8402f", "#2fbf97", "#ffffff"];
+        var vw = window.innerWidth, vh = window.innerHeight;
+        for (var i = 0; i < 70; i++) {
+          var p = document.createElement("i");
+          var w = 6 + Math.random() * 7, h = 8 + Math.random() * 9;
+          p.style.left = ox + "px";
+          p.style.top = oy + "px";
+          p.style.width = w.toFixed(0) + "px";
+          p.style.height = h.toFixed(0) + "px";
+          p.style.background = colors[i % colors.length];
+          if (Math.random() < 0.25) p.className = "round";
+          p.style.setProperty("--dx", Math.round((Math.random() * 2 - 1) * vw * 0.46) + "px");
+          p.style.setProperty("--peak", "-" + Math.round(vh * (0.18 + Math.random() * 0.34)) + "px");
+          p.style.setProperty("--drop", Math.round(vh * (0.55 + Math.random() * 0.2)) + "px");
+          p.style.setProperty("--spin", Math.round((Math.random() * 2 - 1) * 1080) + "deg");
+          p.style.setProperty("--dur", (2.4 + Math.random() * 1.2).toFixed(2) + "s");
+          p.style.setProperty("--delay", (Math.random() * 0.3).toFixed(2) + "s");
+          layer.appendChild(p);
+        }
+        document.body.appendChild(layer);
+        setTimeout(function () { if (layer.parentNode) layer.parentNode.removeChild(layer); }, 4600);
+      } catch (e) {}
+    }
     function renderPlay() {
       // 単独解除の「スタンド2台持ち」文は3人プレイのときだけ表示する
       document.querySelectorAll(".solo-stand-3p").forEach(function (el) { el.classList.toggle("hidden", setup.players !== 3); });
@@ -6790,6 +7196,11 @@
       if (play.outcome === "win") { var nxWin = nextMissionEntry(); oa.innerHTML = "<div class='banner win'>" + (nxWin ? "ミッション成功！次は " + escHtml(nxWin.id) + " です。" : "ミッション成功！") + nextMissionBtnHtml() + "</div>"; attachNextMissionBtn(oa); }
       else if (play.outcome === "boom") { oa.innerHTML = "<div class='banner boom boom-retry'><span class='fail-smoke' aria-hidden='true'><i></i><i class='dark'></i><i></i><i class='dark'></i><i></i><i></i><i class='dark'></i><i></i><i></i><i class='dark'></i><i></i><i></i></span><span>爆発…ミッション失敗。</span>" + retryBannerBtnHtml() + "</div>"; attachRetryBannerBtn(oa); }
       else if (play.miss >= setup.missMax && setup.mission !== "M53") { oa.innerHTML = "<div class='banner boom boom-retry'><span class='fail-smoke' aria-hidden='true'><i></i><i class='dark'></i><i></i><i class='dark'></i><i></i><i></i><i class='dark'></i><i></i><i></i><i class='dark'></i><i></i><i></i></span><span>爆発…ミッション失敗。</span>" + retryBannerBtnHtml() + "</div>"; attachRetryBannerBtn(oa); }
+      // win confetti: on the transition into "win" only (see
+      // prevOutcomeFx) — bursts out of the success banner that was
+      // just rendered above. Visual only, no sound.
+      if (play.outcome === "win" && prevOutcomeFx !== "win") launchWinConfetti();
+      prevOutcomeFx = play.outcome;
       // equipment interaction mode banner (local mode, visible until done/cancelled)
       var ema = $("equipModeArea");
       if (specialMode) {
@@ -6824,7 +7235,7 @@
         ema.innerHTML = "<div class='banner note'><strong>" + emTitle + "</strong><br>" + emInstr +
           (equipMode.msg ? "<br><span style='color:var(--red); font-weight:800;'>" + equipMode.msg + "</span>" : "") +
           "<br><button type='button' class='btn' id='equipCancelBtn' style='margin-top:8px;'>キャンセル</button></div>";
-        $("equipCancelBtn").addEventListener("click", function () { equipMode = null; renderPlay(); });
+        $("equipCancelBtn").addEventListener("click", function () { equipMode = null; setSwapPick(null); publishAndRender(); });
       }
       // mission panel: heading shows the mission name (e.g. M1 訓練1日目)
       var mrp = $("missionRulesPanel"), mrb = $("missionRulesBody");
@@ -6878,7 +7289,10 @@
           // （M9・M16共通）。内容は段階式の説明で、値と必要本数は
           // 実際のカードとルールから差し込む
           // （M9=2本・A面 / M16=4本・B面）。
-          pHtml += "<p class='m11-note'><span>数値カード「" + game.priority[0] + "」のコードを" + pNeed + "本切ったら「" + game.priority[1] + "」、</span><span>「" + game.priority[1] + "」を" + pNeed + "本切ったら「" + game.priority[2] + "」のコードが切れるようになります。</span></p></div>";
+          // 改行は2行構成で固定: 1行目は「「b」が、」まで、
+          // 2行目に残りをすべて入れる。改行位置は自動折り返し
+          // に任せず span (display:block) で明示的に区切る。
+          pHtml += "<p class='m11-note'><span>数値カード「" + game.priority[0] + "」のコードを" + pNeed + "本切ったら「" + game.priority[1] + "」が、</span><span>「" + game.priority[1] + "」を" + pNeed + "本切ったら「" + game.priority[2] + "」のコードが切れるようになります。</span></p></div>";
         }
         if (priorityStuck >= 0) {
           pHtml += "<p style='margin:8px 0 0; color:var(--red); font-weight:800;'>⚠ 警告：" + escHtml(playerLabel(priorityStuck)) + " の手札には、今はまだ切れない値のコードしか残っていません（赤の公開もできません）→ 爆発します。</p>";
@@ -7042,8 +7456,13 @@
               else if (setup.mission === "M23") blockedReason = "特殊アクションが実行されるまで、どの装備カードも使えません。";
               else if (setup.mission === "M12") {
                 var nc12 = equipNcOf(idx);
-                blockedReason = "解放には、装備の値 " + eq.value + " のコード2本（現在 " + (prog.blue[eq.value] || 0) + "/2）と、数値カードの値 " + nc12 + " のコード2本（現在 " + (prog.blue[nc12] || 0) + "/2）の両方が必要です。";
+                // ヒミツ底の装備側は数値ではなく黄色のコード2本
+                // (m12EquipSideCuts)。文面も黄色で数える。
+                blockedReason = isHzEquip(idx)
+                  ? "解放には、黄色のコード2本（現在 " + (prog.yellowCut || 0) + "/2）と、数値カードの値 " + nc12 + " のコード2本（現在 " + (prog.blue[nc12] || 0) + "/2）の両方が必要です。"
+                  : "解放には、装備の値 " + eq.value + " のコード2本（現在 " + (prog.blue[eq.value] || 0) + "/2）と、数値カードの値 " + nc12 + " のコード2本（現在 " + (prog.blue[nc12] || 0) + "/2）の両方が必要です。";
               }
+              else if (isHzEquip(idx)) blockedReason = "解放には、黄色のコード2本（現在 " + (prog.yellowCut || 0) + "/2）が必要です。";
               else blockedReason = "この装備はまだ解放されていません。値 " + eq.value + " の青コードを2本切ると使えるようになります（現在 " + (prog.blue[eq.value] || 0) + "/2本）。";
             }
           }
@@ -7068,7 +7487,9 @@
           var ncNote = "";
           if (setup.mission === "M12") {
             var ncVal = equipNcOf(idx);
-            if (m12NcRemoved(idx, prog)) {
+            // ヒミツ底のカードには「数値カード ○（取り除かれ
+            // ました）」の黒ピルを出さない (ユーザー指定)。
+            if (!hzThis && m12NcRemoved(idx, prog)) {
               // 装備の値2本＋数値カードの値2本の両方が切れた
               // 時点で、数値カードだけが取り除かれ、装備は
               // 使えるようになる。残っている間は文字ラベル
@@ -7106,7 +7527,9 @@
           /* status panel under the header: timing chip + notes +
              使用済み only (no 使用可能 label). Locked cards show NO lock text —
              the padlock overlay (.e-lock) says it. */
-          var statusText = (eq.used ? "使用済み" : "") + (useBlocked ? "（" + useBlocked + "）" : "");
+          // ヒミツ底のカードには「使用済み」表示を出さない
+          // (ユーザー指定)。使用済みフラグ自体は従来どおり。
+          var statusText = (eq.used && !hzThis ? "使用済み" : "") + (useBlocked ? "（" + useBlocked + "）" : "");
           var txt = document.createElement("span");
           txt.innerHTML =
             (!faceDown15 && info ? "<span class='e-timing'>" + escHtml(info.timing) + "</span>" : "") + ncNote +
@@ -7126,7 +7549,8 @@
             // the action completes.
             var modeType = hzThis ? null : (eq.value === 2 ? "swap" : eq.value === 1 ? "neq" : eq.value === 12 ? "eq" : null);
             if (modeType && !eq.used) {
-              if (equipMode && equipMode.equipIdx === idx) { equipMode = null; renderPlay(); return; }
+              if (equipMode && equipMode.equipIdx === idx) { equipMode = null; setSwapPick(null); publishAndRender(); return; }
+              setSwapPick(null); // 別モード開始: 前の swap 選択が残っていたら畳む (自分の選択でない時は no-op)
               equipMode = { type: modeType, equipIdx: idx, firstId: null, msg: "" };
               renderPlay();
               var target = equipMode.type === "swap" ? $("equipModeArea") : $("myHandPanel");
@@ -7137,6 +7561,7 @@
               // Undoing the mark also undoes that card's recorded action.
               eq.used = false; stampEquip(idx);
               if (equipMode && equipMode.equipIdx === idx) equipMode = null;
+              setSwapPick(null);
               if (eq.value === 2 && play.swaps.length) { play.swaps.pop(); rebuildStands(); }
               if (eq.value === 1 && play.neqPairs.length) { play.neqPairs.pop(); }
               if (eq.value === 12 && play.eqPairs.length) { play.eqPairs.pop(); }
@@ -7182,8 +7607,9 @@
             eff.className = "e-effect";
             if (hzThis) {
               /* ヒミツ底: 値に紐づく通常装備の効果ではなく、
-                 ヒミツ底自身の効果を表示する */
-              appendEffectText(eff, info.effect);
+                 ヒミツ底自身の効果を表示する (数値カードが
+                 載るのは M12 だけ) */
+              appendEffectText(eff, setup.mission === "M12" ? info.effect : info.effectPlain);
             } else if (eq.value === 1) {
               /* コトナルラベル: 「≠」の部分は文字ではなく、実際の
                  ≠ トークンの画像 (data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEICAYAAACj9mr/AAANGElEQVR4nO3dfZBVdR3H8c/du08su4tiECnmWD41PqWj5WhKYRY10mgP6gwTmgoShFoIIRto4C6Ij2SomGig5URjNaJjZjXlU41T5kTjpKkjxINCwLK7LOwuy+2PDWfZOHDv4dzz+/5+5/2aOTPi7GV+53e++znf3+9c7pUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAA8m5HoArs8aq4HoM8EvLyuz9vmTmhAkEJC0LgRH0CRIKSEuoYRHkSREMcCW0oAjqZAgGWBFKUARxEgQDrPI9KLwePMEAX/gaFBWuBxAX4QCf+FqvXqZaUpPdvPj6JP4aZEDTlLsT+Xt86yS8GuzBBgOBgKQcbGD4EhReDFKKHw6EAsotblj4EBLmByjFCweCAWmLExTWQ8L04KTSw4FggGulBoXlkDD9FINwgI9KrUPLTzhMB0QpCAdYEko9mm1tik3VUC4EwlXsksPiUsNkB0E4ICTF1qnFpYa5gCAcECJfQ8JcQBSDcICPfKxbUwFRdHq2ryrzSIAyKLJuLXURla4HUKrmBef3/QchAQ81LzhfTTN/53oYRTOza1pMajYvGJ3GUICya5r5+wP+jIWnGqaWGPtDOCAkvtSziYAobs1V4OAI7Ng/C3sRJgLiQJoXfMb1EIDE+VDXzjcpi0rJgvMgBZyYNVYFl3sR5juI5vmfdj0EoGys17fzDuLA6B4AV5x2EBY2YQDrXP6emF5iNM8/T+53mjk4ynv01blNtpcYBdcDALLNdkCQEIBTzpYY7D8AxXP1+2J2D6K55VNyvTbk4Ejr6Kt3e8wGBAD37O5B8O5JwDk6CACR7HYQooMAXKODABCJDgJAJDoIAJHsdhA8xQCco4MAEMluB8EeBOAcHQSASHQQACLZDQjyAXDObkCQEIBz7EEAiEQHASASHQSASHQQACLZDQjyAXDObkCQEIBz7EEAiEQHASASHQSASHY7CD4PAnCODgJAJLsdBHsQgHN0EEgdq0d/0EEgVbsL0hWz1+rc0wdrwpcPdT0cHIDdgCAfgjRvyUY981KHnnmpQ/9a3aWWqR9UZT7neliIYDcgSIjgrPhNm+5dseX9Py9b2aq313XrwTmH65CGvMORIQp7EEjFX1/boWl3vvt////5Vzr1xW+t0dvruh2MCgdiOCAKHIEc6zf16PI569Tds++u8K213frClDV68dXtzsfq9rDHcEAgBDu6Chr/vXXatLV3vz/X2t6rS7+7To8+tS2lkaEY7EGgbAoFaeqCDVr1ZldRP9+zq6Bpd76n11d36eZJw5Tn9uWc3YAgH7x3+/LNWvlcR8mve+DxVr2zvkfL5x6uHA84nLIbECSE11Y+16E7Htly4B+McNbJtcrlqAHXaOKQuFVvdmnqre/FfsfkxaMbNOUS3kRlAR0EErVpa6/Gz96gHV3xrt/Jx9To7mnDxPW3gQ4CienuKeiKm97V+k27Yr1+6JC8fvz9EaqtYePBCrsdBP+ixzvT7tykv7y2M9ZrK/M5LZ09XCOH57n2htBBIBGLV7RqxbPtsV9/8zVDdfapgxIcEZJgt4NgDeqN377cqVsejP/E4rLP1WvCxY3imttDB4GD8sbqHk1q3qTdMX+3TzuhRrdd/4FkB4XE0EEgttb23fr6nHfV3rk71uuHD83r4ZuGq7pK4nrbZDcgqBfTdvUWdNXcjXpnfbwnFlWVfZuSHzosz7U2zG5AUDWmNd27RS+8Gu+JhSS1TDlUnzixWlxn2wwHRJge+EWbZt+/1fUwnJu+aIumLyp9Y3PM2XVadvOwMowI+2I4ILizYF/sfnZCiHiKASASHUTqQj2vNDGHabEbENQA9oUVRqrsBgRVgEjURlrYgwAQiQ4idaGeV1pYY6SJDgJAJLsdRKifCRDoaaUq1NowiA4CQCS7HUSwt9pQzytNzGFa6CAARLLbQXCTQBRqIzV0EAAi2e0gAr1NTLyoThMvqnM9jL088fxOTWhpjf366qqcnrxjqE49tiq5Qe1XmLVhkd2AoAZS8caaXbr+roP7Ru3532zQqcdUcc0CZDYgqLXya+8s6IpbWrV9R/zZvuyCQRo3po7rFSizAUHFlVehIF17xza9tTbeZ0pK0kkfqdKtkxu5VgFjkzKj7vn5dj39p/ifKTmkvkJLmw5RTTVfkxcyux0Et6Wy+ePfurVgefxvwcrlpMU3NOqoERXiOoXNbkBQd2WxdmOvJt26LfYX3UjSty8drM+eUcM1ygCWGBnS1V3QlS3btLU93hfdSNKo06p1w7j6BEcFywiIDJl5X7v+/mZP7NcfMSyv+2cMUQXbDpnBEiMjlv96hx57dkfs11dV5rT0xiE6tL6Ca5MhdBAZ8MrrPWpaEn9TUpKar2nQx1N7pySsMNxBcJtKwuZtu3XVglb17Io/n5eMrtX4z9dyTTKIDiJgvbuliQvbtOE/8TclTzy6UgsnNyQ4KviEgAhY87IOvbiqO/brG+v69h1qeTNUZpldYoTazf7oiU7NWdrhehhFaess6KyJm10PYy9jPlmjh2cNcT2MzKCDABDJbAfBszREozbSYjcgqAFEoTZSwxIDQCQ6iLSFel5p4Zv3UkUHASASAQEgkuElRqh9ZKjnlZZCwLVhDx0EgEgEBIBIZpcYoXaRoZ5XWgpiDtNEBwEgktkOIti9vFDPKy28DyJVdgOCKkAkaiMthgMiTBMurNWEC2tLft0ba3s19sZtao/5NXnHH5nXEy1D1DCIz3ZA8ewGBDeJ921pL2h8S1vscDissULLZjaqoTbHvKIkbFIa17NLunJhm9ZsjPexcdVVOT08o0EfHs6lRumoGuOmL+nQy/+M/wW7d00erDOOt9sowja7lcPDbv3wVzu14g9dsV//na8O0sXnVDOXiI0OwqinX+7W/Mc6Y7/+S2dXa9rXBiU4ImSR4Q7C9QDc+cc7vZp6z/bYN/7Tj6nUosmDlZMyPY84eGYDIqt1vXHrbl2+sF2dXfFmYOSwCj00o17VVbnMziGSwxLDkJ3dBX3jtg5t2BzviUX9oJyWzWjQsCFcViTDbAeRtdtfoSBdt3i7Xn0r3hOLfIV037X1OuHIfObmDuVjNyAyVuWLfrlTT/45/rdg3TS+TqNPq1TW5g3lRS9qxJgzq2K/mWn8BTW6akxNwiMCLAdEIVvHCSPzeuqWRp31sdKaulGnVGne5XXOx8+RwGGQ3YDIoKENOf2sqUHjRhfXDRx7RF5LrhusynyZB4bMsrsHYTRRy62yQlp4dZ2OG5nX3Ec71RvxQGNoQ07Lptf3/evMjM4Vys9uQGS86q8eU61jD6/QpB9sV1vn3nNRXSU9NG2wjhqeU9bnCeXFEsOwUadU6sl5DTp6xN6X6fYJdTrzOMPZjmDYDQjXG0ZGjo+OqNBTcxt07kl9gXDdRbX6yjnVzsfFUYbDILO3IaPz5UTj4JwemVGvx1/o1iXnVTM3SI3ZgMDeKvPSpaOqXQ8DGWM3ILhNAs7ZDQgSAnDObkCQD4Bzdp9iAHCOgAAQiSUGgEh2A4KEAJxjiQEgkt0OggYCcM5sQJAPgHtmA4KEANxjDwJAJLsdBC0E4JzdgCAfAOdYYgCIREAAiMQSA0AkOggAkQx3ELQQgGt0EAAime0g6B8A98wGBAkBuMcSA0Akux0ELQTgnN2AIB8A51hiAIhEBwEgEh0EgEhmA2LuI1tdDwFIjdV6t7vEkHi7NeCY2Q4CgHsEBIBIppcYcx9t1exxh7geBlBW837S6noIkeggAEQy3UFIYqMScMh8BzHvp9tcDwEoG+v1bb+D2IfV/+5yPQQglqOOrHE9hJKY7yCk/6VsoS8YCAf47P0aLtjvHiRPAkKSVq8lGBAOX+rZWUC0rFSulJ9f/vzOcg0FSF2p9Vzq70tSvOkgJEICYfCpjr0KCMmvyQUG8q1+vQsIAOlxGhBx11W+pTAgxa9bV/sPkscdBCEBn/har94GhOTvpCNbfK5TZ61Lf7PGHvwnUI4/tzaJoQCJSSIYXC4vJM87iP58TmmEJ5R6NBEQSaVkKBcFfkuqDl13D5Kn/1hrf/ZcHJYcSFuINyjnCdVfEnsRAxEUKLdyBIOF7kEKsIMYqP/FIyyQlBC7hX0xkVL9laOLiEJgoFhpBoKV7kHKQAexP1m5CwBxmXiK0Z+l9ATSZq3+zQWEZG+SgDRYrHuTASHZnCygXKzWu9mAAOCe6YCwmqpAkizXuemAkGxPHnCwrNe3+YCQ7E8iEIcPde1FQEh+TCZQLF/q2YtBDpTmuy2BJPkSDHt400H059skA5KfdetlQEh+Tjayy9d69XLQA7HkgFW+BsMeXg9+IIICVvgeDHsEcRIDERRwJZRg2COokxmIoEBaQguGPYI8qX0hLJC0UEOhv+BPMAqBgVJlIRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPDMfwG5o56bSj2JZAAAAABJRU5ErkJggg==) で示す */
@@ -7247,9 +7673,10 @@
             ncNum.className = "ms-v"; ncNum.textContent = ncVal;
             var ncCnt = document.createElement("div");
             ncCnt.className = "e-nc-count";
-            // 残り本数は装備の値と数値カードの値の合計
+            // 残り本数は装備側と数値カード側の合計
             // (両方が0になった時だけカードが消える)。
-            ncCnt.textContent = "あと" + ((2 - Math.min(2, prog.blue[eq.value] || 0)) + (2 - Math.min(2, prog.blue[ncVal] || 0))) + "本";
+            // ヒミツ底の装備側は黄色の切断数で数える。
+            ncCnt.textContent = "あと" + ((2 - Math.min(2, m12EquipSideCuts(idx, prog))) + (2 - Math.min(2, prog.blue[ncVal] || 0))) + "本";
             ncEl.appendChild(ncNum); ncEl.appendChild(ncCnt);
             card.appendChild(ncEl);
           }
@@ -7498,17 +7925,9 @@
         h = ncDrawHtml("M11", !!ms.m11Drawn, sup.ncSingle, "m11Draw",
           "<span>数値カード「" + sup.ncSingle + "」。" + sup.ncSingle + "の青コードは赤コードとなります。</span><span>解除するには、" + sup.ncSingle + "だけ残った状態で「安全化」をします。</span>");
       } else if (id === "M12") {
-        h = msStatusHtml([
-          ["解放の条件", "装備の値2本 ＋ 数値カードの値2本"],
-          ["ヒミツ底", "使うと通常の装備が2枚増える"]
-        ]);
-        h += "<p>各装備に載っている数値カード：</p><div class='ms-cards'>";
-        game.equip.forEach(function (eq, i) {
-          var nc = equipNcOf(i);
-          var ncGone12 = m12NcRemoved(i, prog);
-          h += msCardHtml(nc, (isHzEquip(i) ? "ヒミツ底 " : "装備 ") + eq.value + " の上（" + eq.value + ":" + (prog.blue[eq.value] || 0) + "/2・" + nc + ":" + (prog.blue[nc] || 0) + "/2）" + (ncGone12 ? "・数値カードは取り除かれました" : ""), equipUnlocked(i, prog) ? "done" : "");
-        });
-        h += "</div><p class='hint' style='margin:0;'>装備の値2本と、その上の数値カードの値2本の、両方の切断が終わった時点で、数値カードだけが取り除かれて装備が使えるようになります（どちらか一方だけでは数値カードは残ります）。ヒミツ底を使うと、まだ場に出ていない装備カードが2枚登場し、各カードに数値カードが1枚ずつ載ります（登場時点で両方の値がすでに2本ずつ切断されていた場合のみ、その数値カードは最初から取り除かれた状態になります）。</p>";
+        // M12 は補助パネルなし (数値カードと解放条件は装備
+        // カード側の表示で完結する)。h は空のままにして、
+        // パネルごと非表示にする。
       } else if (id === "M13") {
         h = msStatusHtml([
           ["特殊アクション", "赤コード 3本を同時に切断"],
@@ -7771,7 +8190,7 @@
           ["A", "B", "C", "D", "E"].forEach(function (L) { h += "<option value='" + L + "'>" + L + "</option>"; });
           h += "</select></label>" + msBtn("weakAccuse", null, "指摘する", "primary") + "</div>" +
             "<div class='ms-row'>" + msBtn("weakRedraw", null, "ウィーケスト・リンクが制約でプレイ不能：起爆ダイヤル+2して全員引き直す") + "</div>" +
-            "<p class='hint' style='margin:0;'>指摘が外れたら（プレイヤーか制約、またはその両方）起爆ダイヤル+1。当たれば（プレイヤーと制約の両方）全員のキャラクターカードが表向きになって使えるようになり、ウィーケスト・リンクは制約を適用しなくてよくなります。キャラクターカードが隠されているあいだ、プレイヤーは個人装備を持っていません。" + (setup.players === 2 ? "2人プレイ不可のミッションです。" : "") + "</p>";
+            "<p class='hint' style='margin:0;'>指摘がハズレたら（プレイヤーか制約、またはその両方）起爆ダイヤル+1。当たれば（プレイヤーと制約の両方）全員のキャラクターカードが表向きになって使えるようになり、ウィーケスト・リンクは制約を適用しなくてよくなります。キャラクターカードが隠されているあいだ、プレイヤーは個人装備を持っていません。" + (setup.players === 2 ? "2人プレイ不可のミッションです。" : "") + "</p>";
         }
       } else if (id === "M36") {
         var cards36 = sup.seqCards || [];
@@ -8528,7 +8947,7 @@
         if (correct) { updateMs(function (ms) { ms.weakSolved = true; }); }
         else {
           if (play.miss < setup.missMax) { play.miss++; stampMiss(); }
-          supportMsg = "指摘は外れました（起爆装置+1）。";
+          supportMsg = "指摘はハズレました（起爆装置+1）。";
           publishAndRender();
         }
         return;
@@ -8765,7 +9184,12 @@
       var tile = game.stands[si].tiles[ti];
       var o = ownState(tile.id);
       var label = tile.type === "blue" ? "青コード " + tile.value : tile.type === "yellow" ? "黄コード（並び値 " + fmtSort(tile.sort) + "）" : "赤コード（並び値 " + fmtSort(tile.sort) + "）";
-      openSheet("自分のタイル " + String.fromCharCode(65 + ti) + "：" + label, function (body) {
+      // 通常は自分のタイル専用。デバッグ有効中だけ他人のタイル
+      // でも開けるので、その場合は持ち主の名前をタイトルに出す
+      // (操作の可否判定・自動ミス・手番の進行はすべて持ち主
+      // 基準で処理される)。
+      var sheetOwner = game.stands[si].player;
+      openSheet((sheetOwner === setup.me ? "自分のタイル " : playerLabel(sheetOwner) + " のタイル ") + String.fromCharCode(65 + ti) + "：" + label, function (body) {
         function mkBtn(text, active, fn, large, parent, tone, tall) {
           var b = document.createElement("button");
           b.type = "button"; b.className = "btn" + (tone ? " " + tone : "") + (tone === "success" ? " wm-eye" : tone === "danger" ? " wm-cut" : "") + (active ? " active" : "") + (large ? " action-xl" : "") + (tall ? " action-tall" : "");
@@ -8895,10 +9319,10 @@
       syncSeq++;
       var msg = {
         v: 1, sender: syncSenderId, seq: syncSeq, config: syncConfig,
-        nameFrom: setup.me, name: setup.myName,
+        nameFrom: setup.me, name: setup.myName, claimAt: myClaimAt || 0,
         attempt: play.attempt || 1, attemptStamp: play.attemptStamp || 0,
         rtyAttempt: retryBroadcastAttempt || 0, rtyStamp: retryBroadcastStamp || 0,
-        mjTo: missionJumpTo, mjStamp: missionJumpStamp,
+        mjTo: missionJumpTo, mjFrom: missionJumpFrom, mjStamp: missionJumpStamp,
         turn: play.turn, turnSeq: play.turnSeq || 0, miss: play.miss, missStamp: play.missStamp || 0, outcome: play.outcome, outcomeStamp: play.outcomeStamp || 0,
         turnCooldownUntil: play.turnCooldownUntil || 0,
         lastCut: play.lastCut ? { player: play.lastCut.player, key: play.lastCut.key } : null,
@@ -8906,9 +9330,12 @@
         sel: selList().map(function (s) { var o = { tile: s.tile, by: s.by }; if (typeof s.at === "number") o.at = s.at; return o; }),
         selStamp: play.selStamp || 0,
         selTomb: play.selTomb || 0,
+        swapPick: play.swapPick ? { tile: play.swapPick.tile, by: play.swapPick.by } : null,
+        swapPickStamp: play.swapPickStamp || 0,
         boost: { detTurn: typeof play.boostDetTurn === "number" ? play.boostDetTurn : -1, mitsuTurn: typeof play.boostMitsuTurn === "number" ? play.boostMitsuTurn : -1, stamp: play.boostStamp || 0 },
         hintExempt: !!play.hintExempt, hintExemptStamp: play.hintExemptStamp || 0,
         debugUnlock: !!play.debugUnlock, debugUnlockStamp: play.debugUnlockStamp || 0,
+        debugReveal: !!play.debugReveal, debugRevealStamp: play.debugRevealStamp || 0,
         timer: { endsAt: play.timerEndsAt || 0, leftMs: play.timerLeftMs || 0, running: !!play.timerRunning, stamp: play.timerStamp || 0 },
         msState: { ms: play.ms || null, stamp: play.msStamp || 0 },
         sw: { base: play.swBase || 0, startAt: play.swStartAt || 0, running: !!play.swRunning, stamp: play.swStamp || 0 },
@@ -8930,6 +9357,296 @@
       if (syncClient && syncConnected && syncTopic) {
         try { syncClient.publish(syncTopic, JSON.stringify(msg), { retain: true, qos: 1 }); } catch (e) {}
       }
+    }
+    /* ---------- presence (在室通知) ----------
+       ゲーム状態とは別に、「このコードの部屋に、どのプレイヤー
+       番号で入っているか」だけを伝える軽い通知。状態メッセージと
+       同じトピックに retain なしで流す (onSyncMessage の冒頭で
+       振り分けるので、状態マージや config 警告には一切触れない)。
+       用途は入室状況ロスターと番号の自動割り当て: 誰がどの
+       番号で入室しているかを全端末で共有する。入室中の端末は
+       接続時と2秒おきに応答し続け、probe / claim を受けたら
+       即座にもう1回名乗る。 */
+    var presenceTimer = null;
+    function publishPresence() {
+      if (!syncClient || !syncConnected || !syncTopic) return;
+      try {
+        syncClient.publish(syncTopic, JSON.stringify({
+          v: 1, presence: true, sender: syncSenderId, code: setup.code,
+          me: setup.me, name: setup.myName, players: setup.players,
+          claimAt: myClaimAt || 0, inPlay: true, ts: Date.now()
+        }), { qos: 0, retain: false });
+      } catch (e) {}
+    }
+    /* 退室通知: ホームに戻る / ページを閉じるときに即送る。
+       受けた端末はその送信者をロスターから即座に消すので、
+       席はハートビートの失効 (9秒) を待たずに空く。 */
+    function publishLeave() {
+      if (!syncClient || !syncConnected || !syncTopic) return;
+      try {
+        syncClient.publish(syncTopic, JSON.stringify({
+          v: 1, presence: true, leave: true, sender: syncSenderId, code: setup.code,
+          me: setup.me, name: setup.myName, players: setup.players, ts: Date.now()
+        }), { qos: 0, retain: false });
+      } catch (e) {}
+    }
+    window.addEventListener("pagehide", function () {
+      var pv = $("playView");
+      if (pv && !pv.classList.contains("hidden")) publishLeave();
+    });
+
+    /* ============================================================
+       プレイヤー番号の自動割り当て + 入室状況ロスター
+       ------------------------------------------------------------
+       番号はもう手で選ばない。入室 (ミッション画面へ移動) した
+       順に 1P, 2P, … と自動で割り当てられる。「1Pが絶対に2人に
+       ならない」ための仕組みは3段構え:
+
+       (1) ロスター: 同じコードの部屋にいる全端末の
+           (送信者ID → 番号・名前・確保時刻 claimAt・入室中か)
+           を、presence (2秒おき) / claim / 状態メッセージから
+           常時収集する。セットアップ画面では専用の監視接続
+           (roster watch) が同じトピックを購読し、「入室状況」
+           欄をライブで描く (入室中の席は名前で発色)。
+       (2) 入室時の確保 (claim): 入室する端末は、ロスターで
+           一番小さい空き番号に claim を出し、短い競合窓
+           (900ms) のあいだ様子を見る。入室済みの人や、先に
+           claim した人が同じ番号にいたら、その番号は相手の
+           ものとして譲り、次の空き番号で claim し直す。
+       (3) 入室後の競合解決 (ガード): それでも同時入室などで
+           同じ番号の入室者が2人発生したら、全端末が同じ
+           決定的ルール (入室中 > claimのみ / claimAt が小さい
+           方 / 送信者ID が小さい方 が勝ち) で勝者を判定し、
+           負けた側だけが自動で次の空き番号へ移動して即座に
+           同期し直す。全員が同じデータから同じ勝者を計算
+           するので、必ず1人に収束する。claimAt の無い旧端末
+           相手では、旧端末側は移動できないぶん、こちらが
+           必ず譲る (重複を残さない側に倒す)。
+       ============================================================ */
+    var myClaimAt = 0;        // この端末が現在の番号を確保した時刻 (自分の時計)
+    var lobbyRoster = {};     // sender -> {slot, name, claimAt, inPlay, seenAt}
+    var ROSTER_FRESH_MS = 9000;
+    function rosterNote(sender, slot, name, claimAt, inPlay) {
+      if (!sender || sender === syncSenderId) return;
+      if (typeof slot !== "number" || slot < 0 || slot > 15) return;
+      var prev = lobbyRoster[sender];
+      // 同じ送信者が同じ番号にいる間は、一番古い claimAt を
+      // その番号の確保時刻として保持する (presence のたびに
+      // 時刻が新しくなって先着順が崩れるのを防ぐ)。
+      var keepClaim = (prev && prev.slot === slot && prev.claimAt > 0) ? prev.claimAt : 0;
+      lobbyRoster[sender] = {
+        slot: slot,
+        name: (typeof name === "string" ? name : "").trim().slice(0, 12),
+        claimAt: keepClaim || ((typeof claimAt === "number" && claimAt > 0) ? claimAt : 0),
+        inPlay: !!inPlay,
+        seenAt: Date.now()
+      };
+    }
+    function rosterForget(sender) { if (sender) delete lobbyRoster[sender]; }
+    // 席ごとの勝者判定 (全端末共通の決定的ルール):
+    // 入室中 > claim のみ → claimAt (無ければ初観測時刻) が
+    // 小さい方 → 送信者ID が小さい方。
+    function rosterEntryKey(e) { return e.claimAt > 0 ? e.claimAt : e.seenAt; }
+    function rosterWinner(a, b) {
+      if (a.inPlay !== b.inPlay) return a.inPlay ? a : b;
+      var ka = rosterEntryKey(a), kb = rosterEntryKey(b);
+      if (ka !== kb) return ka < kb ? a : b;
+      return a.sender <= b.sender ? a : b;
+    }
+    // slot -> 勝者エントリ (sender 付き)。失効したエントリは除く。
+    function rosterOccupants() {
+      var now = Date.now(), occ = {};
+      Object.keys(lobbyRoster).forEach(function (sender) {
+        var e = lobbyRoster[sender];
+        if (!e || now - e.seenAt > ROSTER_FRESH_MS) return;
+        var cand = { sender: sender, slot: e.slot, name: e.name, claimAt: e.claimAt, inPlay: e.inPlay, seenAt: e.seenAt };
+        var cur = occ[e.slot];
+        occ[e.slot] = cur ? rosterWinner(cur, cand) : cand;
+      });
+      return occ;
+    }
+    /* 入室状況の描画: 席は <span> (ボタンではない = 押下の凹みも
+       反応も一切ない表示専用)。空席は無発色で「NP」、誰か入って
+       いる席はその人の名前になって選択中ボタンの色で光る。
+       全番号共通のルール (1P でも 2P でも同じ)。 */
+    function renderRoster() {
+      var ms = $("meSeg");
+      if (!ms) return;
+      var occ = rosterOccupants();
+      var html = "";
+      for (var i = 0; i < setup.players; i++) {
+        var e = occ[i];
+        if (e) html += "<span class='roster-slot occupied'>" + escHtml(e.name || ((i + 1) + "P")) + "</span>";
+        else html += "<span class='roster-slot'>" + (i + 1) + "P</span>";
+      }
+      if (ms.innerHTML !== html) ms.innerHTML = html;
+    }
+    /* ---------- セットアップ画面のロスター監視接続 ----------
+       ゲームコードが入力されている間、セットアップ画面でも
+       部屋のトピックを購読し続ける軽い専用接続。入室中の端末の
+       presence (2秒おき) と状態メッセージ、入室 claim を受けて
+       ロスターを更新し、入室状況を素早く・確実に反映する。
+       接続したら probe を送って入室中端末に即名乗り直させる
+       ので、開いた直後でも数秒待たずに状況がそろう。
+       プレイ画面では本接続 (syncConnect) が同じ役割を担うため、
+       監視接続は止める (二重接続にしない)。 */
+    var watchClient = null, watchTopic = null, watchBrokerIdx = 0, watchConnected = false, watchTimer = null;
+    function rosterTopicFor(code) { return "teremi-bombbusters/v1/" + encodeURIComponent(code) + "/state"; }
+    function startRosterWatch() {
+      var pv = $("playView");
+      if (pv && !pv.classList.contains("hidden")) return; // プレイ中は本接続が担当
+      var code = currentInviteCode();
+      if (!code) { stopRosterWatch(); renderRoster(); return; }
+      var topic = rosterTopicFor(code);
+      if (watchClient && watchTopic === topic) return;
+      stopRosterWatch();
+      lobbyRoster = {}; // コードが変わったらロスターは作り直し
+      renderRoster();
+      if (typeof mqtt === "undefined") return;
+      watchTopic = topic;
+      watchBrokerIdx = 0;
+      watchTryBroker();
+      if (!watchTimer) watchTimer = setInterval(renderRoster, 1000); // 失効した席を落とす
+    }
+    function stopRosterWatch() {
+      if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
+      if (watchClient) { try { watchClient.end(true); } catch (e) {} watchClient = null; }
+      watchConnected = false; watchTopic = null;
+    }
+    function publishWatchProbe() {
+      if (!watchClient || !watchConnected || !watchTopic) return;
+      try {
+        watchClient.publish(watchTopic, JSON.stringify({
+          v: 1, presence: true, probe: true, sender: syncSenderId,
+          code: watchCodeOf(), me: setup.me, name: setup.myName, players: setup.players, ts: Date.now()
+        }), { qos: 0, retain: false });
+      } catch (e) {}
+    }
+    function watchCodeOf() { return currentInviteCode(); }
+    function watchTryBroker() {
+      if (!watchTopic) return;
+      if (watchBrokerIdx >= SYNC_BROKERS.length) { watchConnected = false; return; }
+      var url = SYNC_BROKERS[watchBrokerIdx];
+      var everConnected = false, client = null;
+      try {
+        client = mqtt.connect(url, { reconnectPeriod: 3000, connectTimeout: 9000, clientId: "teremi-bb-watch-" + syncSenderId + "-" + Math.random().toString(36).slice(2, 6) });
+      } catch (e) { watchBrokerIdx++; watchTryBroker(); return; }
+      watchClient = client;
+      client.on("connect", function () {
+        if (watchClient !== client) return;
+        everConnected = true; watchConnected = true;
+        client.subscribe(watchTopic, { qos: 1 });
+        publishWatchProbe(); // 入室中端末に即名乗り直してもらう
+      });
+      client.on("message", onWatchMessage);
+      client.on("offline", function () { if (watchClient === client) watchConnected = false; });
+      client.on("close", function () { if (watchClient === client) watchConnected = false; });
+      client.on("error", function () {
+        if (!everConnected && watchClient === client) {
+          try { client.end(true); } catch (e) {}
+          watchClient = null; watchBrokerIdx++; watchTryBroker();
+        }
+      });
+    }
+    function onWatchMessage(topic, payload, packet) {
+      var msg; try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
+      if (!msg || msg.sender === syncSenderId) return;
+      if (msg.presence) {
+        if (msg.leave) { rosterForget(msg.sender); renderRoster(); return; }
+        if (msg.probe) return; // 問い合わせ自体は入室ではない
+        // claim は「入室手続き中」、それ以外の presence は入室中。
+        // 旧端末の presence (inPlay フィールドなし) も入室中扱い。
+        rosterNote(msg.sender, msg.me, msg.name, msg.claimAt, msg.claim ? false : true);
+        renderRoster();
+        return;
+      }
+      // 状態メッセージ: ライブで届いたものだけが入室の証拠。
+      // ブローカーに保持 (retain) された過去のゲームの状態は、
+      // 送り手がとっくに退室していても購読直後に届いてしまう
+      // ので、席を埋める根拠には絶対に使わない (空き部屋で
+      // 最初の入室者が 1P になれなくなる)。入室中の端末は
+      // presence (2秒おき) でも名乗り続けるので取りこぼさない。
+      if (typeof msg.nameFrom === "number") {
+        if (packet && packet.retain) return;
+        rosterNote(msg.sender, msg.nameFrom, msg.name, msg.claimAt, true);
+        renderRoster();
+      }
+    }
+    /* ---------- 入室時の番号確保 (claim) ----------
+       ロスターで一番小さい空き番号に claim を出し、競合窓の
+       あいだに「その番号の勝者」が自分以外だと分かったら譲って
+       次の空き番号でやり直す。空きが無ければ -1 (満員)。 */
+    var claimBusy = false;
+    function publishClaim(slot) {
+      var payload = JSON.stringify({
+        v: 1, presence: true, claim: true, sender: syncSenderId, code: setup.code,
+        me: slot, name: setup.myName, players: setup.players, claimAt: myClaimAt, ts: Date.now()
+      });
+      if (watchClient && watchConnected && watchTopic === rosterTopicFor(setup.code)) {
+        try { watchClient.publish(watchTopic, payload, { qos: 1, retain: false }); } catch (e) {}
+      }
+    }
+    function claimLoses(slot, myAt) {
+      var occ = rosterOccupants();
+      var e = occ[slot];
+      if (!e || e.sender === syncSenderId) return false;
+      if (e.inPlay) return true; // 入室済みの人がいる席は絶対に譲る
+      var eKey = rosterEntryKey(e);
+      return eKey < myAt || (eKey === myAt && e.sender < syncSenderId);
+    }
+    function claimSlot(done) {
+      var triesLeft = setup.players + 2;
+      (function attempt() {
+        var occ = rosterOccupants();
+        var slot = -1;
+        for (var i = 0; i < setup.players; i++) { if (!occ[i]) { slot = i; break; } }
+        if (slot === -1) { done(-1); return; }
+        myClaimAt = Date.now();
+        var myAt = myClaimAt;
+        publishClaim(slot);
+        setTimeout(function () {
+          if (claimLoses(slot, myAt)) {
+            triesLeft--;
+            if (triesLeft > 0) { attempt(); return; }
+            done(-1); return;
+          }
+          done(slot);
+        }, 900);
+      })();
+    }
+    /* ---------- 入室後の重複ガード ----------
+       自分と同じ番号の入室者を見たら、全端末共通の勝者ルールで
+       判定し、負けた側 (自分) だけが次の空き番号へ自動で移動
+       する。勝った側は何もしない (相手が同じ計算で負けを認めて
+       移動する)。claim だけの相手には入室中の自分が常に勝つ。 */
+    var lastYieldAt = 0;
+    function checkSlotConflict(sender, slot, name, claimAt, inPlay) {
+      if (!play) return;
+      var pv = $("playView");
+      if (!pv || pv.classList.contains("hidden")) return;
+      if (typeof slot !== "number" || slot !== setup.me || !sender || sender === syncSenderId) return;
+      if (!inPlay) return; // claim のみ: 入室中の自分が勝つ (相手が譲る)
+      if (Date.now() - lastYieldAt < 2000) return; // 移動直後の収束待ち
+      var myKey = myClaimAt > 0 ? myClaimAt : (gameStartedAt || Date.now());
+      var oKey = (typeof claimAt === "number" && claimAt > 0) ? claimAt : null;
+      var iWin;
+      if (oKey === null) iWin = false; // 旧端末は移動できないので、こちらが譲って重複を消す
+      else if (oKey !== myKey) iWin = myKey < oKey;
+      else iWin = syncSenderId < sender;
+      if (iWin) return;
+      rosterNote(sender, slot, name, claimAt, true);
+      var occ = rosterOccupants();
+      var ns = -1;
+      for (var i = 0; i < setup.players; i++) { if (i !== setup.me && !occ[i]) { ns = i; break; } }
+      if (ns === -1) return; // 空きが無い (満員+重複) — 動けないので現状維持
+      lastYieldAt = Date.now();
+      setup.me = ns;
+      myClaimAt = Date.now();
+      saveSetupChoice();
+      publishPresence();
+      publishState();
+      renderPlay();
+      showInviteToast("番号が重なったため、自動で" + (ns + 1) + "Pに移動しました");
     }
     function publishAndRender() { publishState(); renderPlay(); }
     function showSyncWarn(msg) {
@@ -9105,6 +9822,15 @@
         if (drs > dls) { play.debugUnlock = !!msg.debugUnlock; play.debugUnlockStamp = drs; }
         else if (drs === dls && msg.debugUnlock) play.debugUnlock = true;
       }
+      // デバッグ全公開フラグ (全員のカードを表向き): stamp merge,
+      // same scheme as debugUnlock — 誰かがデバッグを押したら、
+      // 全端末で全プレイヤーのタイルが表向きになる。
+      if (typeof msg.debugRevealStamp === "number" || typeof msg.debugReveal === "boolean") {
+        var rrs = typeof msg.debugRevealStamp === "number" ? msg.debugRevealStamp : 0;
+        var rls = play.debugRevealStamp || 0;
+        if (rrs > rls) { play.debugReveal = !!msg.debugReveal; play.debugRevealStamp = rrs; }
+        else if (rrs === rls && msg.debugReveal) play.debugReveal = true;
+      }
       // M11-66ミッション補助状態 (play.ms): stamp merge, same
       // scheme as the timer — 補助操作のたびにスタンプが進むので、
       // 新しいスタンプの状態が丸ごと勝ち、古いスナップショットが
@@ -9174,6 +9900,20 @@
           ? { player: msg.lastCut.player, key: msg.lastCut.key } : null;
         if (lrs > lls) { play.lastCut = rLastCut; play.lastCutStamp = lrs; }
         else if (lrs === lls && lrs === 0 && rLastCut && !play.lastCut) play.lastCut = rLastCut;
+      }
+      // イレカエレシーバー1枚目の選択 (play.swapPick): stamp merge,
+      // same scheme as lastCut — 選択 (tile あり) も解除 (null) も
+      // スタンプを進めて送られるので、新しい状態がそのまま勝ち、
+      // 「光っている間」は全端末で同じタイルが緑に光り、消えた
+      // あとに古いスナップショットが光を復活させることはない。
+      // swapPick フィールドの無い旧メッセージは触らない。
+      if (typeof msg.swapPickStamp === "number" || msg.swapPick) {
+        var sprs = typeof msg.swapPickStamp === "number" ? msg.swapPickStamp : 0;
+        var spls = play.swapPickStamp || 0;
+        var rPick = (msg.swapPick && typeof msg.swapPick.tile === "string" && typeof msg.swapPick.by === "number")
+          ? { tile: msg.swapPick.tile, by: msg.swapPick.by } : null;
+        if (sprs > spls) { play.swapPick = rPick; play.swapPickStamp = sprs; }
+        else if (sprs === spls && sprs === 0 && rPick && !play.swapPick) play.swapPick = rPick;
       }
       // タイル選択の視覚表示 (play.sel): エントリ単位マージ。
       // 各エントリは付けた時のスタンプ at を持ち、解除は「実際に
@@ -9315,6 +10055,24 @@
     function onSyncMessage(topic, payload) {
       var msg; try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
       if (!msg || msg.sender === syncSenderId) return; // ignore own echo
+      // 在室通知はゲーム状態ではない: seq 管理・config 判定・状態
+      // マージには一切入れない。probe (入室前の重複問い合わせ) を
+      // 受けたら、自分が入室中なら即座に名乗り直して応える。
+      if (msg.presence) {
+        var inPlayNow = game && play && !$("playView").classList.contains("hidden");
+        if (msg.leave) { rosterForget(msg.sender); return; }
+        if (msg.probe) { if (inPlayNow) publishPresence(); return; }
+        // ロスター更新 + 重複ガード: claim は入室手続き中、
+        // それ以外の presence は入室中として扱う。
+        rosterNote(msg.sender, msg.me, msg.name, msg.claimAt, msg.claim ? false : true);
+        if (inPlayNow) {
+          checkSlotConflict(msg.sender, msg.me, msg.name, msg.claimAt, msg.claim ? false : true);
+          // 入室手続き中の端末が早く正確なロスターを持てるよう、
+          // claim を受けたら即座に名乗り直す。
+          if (msg.claim) publishPresence();
+        }
+        return;
+      }
       if (syncLastSeq[msg.sender] && typeof msg.seq === "number" && msg.seq <= syncLastSeq[msg.sender]) return; // stale
       if (typeof msg.seq === "number") syncLastSeq[msg.sender] = msg.seq;
       syncGotRemote = true;
@@ -9355,21 +10113,42 @@
       }
       /* ---- 次のミッションへのジャンプ: クリア後に誰かがバナーの
          「次のミッションへ進む」を押すと、その端末は新しいミッションで
-         開始し直し、状態に mjTo / mjStamp を載せて送り続ける。config は
-         ミッション分だけ変わるので通常の config チェックでは弾かれて
-         しまう。そこで先にジャンプを判定する: 設定（コード・人数・
-         隊長）が同じで、送り手が実際にそのミッションにいて、こちらも
-         クリア済みで、スタンプが新しいものだけを受けて同じミッション
-         へ進む。クリア済み条件があるので、過去の retained メッセージで
-         始めたばかりのゲームが勝手に飛ぶことはない。 ---- */
+         開始し直し、状態に mjTo / mjFrom / mjStamp を載せて送り続ける。
+         config はミッション分だけ変わるので通常の config チェックでは
+         弾かれてしまう。そこで先にジャンプを判定する: 設定（コード・
+         人数・隊長）が同じで、送り手が実際にそのミッションにいて、
+         スタンプが新しいものだけを受けて同じミッションへ進む。
+         受け入れの「こちら側の根拠」は2通り:
+         (1) localCleared(): こちらもクリア済み (従来の条件)。
+         (2) mjFrom 一致: 送り手の離脱元 (mjFrom) がこちらの現在の
+             ミッションと一致し、こちらのゲーム開始時刻がジャンプの
+             スタンプ以前 (時計ずれ吸収に +30秒)。最終切断や成功の
+             同期を取りこぼした端末は (1) を永遠に満たせず、送り手が
+             飛んだ後は config 不一致で全メッセージが捨てられ続けて
+             二度と同期できなかった — それが「ジャンプ後に一部の
+             端末だけ同期できない」の主因。(2) なら取りこぼした
+             端末も飛べる。一方、ジャンプより後に手動で始めた新しい
+             ゲームは開始時刻がスタンプより後なので、古い retained
+             メッセージに勝手に飛ばされることはない。
+         また、受け入れ時は config のミス上限 (mp[4]) を送り手の
+         値に合わせる: ミス上限は端末ごとの手動設定
+         (missMaxManual) があると startGame で再計算されず、
+         M51 のように既定値がミッションで変わる先へ飛ぶと、
+         手動設定の有無だけで config が食い違い、ジャンプ直後に
+         全端末が互いを「設定違い」として弾いていた。 ---- */
+      var mjCleared = localCleared();
+      var mjFromOk = !mjCleared && typeof msg.mjFrom === "string" && msg.mjFrom === setup.mission &&
+        !!game && !!play && (gameStartedAt || 0) <= (typeof msg.mjStamp === "number" ? msg.mjStamp : 0) + 30000;
       if (msg.mjTo && typeof msg.mjStamp === "number" && msg.mjStamp > missionJumpStamp &&
-          msg.mjTo !== setup.mission && msg.mjTo !== "CUSTOM" && localCleared() &&
+          msg.mjTo !== setup.mission && msg.mjTo !== "CUSTOM" && (mjCleared || mjFromOk) &&
           !$("playView").classList.contains("hidden")) {
         var mp = String(msg.config || "").split("|");
         var mjKnown = false;
         for (var mji = 0; mji < MISSIONS.length; mji++) if (MISSIONS[mji].id === msg.mjTo) { mjKnown = true; break; }
         if (mjKnown && mp[1] === msg.mjTo && mp[0] === setup.code &&
             parseInt(mp[2], 10) === setup.players && parseInt(mp[3], 10) === setup.captain) {
+          var mjMiss = parseInt(mp[4], 10);
+          if (mjMiss >= 1 && mjMiss <= 15 && mjMiss !== setup.missMax) { setup.missMax = mjMiss; setup.missMaxManual = true; }
           applyMissionJump(msg.mjTo, msg.mjStamp);
           return;
         }
@@ -9388,6 +10167,13 @@
       if (typeof msg.nameFrom === "number" && msg.nameFrom !== setup.me && msg.nameFrom >= 0 && msg.nameFrom < setup.players) {
         var nm = (typeof msg.name === "string" ? msg.name : "").trim().slice(0, 12);
         if (nm) remoteNames[msg.nameFrom] = nm; else delete remoteNames[msg.nameFrom];
+      }
+      // ロスター更新 + 重複ガード (状態メッセージ経由): config が
+      // 一致した相手 = 同じゲームの入室者。自分と同じ番号で入室
+      // していたら、勝者ルールで負けた側が自動で移動する。
+      if (typeof msg.nameFrom === "number") {
+        rosterNote(msg.sender, msg.nameFrom, msg.name, msg.claimAt, true);
+        checkSlotConflict(msg.sender, msg.nameFrom, msg.name, msg.claimAt, true);
       }
       lastRemoteMsg = msg; // kept so publishState() can fold it in before sending
       applyRemoteState(msg);
@@ -9430,6 +10216,11 @@
         everConnected = true; syncConnected = true; syncConnectCount++;
         setSyncStatus("同期中（" + (syncBrokerIdx === 0 ? "EMQX" : "Mosquitto") + "）");
         client.subscribe(syncTopic, { qos: 1 });
+        // 在室通知: 接続したらすぐ名乗り、以降も数秒おきに名乗り
+        // 続ける (入室前の重複チェック probe への応答用)。
+        publishPresence();
+        if (presenceTimer) clearInterval(presenceTimer);
+        presenceTimer = setInterval(publishPresence, 2000);
         // Hold publishing (scalars included) until the retained
         // state arrives and is merged — on first join AND on every
         // reconnect. The first config-matched message releases the
@@ -9455,6 +10246,7 @@
       });
     }
     function syncDisconnect() {
+      if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
       if (syncClient) { try { syncClient.end(true); } catch (e) {} syncClient = null; }
       syncConnected = false;
     }
@@ -9709,12 +10501,18 @@
     $("missMinus").addEventListener("click", function () { if (play.miss > 0) { play.miss--; stampMiss(); } if (play.outcome === "boom" && setup.mission !== "M53" && play.miss < setup.missMax) setOutcome(null); publishAndRender(); });
     $("winBtn").addEventListener("click", function () { setOutcome("win"); publishAndRender(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     $("boomBtn").addEventListener("click", function () { setOutcome("boom"); publishAndRender(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    // 右上の家アイコン: 既存の「ホームに戻る」とまったく同じ動作
+    $("homeBtn").addEventListener("click", function () { $("backBtn").click(); });
     $("backBtn").addEventListener("click", function () {
       resetEquipUnlockPopup();
       var dvBack = $("dangerVignette"); if (dvBack) dvBack.classList.remove("on");
+      publishLeave(); // 退室を即通知して席を空ける (切断前に送る)
       syncDisconnect(); setSyncStatus("未接続");
+      myClaimAt = 0;
       $("playView").classList.add("hidden");
       $("setupView").classList.remove("hidden");
+      renderRoster();
+      startRosterWatch(); // セットアップに戻ったら入室状況の監視を再開
       window.scrollTo({ top: 0 });
     });
     /* 「やり直し」= 次の挑戦へ: コード・ミッション・人数はそのまま、
@@ -9752,15 +10550,19 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    /* 「デバッグ」: 未開放の装備カードをすべて解放する（この挑戦の
-       あいだ全端末で有効。やり直す！で次の挑戦になるとリセット
-       される）。フラグとスタンプは同期で送られ、受け取った端末も
-       mergeRemoteState() のスタンプマージで同じ状態になる。 */
+    /* 「デバッグ」: 未開放の装備カードをすべて解放し、さらに
+       全員のカード（全プレイヤーのタイル）を全端末で表向きに
+       する（この挑戦のあいだ有効。やり直す！で次の挑戦になると
+       リセットされる）。どちらのフラグもスタンプ付きで同期で
+       送られ、受け取った端末も mergeRemoteState() のスタンプ
+       マージで同じ状態になる。有効中は全端末で、他人のタイルも
+       シートから切断・公開・安全化できる (debugActive)。 */
     $("debugBtn").addEventListener("click", function () {
-      if (!game || !play || play.debugUnlock) return;
-      play.debugUnlock = true;
-      stampDebugUnlock();
-      publishAndRender();
+      if (!game || !play) return;
+      var dbgChanged = false;
+      if (!play.debugUnlock) { play.debugUnlock = true; stampDebugUnlock(); dbgChanged = true; }
+      if (!play.debugReveal) { play.debugReveal = true; stampDebugReveal(); dbgChanged = true; }
+      if (dbgChanged) publishAndRender();
     });
 
     /* 「次のミッションへ進む」: クリアバナーの中のボタン。
@@ -9770,7 +10572,7 @@
        受け取った仲間の端末も onSyncMessage のジャンプ処理で同じ
        ミッションへ進む。セットアップから手動で開始し直した場合は
        ジャンプ情報を消す（古いジャンプを送り続けないため）。 */
-    var missionJumpTo = null, missionJumpStamp = 0;
+    var missionJumpTo = null, missionJumpFrom = null, missionJumpStamp = 0;
     /* やり直しシグナル (publishState / onSyncMessage が使う):
        retryBroadcast* = この端末が送り続ける「やり直し済み」の
        挑戦回数とスタンプ（0 = まだ誰も押していない）。
@@ -9814,6 +10616,10 @@
       applyMissionJump(nx.id, nextStamp(missionJumpStamp));
     }
     function applyMissionJump(id, stamp) {
+      // 離脱元のミッションも記録して送り続ける: 受け側は
+      // 「自分が今いるミッション = 送り手の離脱元」でジャンプを
+      // 検証できる (onSyncMessage のジャンプ判定参照)。
+      if (setup.mission !== id) missionJumpFrom = setup.mission;
       missionJumpTo = id;
       missionJumpStamp = stamp || 0;
       setup.mission = id;
@@ -9831,6 +10637,73 @@
     }
 
     function startGame(keepJump) {
+      if (keepJump) { startGameNow(keepJump); return; }
+      // 名前未入力なら進まない (番号の確保より先に判定する)。
+      var nameInput = $("myNameInput");
+      if (!(nameInput.value || "").trim()) {
+        nameInput.classList.remove("name-alert");
+        void nameInput.offsetWidth; // 点滅アニメーションを最初から再生し直す
+        nameInput.classList.add("name-alert");
+        nameInput.focus();
+        return;
+      }
+      if (claimBusy) return;
+      // コード未入力なら新規ルーム (ランダム生成): 誰もいない
+      // 新しい部屋なので、最初の入室者として 1P が確定する。
+      if (!(($("codeInput").value || "").trim())) {
+        var chars0 = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s0 = "";
+        for (var ci0 = 0; ci0 < 4; ci0++) s0 += chars0.charAt(Math.floor(Math.random() * chars0.length));
+        $("codeInput").value = s0;
+        saveGameCode();
+        setup.code = s0;
+        myClaimAt = Date.now();
+        setup.me = 0;
+        saveSetupChoice();
+        startGameNow(false);
+        return;
+      }
+      /* 番号の自動割り当て: ロスター (監視接続が集めた入室状況)
+         を最新化するため probe を送り、少し待ってから一番小さい
+         空き番号を claim する。競合したら譲って次の番号へ。
+         それでも入室後に重なったら checkSlotConflict が自動で
+         移動させるので、同じ番号が2人になることはない。 */
+      claimBusy = true;
+      var btn = $("startBtn");
+      var btnLabel = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "入室中…"; }
+      setup.code = ($("codeInput").value || "").trim().toUpperCase();
+      startRosterWatch();
+      publishWatchProbe();
+      setTimeout(function () {
+        claimSlot(function (slot) {
+          claimBusy = false;
+          if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
+          if (slot < 0) {
+            showBlockedNote("この部屋は満員です（" + setup.players + "人入室中）。プレイヤー人数を増やすか、別のゲームコードを使ってください。");
+            return;
+          }
+          setup.me = slot;
+          saveSetupChoice();
+          startGameNow(false);
+          showInviteToast("あなたは " + (slot + 1) + "P です");
+        });
+      }, watchConnected ? 400 : 1000);
+    }
+
+    function startGameNow(keepJump) {
+      // 名前が未入力なら次の画面へは進まない (セットアップから
+      // の開始のみ。ミッションジャンプは名前入力済みが前提)。
+      // 代わりに名前欄の枠を赤色に軽く点滅させて知らせる。
+      if (!keepJump) {
+        var nameInput = $("myNameInput");
+        if (!(nameInput.value || "").trim()) {
+          nameInput.classList.remove("name-alert");
+          void nameInput.offsetWidth; // 点滅アニメーションを最初から再生し直す
+          nameInput.classList.add("name-alert");
+          nameInput.focus();
+          return;
+        }
+      }
       // 2人プレイ不可のミッション (M34 / M65) は、2人では開始
       // そのものをできないようにする（開始ボタン経由でも
       // 「次のミッションへ」のジャンプ経由でもここを通る）。
@@ -9839,7 +10712,7 @@
         showBlockedNote(startMission.id + "は2人ではプレイできないミッションです。プレイヤー人数を3人以上にしてください。");
         return;
       }
-      if (!keepJump) { missionJumpTo = null; missionJumpStamp = 0; }
+      if (!keepJump) { missionJumpTo = null; missionJumpFrom = null; missionJumpStamp = 0; }
       // 新しいゲームは挑戦1回目から: 前のゲームのやり直し
       // シグナルを送り続けないよう、必ず消す。
       retryBroadcastAttempt = 0; retryBroadcastStamp = 0; retrySignalStamp = 0;
@@ -9873,6 +10746,7 @@
       game.baseStands = JSON.parse(JSON.stringify(game.stands));
       play = freshPlay();
       rebuildStands();
+      stopRosterWatch(); // 以後のロスター収集は本接続 (syncConnect) が担う
       $("setupView").classList.add("hidden");
       $("playView").classList.remove("hidden");
       renderPlay();
@@ -10032,6 +10906,16 @@
 
     var copySetupBtn = $("copyInviteBtn");
     if (copySetupBtn) copySetupBtn.addEventListener("click", function () { copyInviteLink(this); });
+    var qrToggleBtn = $("qrToggleBtn");
+    if (qrToggleBtn) qrToggleBtn.addEventListener("click", function () {
+      qrOpen = !qrOpen;
+      qrToggleBtn.classList.toggle("is-collapsed", !qrOpen);
+      qrToggleBtn.setAttribute("aria-expanded", qrOpen ? "true" : "false");
+      qrToggleBtn.setAttribute("aria-label", qrOpen ? "QRコードの表示を閉じる" : "QRコードの表示を開く");
+      var qp = $("qrPanel");
+      if (qp) qp.classList.toggle("hidden", !qrOpen);
+      if (qrOpen) { qrLastText = ""; refreshQrCode(); }
+    });
     var copyPlayBtn = $("copyInviteBtnPlay");
     if (copyPlayBtn) copyPlayBtn.addEventListener("click", function () { copyInviteLink(this); });
 
