@@ -2971,7 +2971,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月21日9:43</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月21日10:00</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3091,7 +3091,7 @@
             <div class="turn-head"><span class="t-arrow" aria-hidden="true">➡️</span>どうやってコードを切るの？</div>
             <div class="act">
               <span class="act-head">✂️ 2人での切断</span><br>
-              自分の持っている数字と同じだと思う仲間の数字を指して <span class="say">例：「それは7ですか？」</span>と🎯宣言<br><span class="hl-win">当たれば2本とも切れます！</span>　<span class="hl-miss">⚠️ハズレたら起爆装置が1進んで　本当の数字が公開されます</span>
+              自分の持っている数字と同じだと思う仲間の数字を指して <span class="say">例：「それは7ですか？」</span>と🎯宣言<br><span class="hl-win">当たれば2本とも切れます！</span>　<span class="hl-miss">⚠️ハズレたら起爆装置が1進んで　数字を公開してみんなに見せます。</span>
               <div class="fig" role="img" aria-label="図：白い人が自分のカードを持って仲間に聞く場面。自分の顔の横から相手のカードの手前へ赤い矢印が伸びている。自分がそれは7ですかと聞き、当たりなら仲間がはいと答えて2本とも切れ、ハズレなら仲間が違いますと答え、本当の数字9が公開されて起爆装置が1進む">
                 <div class="fig-split">
                   <div class="fig-branch ok">
@@ -3221,9 +3221,9 @@
             </div>
             <div class="hrow">
               <span class="hicon" aria-hidden="true">🗣️</span>
-              <span class="htext">最初にみんな、自分の青い数字を1本ずつ教えます<span class="hsub">(これがヒントになる！)</span></span>
+              <span class="htext">最初にみんな、自分の数字を1本ずつ教えます<span class="hsub">(これがヒントになる！)</span></span>
             </div>
-            <div class="fig" role="img" aria-label="図：仲間のタイルの青い数字2・6・10を教えてもらうと、その数字がヒントになる">
+            <div class="fig" role="img" aria-label="図：仲間のタイルの数字2・6・10を教えてもらうと、その数字がヒントになる">
               <span class="fig-group">
                 <span class="fig-tiles">
                   <span class="mtile blue"><span class="m-num">2</span><span class="m-wire"></span></span>
@@ -3237,7 +3237,7 @@
                 <span class="fig-tiles">
                   <span class="mtile blue"><span class="m-num">6</span><span class="m-wire"></span></span>
                 </span>
-                <span class="fig-label hint-note">💡 教えてもらった青い数字＝ヒント</span>
+                <span class="fig-label hint-note">💡 教えてもらった数字＝ヒント</span>
               </span>
             </div>
             <p class="finale">
@@ -6787,12 +6787,27 @@
       }
       return t;
     }
+    /* タイルの位置ラベル: 左から A, B, C, … と数え、Z の次は
+       ギリシャ文字 Δ, Θ, Ξ, Π, Σ, Φ, Ψ, Ω (この順で8文字) が続き、
+       その後は A2, B2, … と2周目に入る (27番目 = Δ、34番目 = Ω、
+       35番目 = A2)。2周目以降も同じ並び (A2〜Z2、Δ2〜Ω2) を繰り返し、
+       周回数がそのまま接尾辞の数字になる。
+       スタンドに27本以上並ぶゲーム (2人・テレみルールで
+       スタンド1台に全タイルが載る場合など) でも、文字コードが
+       Z の次の文字 (「[」) に化けないようにするための共通変換。
+       タイル上の位置表示・シート見出し・補助パネルのチップ
+       表記・aria-label はすべてこれを使う。 */
+    var TILE_POS_SEQ = "ABCDEFGHIJKLMNOPQRSTUVWXYZΔΘΞΠΣΦΨΩ".split("");
+    function tilePosLabel(ti) {
+      var cyc = Math.floor(ti / TILE_POS_SEQ.length);
+      return TILE_POS_SEQ[ti % TILE_POS_SEQ.length] + (cyc > 0 ? String(cyc + 1) : "");
+    }
     function tileEl(tile, si, ti, mine) {
       var modeCls = equipTileClass(tile, mine);
       var b = document.createElement("button");
       b.type = "button";
       b.dataset.tid = tile.id; // 交換アニメーション (swapFx) がタイルIDで要素を引くため
-      var pos = document.createElement("span"); pos.className = "t-pos"; pos.textContent = String.fromCharCode(65 + ti);
+      var pos = document.createElement("span"); pos.className = "t-pos"; pos.textContent = tilePosLabel(ti);
       b.appendChild(pos);
       if (mine) {
         var o = tileState(tile);
@@ -6814,7 +6829,7 @@
           tileFace(b, numText, midHtml, tile.type === "blue" && (tile.value === 6 || tile.value === 9));
         }
         if (o.info) { var tokMine = infoTokenEl(tile, numText, si, game.stands[si].player); if (tokMine) { if (animInfoIds[tile.id]) tokMine.classList.add("anim-drop"); b.appendChild(tokMine); } }
-        b.setAttribute("aria-label", "自分のタイル " + String.fromCharCode(65 + ti) + " " + (revHidden ? "裏向きワイヤー（値は仲間に見えています）" : labelText));
+        b.setAttribute("aria-label", "自分のタイル " + tilePosLabel(ti) + " " + (revHidden ? "裏向きワイヤー（値は仲間に見えています）" : labelText));
         b.addEventListener("click", function () {
           if (specialMode) { handleSpecialTileClick(si, ti); return; }
           if (equipMode) { handleEquipTileClick(si, ti, true); return; }
@@ -6865,7 +6880,7 @@
           b.appendChild(midOnly);
         }
         if (sh.info) { var tokOther = infoTokenEl(tile, nText2, si, game.stands[si].player); if (tokOther) { if (animInfoIds[tile.id]) tokOther.classList.add("anim-drop"); b.appendChild(tokOther); } }
-        b.setAttribute("aria-label", "他人のタイル " + String.fromCharCode(65 + ti) + (sh.info && tile.type !== "red" ? "（チップで公開中）" : "") + (sh.cut ? "（切断済み・公開中）" : "") + (!sh.cut && tile.type === "red" && sh.safe ? "（安全化・公開中）" : ""));
+        b.setAttribute("aria-label", "他人のタイル " + tilePosLabel(ti) + (sh.info && tile.type !== "red" ? "（チップで公開中）" : "") + (sh.cut ? "（切断済み・公開中）" : "") + (!sh.cut && tile.type === "red" && sh.safe ? "（安全化・公開中）" : ""));
       }
       if (isXWire(tile)) {
         var xf = document.createElement("span"); xf.className = "x-flag"; xf.textContent = "X";
@@ -7137,7 +7152,7 @@
       $("stCode").textContent = setup.code;
       var m = missionById(setup.mission);
       $("stMission").textContent = m.name + (game.cfg.note ? "（" + game.cfg.note + "）" : "");
-      $("stAttempt").textContent = "挑戦" + (play.attempt || 1) + "回目";
+      $("stAttempt").textContent = (play.attempt || 1) + "回目";
       var progTop = progress();
       syncM15(progTop);
       syncM12Hz();
@@ -7289,10 +7304,12 @@
           // （M9・M16共通）。内容は段階式の説明で、値と必要本数は
           // 実際のカードとルールから差し込む
           // （M9=2本・A面 / M16=4本・B面）。
-          // 改行は2行構成で固定: 1行目は「「b」が、」まで、
-          // 2行目に残りをすべて入れる。改行位置は自動折り返し
-          // に任せず span (display:block) で明示的に区切る。
-          pHtml += "<p class='m11-note'><span>数値カード「" + game.priority[0] + "」のコードを" + pNeed + "本切ったら「" + game.priority[1] + "」が、</span><span>「" + game.priority[1] + "」を" + pNeed + "本切ったら「" + game.priority[2] + "」のコードが切れるようになります。</span></p></div>";
+          // 改行は2文構成で固定: 1文目は「「a」のコードをN本
+          // 切ったら「b」が切れます。」、2文目は「「b」をN本
+          // 切ったら「c」のコードが切れるようになります。」。
+          // 改行位置は自動折り返しに任せず span (display:block)
+          // で明示的に区切る。
+          pHtml += "<p class='m11-note'><span>「" + game.priority[0] + "」のコードを" + pNeed + "本切ったら「" + game.priority[1] + "」が切れます。</span><span>「" + game.priority[1] + "」を" + pNeed + "本切ったら「" + game.priority[2] + "」のコードが切れるようになります。</span></p></div>";
         }
         if (priorityStuck >= 0) {
           pHtml += "<p style='margin:8px 0 0; color:var(--red); font-weight:800;'>⚠ 警告：" + escHtml(playerLabel(priorityStuck)) + " の手札には、今はまだ切れない値のコードしか残っていません（赤の公開もできません）→ 爆発します。</p>";
@@ -7997,7 +8014,7 @@
         }
         h += "<p>「X」コード（" + (id === "M35" ? "赤／黄と混ぜる前に各スタンドに1本ずつ得た青コード" : "各スタンドの最後に配られた1本") + "・数値順に並んでおらず右端に配置・タイル上の「X」マーク）：</p><div class='ms-row'>";
         game.stands.forEach(function (st, si) {
-          st.tiles.forEach(function (t, ti) { if (t.xwire) h += "<span class='chip'>" + escHtml(playerLabel(st.player)) + " の " + String.fromCharCode(65 + ti) + "</span>"; });
+          st.tiles.forEach(function (t, ti) { if (t.xwire) h += "<span class='chip'>" + escHtml(playerLabel(st.player)) + " の " + tilePosLabel(ti) + "</span>"; });
         });
         h += "</div>";
         if (id === "M35") h += "<p class='hint' style='margin:0;'>Xワイヤーは黄4本が全て切れた後にのみ切れます（現在 黄 " + prog.yellowCut + " / " + game.yellowUsed + " 本）。装備カードを「X」コードに対して使うことはできず、「X」コードはすべての装備から無視されます。</p>";
@@ -8246,7 +8263,7 @@
         ]);
         h += "<p>裏向きワイヤー（タイル上の「裏」マーク。黄色チップ＝あなたの反転コード）：</p><div class='ms-row'>";
         game.stands.forEach(function (st, si) {
-          st.tiles.forEach(function (t, ti) { if (t.reversed) h += "<span class='chip" + (st.player === setup.me ? " yellow" : "") + "'>" + escHtml(playerLabel(st.player)) + " の " + String.fromCharCode(65 + ti) + (st.player === setup.me ? "（あなたには裏面）" : "（値 " + (t.type === "blue" ? t.value : t.type === "yellow" ? "黄" : "赤") + "）") + "</span>"; });
+          st.tiles.forEach(function (t, ti) { if (t.reversed) h += "<span class='chip" + (st.player === setup.me ? " yellow" : "") + "'>" + escHtml(playerLabel(st.player)) + " の " + tilePosLabel(ti) + (st.player === setup.me ? "（あなたには裏面）" : "（値 " + (t.type === "blue" ? t.value : t.type === "yellow" ? "黄" : "赤") + "）") + "</span>"; });
         });
         h += "</div><p class='hint' style='margin:0;'>反転しているコードは本人が通常の切断アクションで自分のアクションで切らなければならず、失敗すると爆発します。装備・個人装備（フツーノ探知機を含む）は使えません。" +
           (id === "M38" ? "他の人は隊長の反転コードを切れません（それしかできない場合は手番を飛ばして起爆ダイヤル+1）。反転させたコードが赤コードであれば、隊長はそれを予測したうえで、赤コードだけを手札に残したうえで赤コードの公開アクションを行わなければなりません。" : id === "M56" ? "チームメイトの反転しているコードを使って2人での切断を実行することもできますが、その場合は起爆ダイヤルを1スペース進めます。反転させたコードが赤コードであれば、赤コードだけが手札に残った時に赤コードの公開アクションを行わなければなりません（M38と同様）。" : "小さい方が手札の左端・大きい方が右端です（スタンド2台持ちでも反転は2本のみで、1台目のスタンドの左端と2台目のスタンドの右端）。チームメイトの反転しているコードを使って2人での切断を実行することもできますが、その場合は起爆ダイヤルを1スペース進めます。反転させたコードが赤コードであれば、赤コードだけが手札に残った時に赤コードの公開アクションを行わなければなりません。") + "</p>";
@@ -9189,7 +9206,7 @@
       // (操作の可否判定・自動ミス・手番の進行はすべて持ち主
       // 基準で処理される)。
       var sheetOwner = game.stands[si].player;
-      openSheet((sheetOwner === setup.me ? "自分のタイル " : playerLabel(sheetOwner) + " のタイル ") + String.fromCharCode(65 + ti) + "：" + label, function (body) {
+      openSheet((sheetOwner === setup.me ? "自分のタイル " : playerLabel(sheetOwner) + " のタイル ") + tilePosLabel(ti) + "：" + label, function (body) {
         function mkBtn(text, active, fn, large, parent, tone, tall) {
           var b = document.createElement("button");
           b.type = "button"; b.className = "btn" + (tone ? " " + tone : "") + (tone === "success" ? " wm-eye" : tone === "danger" ? " wm-cut" : "") + (active ? " active" : "") + (large ? " action-xl" : "") + (tall ? " action-tall" : "");
@@ -10052,7 +10069,7 @@
       mergeRemoteState(msg);
       renderPlay();
     }
-    function onSyncMessage(topic, payload) {
+    function onSyncMessage(topic, payload, packet) {
       var msg; try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
       if (!msg || msg.sender === syncSenderId) return; // ignore own echo
       // 在室通知はゲーム状態ではない: seq 管理・config 判定・状態
@@ -10106,7 +10123,7 @@
               syncRemoteTurnSeen = {};
               renderPlay();
               window.scrollTo({ top: 0, behavior: "smooth" });
-              showInviteToast("仲間がやり直しました。全員で挑戦" + sigAttempt + "回目を最初から始めます");
+              showInviteToast("仲間がやり直しました。全員で" + sigAttempt + "回目を最初から始めます");
             }
           }
         }
@@ -10171,7 +10188,16 @@
       // ロスター更新 + 重複ガード (状態メッセージ経由): config が
       // 一致した相手 = 同じゲームの入室者。自分と同じ番号で入室
       // していたら、勝者ルールで負けた側が自動で移動する。
-      if (typeof msg.nameFrom === "number") {
+      // ただしブローカーに保持 (retain) された過去のゲームの状態は
+      // 対象外: 送り手はとっくに退室しているのに、購読直後に届いた
+      // そのメッセージの古い claimAt が「先に入室した人」として
+      // 扱われ、先着で 1P を取ったばかりの入室者が重複ガードで
+      // 2P へ押し出されていた (監視接続側 onWatchMessage では
+      // 既に同じ理由で除外済みだったもの)。状態マージ自体は
+      // 従来どおり保持メッセージからも行う (途中参加の受け直し)。
+      // 入室中の端末は presence (2秒おき) とライブの状態送信で
+      // 名乗り続けるので、ロスターと重複判定はそちらで足りる。
+      if (typeof msg.nameFrom === "number" && !(packet && packet.retain)) {
         rosterNote(msg.sender, msg.nameFrom, msg.name, msg.claimAt, true);
         checkSlotConflict(msg.sender, msg.nameFrom, msg.name, msg.claimAt, true);
       }
