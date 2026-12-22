@@ -1841,12 +1841,17 @@
          the token sits fully outside the card, directly above it,
          occupying the hand's usual spot — so on such a tile the
          hand rises to sit above the token instead of overlapping
-         it (token top is 45px above the tile + the usual 9px gap),
-         and a stands-row containing such a tile gets extra
-         headroom so the raised hand never runs into the stand
-         label above it. */
+         it (token top is 45px above the tile + the usual 9px gap).
+         The raised hand must NOT change the layout: it is
+         absolutely positioned, so it simply floats up over the
+         space above the tiles. There is deliberately NO extra
+         margin-top for this case — an earlier version grew the
+         row's .tiles margin to 98px (.has-high-point) whenever a
+         token tile was pointed at, which pushed the whole hand
+         of tiles down by 48px the moment the yellow frame + hand
+         appeared (and back up when it cleared). The tiles now
+         stay exactly where they were, with or without a token. */
       .tile.is-pointed.has-token .point-mark { bottom: calc(100% + 54px); }
-      .stands-row.has-high-point .tiles { margin-top: 98px; }
       .tile .point-mark {
         position: absolute; left: 50%; bottom: calc(100% + 9px); z-index: 9;
         transform: translateX(-50%);
@@ -3093,7 +3098,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月22日11:09</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月22日23:04</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -7835,12 +7840,16 @@
       }
       return wrap;
     }
-    /* 公開チップ付きタイルが指されているスタンド行は、手を
-       チップの上に逃がすぶん上方向の余白が要る。行内のどれか
-       1台でも該当したら行全体の .tiles の margin-top を広げ、
-       行内のタイル列の高さをそろえたままにする。 */
+    /* 公開チップ付きタイルが指されても、手札は一切ずらさない。
+       以前は手をチップの上に逃がすぶん行全体の .tiles の
+       margin-top を 98px に広げていた (has-high-point) ため、
+       黄枠＋手が出た瞬間に手札全体が下へずれていた。手は
+       position:absolute で浮いているので、余白を広げなくても
+       チップの上にそのまま重ねて出せる (CSS の
+       .tile.is-pointed.has-token .point-mark 参照)。呼び出し側
+       互換のため関数は残すが、中では何もしない。 */
     function markHighPoint(row) {
-      if (row && row.querySelector(".tile.is-pointed.has-token")) row.classList.add("has-high-point");
+      /* no-op: pointing at a token tile never changes layout */
     }
     function colorChips(prog) {
       var html = "";
