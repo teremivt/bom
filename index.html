@@ -108,6 +108,7 @@
       button.btn.primary { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
       button.btn.yellow { background: var(--yellow); border-color: #c79a06; color: var(--yellow-ink); }
       button.btn.danger { background: var(--red); border-color: var(--red-dark); color: #fff; }
+      button.btn.sky { background: #5fbcd3; border-color: #2f7d94; color: #06222e; }
       button.btn.success { background: var(--green); border-color: #0b5a44; color: #fff; }
       .outcome-row { display: flex; gap: 8px; flex-wrap: nowrap; }
       .outcome-row .btn { flex: 1 1 0; min-width: 0; padding: 10px 6px; white-space: nowrap; min-height: 110px; font-size: 1.24rem; display: inline-flex; align-items: center; justify-content: center; }
@@ -330,6 +331,30 @@
         font-weight: 400; font-style: normal; font-size: 1.05rem; line-height: 1.15;
       }
       .tile .info-token.parity-even .tk-lines { text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+      /* M24 (と M40 の×本数側) の ×1・×2・×3 トークン:
+         公式ミッションカードのトークンはピンク／マゼンタ色の
+         リボン型で、白文字で「×1」「×2」「×3」、下端に
+         V字の切り込みが入る。他のトークンと同様に上下
+         反転して使うので、V字の切り込みは上側に来る。
+         通常チップと同じ大きさ (34x41px)・同じ積層方式
+         (影→白枠→本体、filter は使わない) で、本体の色
+         だけをマゼンタのグラデーションに差し替える。
+         色は3つとも別色 (公式PDFから実測、2026-12-26 本人の
+         指示): ×1＝明るいマゼンタピンク (中心 #c11990)、
+         ×2＝濃い紫マゼンタ (中心 #801862)、×3＝さらに暗い
+         プラム紫 (中心 #52163a)。番号が大きいほど暗くなる。
+         各グラデーションは中心色を 55% に置き、上を少し明るく、
+         下を少し暗くする。クラスは JS (makeCountTokenEl) が
+         counttok-1 / counttok-2 / counttok-3 を付ける。 */
+      .tile .info-token.counttok { justify-content: center; padding-top: 8px; padding-bottom: 2px; }
+      .tile .info-token.counttok::after { background: linear-gradient(180deg, #e04cab, #c11990 55%, #9c1173); }
+      .tile .info-token.counttok.counttok-2::after { background: linear-gradient(180deg, #a52a7d, #801862 55%, #5e1046); }
+      .tile .info-token.counttok.counttok-3::after { background: linear-gradient(180deg, #72244e, #52163a 55%, #380e27); }
+      .tile .info-token.counttok .tk-count {
+        position: relative; z-index: 3; color: #fff; font-weight: 800;
+        font-size: .88rem; line-height: 1.15; letter-spacing: -.02em;
+        text-shadow: 0 1px 2px rgba(90, 0, 45, .55);
+      }
       /* M20/M35 のXトークン: 公式デザイン (オレンジの
          リボン型) を上下反転して使う (2026-12-26 本人の
          指示)。上部に黒白の斜めストライプ (ハザード柄) と
@@ -545,6 +570,9 @@
       .ms-row.m13-row { justify-content: center; gap: 1em; }
       .ms-row.m13-row .btn.tall2 { margin-left: 0; margin-right: 0; flex: 0 0 auto; }
       .ms-cards { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; justify-content: center; }
+      /* M26: 数値カードは1行に6枚まで (1〜6が1行目、7〜12が2行目)。
+         カード幅 102px × 6 + gap 8px × 5 = 652px を上限にして中央に置く */
+      .ms-cards.m26-cards { max-width: 652px; margin-left: auto; margin-right: auto; }
       /* ---- M13以降の補助パネル共通: 状態サマリー帯と手順リスト ----
          パネルの一番上に「いまの対象・進み具合・次にすること」を
          大きな文字でまとめ、長い説明文 (hint) はその下に残す。
@@ -614,6 +642,15 @@
          広い画面では従来どおり 1rem が上限になる */
       .m11-note.m22-note { max-width: none; font-size: min(1rem, calc((100vw - 70px) / 34)); }
       .m11-note.m22-note span { white-space: nowrap; }
+      /* M26: 説明文のボックスを横長にして、3文とも文の途中で
+         折り返さず1行に収める。1文目 (30文字) が .m11-note の
+         max-width: 640px に当たって「切断す／る。」と割れていた
+         ので、M20/M22 と同じく幅制限を外して span を nowrap にし、
+         狭い画面では使える幅から逆算してフォントを縮める。
+         最長は3文目の37文字なので割り算は 39。
+         広い画面では従来どおり 1rem が上限になる */
+      .m11-note.m26-note { max-width: none; font-size: min(1rem, calc((100vw - 70px) / 39)); }
+      .m11-note.m26-note span { white-space: nowrap; }
       /* M9: 優先順位カード3枚と説明文は横並びのまま、組全体を
          中央ぞろえ（M11の山札ドローと同じ並べ方）。文言は
          カードの右に置き、左端のカードについて説明する。
@@ -3448,7 +3485,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月26日14:52</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月27日 00:17</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -6241,6 +6278,7 @@
         miss: 0, missStamp: 0, outcome: null, outcomeStamp: 0, // 結果（成功/爆発）の変更スタンプ（同期用）: 結果の確定も取り消しもスタンプを進めるので、「ミスを上限未満に戻して失敗を帳消し」が全端末に伝わり、古い爆発スナップショットが fold-in で復活することもない（mergeRemoteState 参照）
         sel: [], selStamp: 0, selTomb: 0, // タイル選択の視覚表示: 指した仲間のコードのリスト [{tile, by, at}]（古い順→新しい順、by=指したプレイヤー、at=付けた時のスタンプ）。通常は直近1つだけだが、フツーノ探知機使用時は直近2つ、ミッツケル探知機（装備3）使用時は直近3つが光る（selLimit() 参照）。エントリ単位の at と解除の墓標 selTomb で同期し、古い状態で巻き戻らない
         swapPick: null, swapPickStamp: 0, // イレカエレシーバー: 1枚目に選んだ自分のタイル {tile, by}（緑枠の選択中表示）。交換が決まる前から全端末に光らせるため、equipMode（ローカル）とは別に stamp 方式で同期する。2枚目が決まった・選び直した・解除した・キャンセルした時に null へ戻すのもスタンプを進めて送るので、古いスナップショットが光を復活させることはない（setSwapPick / mergeRemoteState 参照）
+        spPicks: null, spPicksStamp: 0, // 特殊アクション (M13赤3本など): 選択中のタイル一覧 {picks:[tileId], by, type}（緑枠の選択中表示）。specialMode 自体はローカル専用なので、選んでいる間も全端末で緑に光らせるため swapPick と同じ stamp 方式で同期する。判定・キャンセルで null へ戻すのもスタンプを進めて送る（setSpecialPicks / publishState の自動同期 / mergeRemoteState 参照）
         boostDetTurn: -1, boostMitsuTurn: -1, boostStamp: 0, // 選択上限ブーストの「使用中」記録: フツーノ探知機／ミッツケル探知機を「使った手番」の turnSeq。カードの使用済みフラグ（detectorUsed / equip.used は消費記録として残り続ける）とは別に持ち、上限が上がるのは boost の手番と現在の手番が一致する間だけ。手番が移れば自動で失効して上限は通常の1本に戻り、「未使用に戻す」で使い終わりにした場合もその場で失効する（setDetBoost / setMitsuBoost 参照）。stamp 方式で同期
         attempt: activeAttempt, attemptStamp: 0, // 挑戦回数とその変更スタンプ（同期用。下の attempt 参照）
         turnCooldownUntil: 0, // auto-advance cooldown deadline (ms epoch, synced): no auto-advance before this time
@@ -6341,6 +6379,43 @@
       // 解除は「自分の選択」だけに効く: 他人の選択が入っている
       // スロットを自分のキャンセルで消したりはしない。
       if (play.swapPick && play.swapPick.by === setup.me) { play.swapPick = null; stampSwapPick(); }
+    }
+    /* ---------- 特殊アクション: 選択中 (緑枠) の同期 ----------
+       specialMode はローカル専用で、以前は赤3本などを選んで
+       緑に光っている間、その光は本人の画面にしか出なかった。
+       そこで「いま誰が・どのタイルを選んでいるか」だけを
+       play.spPicks として切り出し、swapPick と同じ stamp 方式で
+       同期する: 選択・選び直し・解除・判定・キャンセルのたびに
+       スタンプが進むので、付け外しどちらも新しい状態がそのまま
+       全端末に勝ち、古いスナップショットが消えたはずの光を
+       復活させることはない。表示は tileEl が play.spPicks を
+       見て全端末共通に出す (本人の画面では従来どおり
+       specialMode の selected と重なる)。publishState は送信
+       直前に syncSpPicksForPublish で specialMode の現在値へ
+       そろえるので、判定・キャンセルなど specialMode を畳む
+       全経路で解除が自動的に同期される。 */
+    function stampSpPicks() { play.spPicksStamp = nextStamp(play.spPicksStamp); }
+    function setSpecialPicks(picks, type) {
+      if (!play) return;
+      if (picks && picks.length) {
+        var next = { picks: picks.slice(), by: setup.me, type: type || "" };
+        var cur = play.spPicks;
+        if (cur && cur.by === setup.me && cur.type === next.type && cur.picks.length === next.picks.length && cur.picks.every(function (p, i) { return p === next.picks[i]; })) return;
+        play.spPicks = next;
+        stampSpPicks();
+        return;
+      }
+      // 解除は「自分の選択」だけに効く: 他人の選択が入っている
+      // スロットを自分のキャンセルで消したりはしない。
+      if (play.spPicks && play.spPicks.by === setup.me) { play.spPicks = null; stampSpPicks(); }
+    }
+    // publishState の送信直前に呼ぶ: specialMode が生きていれば
+    // その picks を、畳まれていれば解除 (null) を、自分の分の
+    // spPicks へ反映する (内容が変わった時だけスタンプが進む)。
+    function syncSpPicksForPublish() {
+      if (!play) return;
+      if (specialMode && specialMode.picks && specialMode.picks.length) setSpecialPicks(specialMode.picks, specialMode.type);
+      else setSpecialPicks(null);
     }
     // play.sel は通常 [{tile, by}] のリスト。旧形式（単体オブジェクト
     // のスナップショットが残っている場合）に触れても壊れないよう、
@@ -6609,7 +6684,8 @@
         ncDeckRest: null,    // M29 補充用の山の残り
         seqSide: "L",        // M36 Sequenceカードの端 (L/R)
         specialUsed: false,  // M23/M39 特殊アクション実行済み
-        equipBuried: 0,      // M23 ラウンド終了時に破棄した装備の枚数
+        equipBuried: 0,      // M23 破棄した装備の枚数 (equipBuriedList の長さと常に一致させる)
+        equipBuriedList: [], // M23 破棄済み装備の index 一覧 (ランダム破棄: どのカードが消えたかを全端末で共有する)
         ncBuried: 0,         // M39 ラウンド終了時に破棄した数値カードの枚数
         oxygen: null,        // M49/M54 各プレイヤーの酸素 (配列)
         oxygenReserve: null, // M44 Reserve / M54 中央リザーブ / M63 Reserve累計
@@ -6921,6 +6997,79 @@
         });
       }
     }
+    /* M23: 破棄済み装備の index 一覧。現在の状態は
+       equipBuriedList が持つ。旧バージョンの同期状態
+       (equipBuried の枚数だけ) を引き継いだ場合は、従来の
+       「末尾から数える」解釈で復元する (進行中のゲームの
+       見え方が変わらないように)。 */
+    function m23BuriedList(ms) {
+      ms = ms || ensureMs();
+      if (Array.isArray(ms.equipBuriedList)) return ms.equipBuriedList;
+      var list = [];
+      if (!game || !game.equip) return list;
+      var n = Math.min(ms.equipBuried || 0, game.equip.length);
+      for (var i = 0; i < n; i++) list.push(game.equip.length - 1 - i);
+      return list;
+    }
+    /* M23: 裏向きの装備をランダムに1枚破棄する。候補は
+       「裏向きの装備カード」だけ: まだ破棄されておらず、
+       使用済みでもなく、特殊アクション成功による表向き化も
+       デバッグ解放もされていない、共有装備 (game.equip) の
+       index だけを集める (描画側の faceDown23 と同じ条件)。
+       表向きのフツーノ探知機 (個人装備) は game.equip には
+       含まれない別リスト (play.detectorUsed / detectorList、
+       常に表向き) なので、候補には絶対に入らない。
+       候補から、破棄回数をシードにした決定的 RNG で1枚
+       選ぶので、どの端末が実行しても同じカードが選ばれ、
+       結果は play.ms (stamp同期) で全員に共有される。
+       破棄できたら true。 */
+    function m23BuryRandomEquip(ms) {
+      ms = ms || ensureMs();
+      if (!game || !game.equip || !game.equip.length) return false;
+      // 特殊アクション成功後は残りの装備は全部表向きになる
+      // ので、裏向きの候補は無い (手動の buryEquip 経路でも
+      // ここで止める)。デバッグ解放中も全装備が表向き扱い
+      // (equipUnlocked が全て true) なので候補は無い。
+      if (ms.specialUsed) return false;
+      if (play && play.debugUnlock) return false;
+      var buried = m23BuriedList(ms).slice();
+      var rest = [];
+      for (var i = 0; i < game.equip.length; i++) {
+        if (buried.indexOf(i) !== -1) continue;
+        var eq23 = game.equip[i];
+        if (!eq23 || eq23.used) continue; // 使用済み = 表向き扱い、候補外
+        rest.push(i);
+      }
+      if (!rest.length) return false;
+      var pick = rest[Math.floor(makeRng((game.seedStr || "") + "|M23BURY|" + buried.length)() * rest.length)];
+      buried.push(pick);
+      ms.equipBuriedList = buried;
+      ms.equipBuried = buried.length;
+      return true;
+    }
+    /* M23: 隊長の手番が1週まわって戻ってきたら、裏向きの
+       装備をランダムに1枚破棄する (advanceTurn から呼ぶ)。
+       手番の移動経路 (prevTurn → play.turn) が隊長の位置を
+       跨いだかどうかで判定するので、隊長が (残りコードなしで)
+       スキップされた週でも、隊長だけが残って手番が一周して
+       戻った場合でも、1週に1回だけ発火する。特殊アクション
+       (4本同時切断) が成功したらそれ以降は破棄しない
+       (specialUsed のチェック)。勝敗が決まったあとも破棄しない。 */
+    function maybeBuryM23OnRoundWrap(prevTurn) {
+      if (!play || !game || setup.mission !== "M23") return;
+      if (play.outcome) return;
+      var ms = ensureMs();
+      if (ms.specialUsed) return;
+      var n = setup.players;
+      if (!n) return;
+      var cap = effectiveCaptain();
+      var dist = (play.turn - prevTurn + n) % n;
+      if (dist === 0) dist = n; // 一周して同じ人に戻った場合
+      var crossed = false;
+      for (var k = 1; k <= dist; k++) { if ((prevTurn + k) % n === cap) { crossed = true; break; } }
+      if (!crossed) return;
+      if (m23BuryRandomEquip(ms)) stampMs();
+    }
     /* 装備の解放判定 (ミッション別)。prog = progress() の結果。 */
     function equipUnlocked(idx, prog) {
       var eq = game.equip[idx]; if (!eq) return false;
@@ -6933,7 +7082,7 @@
       // (数値カードの条件が付くのは M12 だけ)。
       if (isHzEquip(idx)) return (prog.yellowCut || 0) >= 2;
       if (setup.mission === "M15") return idx < ((ensureMs().m15Unlocked || 0));
-      if (setup.mission === "M23") { var ms23 = ensureMs(); return !!ms23.specialUsed && idx < game.equip.length - (ms23.equipBuried || 0); }
+      if (setup.mission === "M23") { var ms23 = ensureMs(); return !!ms23.specialUsed && m23BuriedList(ms23).indexOf(idx) === -1; }
       if (setup.mission === "M39") return false; // M39 (公式): 装備カードをボード上に置かない
       if (setup.mission === "M18" && eq.value === 8) return true; // BAT-RADARは常時使用可能
       return (prog.blue[eq.value] || 0) >= 2;
@@ -7597,7 +7746,11 @@
         specialMode.picks.push(tile.id);
       }
       specialMode.msg = "";
-      renderPlay();
+      // 選択中の緑枠は他の人にも見えるよう同期する: publishState
+      // が送信直前に specialMode.picks を play.spPicks へ反映して
+      // 送るので、ここは通常の publishAndRender でよい (解除して
+      // 0本になった場合も、spPicks の解除が一緒に送られる)。
+      publishAndRender();
     }
     function judgeSpecial() {
       if (!specialMode || specialMode.picks.length < specialNeed()) return;
@@ -7655,7 +7808,32 @@
         publishAndRender();
         return;
       }
-      // red3 / four / seven4 の失敗: ミス+1 (上限に達したら
+      // M13 (red3) の失敗: 公式どおり即爆発 (即失敗)。ミス+1
+      // ではなく、ミス数や上限を介さずその場で失敗にする
+      // (2026-12-26 本人の指示)。万能氷の盾でも防がない:
+      // M13 では赤の切断に装備は使えないため、盾の対象にも
+      // ならない。outcome は outcomeStamp で全端末に同期する。
+      if (type === "red3") {
+        setOutcome("boom");
+        clearLastCut();
+        specialMode = null;
+        publishAndRender();
+        return;
+      }
+      // M23 (four) の失敗: ミス+1 ではなく即ミスMAXで即爆発
+      // (2026-12-26 本人の指示)。ミス数を上限まで進めて
+      // stampMiss で同期し、その場で失敗 (boom) にする。
+      // 装備・探知機は特殊アクションまで使えないので万能氷の
+      // 盾でも防がない。M39 など他の four は従来どおりミス+1。
+      if (type === "four" && setup.mission === "M23") {
+        if (setup.missMax > 0 && play.miss < setup.missMax) { play.miss = setup.missMax; stampMiss(); }
+        setOutcome("boom");
+        clearLastCut();
+        specialMode = null;
+        publishAndRender();
+        return;
+      }
+      // four (M23以外) / seven4 の失敗: ミス+1 (上限に達したら
       // addMiss 経由で自動爆発する)
       addMiss();
       clearLastCut();
@@ -7758,7 +7936,8 @@
         if (red3ReasonS) { showBlockedNote(red3ReasonS); return; }
       }
       equipMode = null;
-      setSwapPick(null); publishState();
+      specialMode = null;
+      setSwapPick(null); setSpecialPicks(null); publishState();
       specialMode = { type: type, picks: [], value: value || null, msg: "" };
       renderPlay();
       var target = $("supportPanel");
@@ -7830,7 +8009,7 @@
         attempt: activeAttempt, names: remoteNames,
         turn: play.turn, miss: play.miss, outcome: play.outcome,
         noRepeat: typeof play.noRepeat === "number" ? play.noRepeat : -1,
-        sel: play.sel, swapPick: play.swapPick || null, boost: [play.boostDetTurn, play.boostMitsuTurn], lastCut: play.lastCut, hintExempt: !!play.hintExempt, iceShield: !!play.iceShield, iceTurn: typeof play.iceTurn === "number" ? play.iceTurn : -1, debugUnlock: !!play.debugUnlock, debugReveal: !!play.debugReveal,
+        sel: play.sel, swapPick: play.swapPick || null, spPicks: play.spPicks || null, boost: [play.boostDetTurn, play.boostMitsuTurn], lastCut: play.lastCut, hintExempt: !!play.hintExempt, iceShield: !!play.iceShield, iceTurn: typeof play.iceTurn === "number" ? play.iceTurn : -1, debugUnlock: !!play.debugUnlock, debugReveal: !!play.debugReveal,
         own: play.own, swaps: play.swaps, neq: play.neqPairs, eq: play.eqPairs,
         equipUsed: game.equip.map(function (e) { return !!e.used; }),
         detectorUsed: play.detectorUsed, ms: play.ms || null,
@@ -8404,6 +8583,30 @@
       t.appendChild(lines);
       return t;
     }
+    /* M24 (と M40 の×本数側) の ×1・×2・×3 トークン1枚分の
+       要素を作る: 公式のピンク／マゼンタ色のリボン型トークン
+       (白文字で ×N、下端のV字切り込みは他のトークンと同様に
+       上下反転して上側に来る)。N は、その値の青コードが
+       そのスタンド上に何本あるか (切断済みを含む)。
+       色は番号ごとに別色 (公式PDF実測): ×1 #c11990 /
+       ×2 #801862 / ×3 #52163a — counttok-N クラスで切り替える
+       (CSS 側参照)。想定外の本数 (4以上) は一番暗い ×3 の
+       色に寄せる。 */
+    function makeCountTokenEl(cnt) {
+      var t = document.createElement("span");
+      t.className = "info-token counttok counttok-" + Math.min(Math.max(cnt, 1), 3);
+      t.setAttribute("aria-hidden", "true");
+      t.setAttribute("aria-label", "×" + cnt + " トークン");
+      var tkSh = document.createElement("span"); tkSh.className = "tk-shadow"; t.appendChild(tkSh);
+      var n = document.createElement("span"); n.className = "tk-count"; n.textContent = "×" + cnt; t.appendChild(n);
+      return t;
+    }
+    /* そのスタンド上にある、同じ値の青コードの本数 (切断済みを含む) */
+    function countOnStand(tile, si) {
+      var cnt = 0;
+      if (si !== null && si !== undefined && game.stands[si]) game.stands[si].tiles.forEach(function (tt) { if (tt.type === "blue" && tt.value === tile.value) cnt++; });
+      return cnt;
+    }
     /* M20/M35 のXトークン1枚分の要素を作る (公式デザインを
        上下反転: 上部にハザード柄＋Vノッチ、中央に大きな
        黒い「X」。∨マークは無し。他のチップと同じ高さで
@@ -8441,6 +8644,9 @@
       }
       // M21/M33/M40の一部: 偶数／奇数トークンは通常チップと同じ大きさで出す
       if (mode === "parity") return makeParityTokenEl(tile.value % 2 === 0);
+      // M24 (と M40 の×本数側): 情報トークンの代わりに、公式の
+      // ×1・×2・×3 トークン (マゼンタのリボン型) を出す
+      if (mode === "count") return makeCountTokenEl(countOnStand(tile, si));
       var t = document.createElement("span"); t.className = "info-token"; t.setAttribute("aria-hidden", "true");
       var tkSh = document.createElement("span"); tkSh.className = "tk-shadow"; t.appendChild(tkSh);
       if (tile.type === "yellow") {
@@ -8625,6 +8831,10 @@
         b.appendChild(sn9);
       }
       if (specialMode && specialMode.picks.indexOf(tile.id) !== -1) b.classList.add("selected");
+      // 特殊アクション選択中の緑枠は play.spPicks で同期される
+      // ので、選んだ本人 (specialMode) の画面だけでなく、他の
+      // 全員の画面でも同じタイルが緑に光る (M13赤3本など)。
+      if (play && play.spPicks && play.spPicks.picks && play.spPicks.picks.indexOf(tile.id) !== -1) b.classList.add("selected");
       /* 指さし表示は持ち主の画面でも出す: 以前は !mine の時だけ
          付けていたため、同期 (play.sel) は全端末に届いているのに
          「指された本人の画面でだけ」自分のタイルが光らず、手も
@@ -9263,7 +9473,7 @@
           " <button type='button' class='btn' id='specialCancelBtn' style='margin-top:8px;'>キャンセル</button></div>";
         var sjb = $("specialJudgeBtn");
         if (sjb) sjb.addEventListener("click", judgeSpecial);
-        $("specialCancelBtn").addEventListener("click", function () { specialMode = null; renderPlay(); });
+        $("specialCancelBtn").addEventListener("click", function () { specialMode = null; publishAndRender(); });
       }
       else if (!equipMode) { ema.innerHTML = ""; }
       else {
@@ -9536,6 +9746,12 @@
         }
         /* no copy-number labels (（1枚目）etc.) on equip cards */
         game.equip.forEach(function (eq, idx) {
+          /* M23: 破棄された装備は盤面から消える (表示しない)。
+             破棄はランダムで、対象 index は play.ms の
+             equipBuriedList で全端末に共有される。特殊アクション
+             成功後は、破棄されず残った装備だけが全部表向きに
+             なって使えるようになる。 */
+          if (setup.mission === "M23" && play && play.ms && m23BuriedList(ensureMs()).indexOf(idx) !== -1) return;
           var cutCount = prog.blue[eq.value] || 0;
           var unlocked = equipUnlocked(idx, prog);
           // 公式の使用禁止: M14の新人 (装備9 万能氷) / M17のセルジオ
@@ -10059,7 +10275,7 @@
           "<button type='button' class='m11-deck-btn' data-ms='" + action + "' aria-label='数値カードの山札（裏向き12枚）'>" +
           "<span class='m11-deck-stack'>" + hint + ncDeckStackHtml(12) + "<span class='m11-deck-count'>12枚</span></span>" +
           "</button>" +
-          "<p class='m11-note'><span>裏向きの数値カード 12枚の山札です。</span><span>最初に隊長（" + escHtml(playerLabel(cap)) + "）が1枚引くのを待っています…</span></p></div>";
+          "<p class='m11-note'><span>最初に隊長（" + escHtml(playerLabel(cap)) + "）が1枚引くのを待っています…</span></p></div>";
       }
       if (!ncRevealStart[mid]) ncRevealStart[mid] = Date.now();
       var el = Date.now() - ncRevealStart[mid];
@@ -10112,7 +10328,7 @@
         // 新人がミスすると爆発、の1行と、万能氷の使用不可の
         // 1行の2行構成。ステータス表や説明文は置かない。
         h = "<p class='m14-line' style='margin:0;'>" + (sup.intern + 1) + "Pは新人です。" +
-          "新人がミスすると爆発。<br>" +
+          "<span style='color:var(--red);'>新人がミスすると爆発。</span><br>" +
           "新人は「万能氷」が使えません。</p>";
       } else if (id === "M15") {
         // M15: 数値カードは M11 と同じ山札形式で見せる。裏向きの
@@ -10239,8 +10455,9 @@
         // 「あなたの選択」「受け渡しのタイミング」の状態帯と
         // 「全員の選択状況」は表示しない (2026-12-26 本人の指示で
         // 削除)。残すのはチップ選択肢と下の説明文だけ。
-        // 2つ選び終えたら、選択肢も「チップを2つ選んでください。」
-        // の文も消える (2026-12-26 本人の指示)。選択肢にはまだ
+        // 選ぶべき枚数 (通常2つ、選べる種類が1つだけの人は
+        // 1つ) を選び終えたら、選択肢も案内の文も消える
+        // (2026-12-26 本人の指示)。選択肢にはまだ
         // 選んでいないチップだけを出す: タップしたチップは
         // その場で選択肢から消える (黄も選んだら二度と出さない)。
         // 「チップを2つ選んでください。」・選択肢のチップ・
@@ -10249,23 +10466,45 @@
         // 長い案内文を消し、2文に差し替え。フォントサイズは
         // M18 の「[8]なんでもレーダー(条件付)が常時使用可能。」
         // と同じ .m11-note (1rem) を使う。
-        h += "<p class='m11-note m17-note m22-note'><span>初手の公開はせず、自分が持っていない数値のチップを2枚受け取る。</span><span>黄2本切断後、全員がチップを1枚選び、次の手番の人に渡す。</span></p>";
-        if (picks22.length < 2) {
+        h += "<p class='m11-note m17-note m22-note'><span>初手の公開はせず、自分が持っていない数値のチップを2枚受け取る。</span><span>黄2本切断後、全員がチップをさらに1枚選び、次の手番の人に渡す。</span></p>";
+        // 最初に選べるチップの種類は自分の手札で決まる:
+        // 持っていない数値の種類数 ＋ (黄を持っていなければ
+        // 黄チップ1種類)。1～12全部と黄が手元にある場合は
+        // 選べる種類が0になり、チップは表示せず
+        // 「選べるチップはありません。」と書く。選べる種類が
+        // 1つしかない場合 (1～12全部あって黄チップしか
+        // 選べない状況など) は最初から2枚選べないので、
+        // 文言は「チップを1つ選んでください。」にし、1枚
+        // 選んだら選択肢と文言は消える (2026-12-26 本人の指示)。
+        var missing22 = myMissing();
+        var hasYellow22 = false;
+        myStands().forEach(function (x) { x.st.tiles.forEach(function (t) { if (t.type === "yellow") hasYellow22 = true; }); });
+        var kinds22 = missing22.length + (hasYellow22 ? 0 : 1);
+        var need22 = Math.min(2, kinds22);
+        if (need22 === 0) {
+          h += "<p style='text-align:center;'>選べるチップはありません。</p>";
+        } else if (picks22.length < need22) {
           // 場に2枚出た値は選択肢から消える。枚数は共有状態
           // (ms) から数えるので、誰かが選んだ瞬間に全員の
           // 画面で同じように消える。
           var field22 = m22FieldCounts(ms);
-          // 選択肢のチップが上、「チップを2つ選んでください。」
-          // の文言が下 (2026-12-26 本人の指示で上下を逆にした)。
-          h += "<div class='ms-row' style='justify-content:center;'>";
-          myMissing().forEach(function (v) { if (picks22.indexOf(v) === -1 && (field22[v] || 0) < 2) h += m22PickChipHtml(v, "m22Pick", false); });
-          var hasYellow22 = false;
-          myStands().forEach(function (x) { x.st.tiles.forEach(function (t) { if (t.type === "yellow") hasYellow22 = true; }); });
-          if (!hasYellow22 && picks22.indexOf("Y") === -1 && (field22["Y"] || 0) < 2) h += m22PickChipHtml("Y", "m22Pick", false);
-          h += "</div><p style='text-align:center;'>チップを2つ選んでください。</p>";
+          // 選択肢のチップが上、案内の文言が下 (2026-12-26
+          // 本人の指示で上下を逆にした)。
+          var chips22 = "";
+          missing22.forEach(function (v) { if (picks22.indexOf(v) === -1 && (field22[v] || 0) < 2) chips22 += m22PickChipHtml(v, "m22Pick", false); });
+          if (!hasYellow22 && picks22.indexOf("Y") === -1 && (field22["Y"] || 0) < 2) chips22 += m22PickChipHtml("Y", "m22Pick", false);
+          if (!chips22) {
+            // 場に2枚出ていて一時的に表示できるチップが無い
+            // だけの場合は、「選べるチップはありません。」は
+            // 出さない (2026-12-26 本人の指示)。この文言は
+            // 全種類のカードが手元にある場合 (need22 === 0)
+            // のみ表示する。
+          } else {
+            h += "<div class='ms-row' style='justify-content:center;'>" + chips22 + "</div><p style='text-align:center;'>チップを" + need22 + "つ選んでください。</p>";
+          }
         }
       } else if (id === "M23") {
-        var left23 = Math.max(0, game.equip.length - (ms.equipBuried || 0));
+        var left23 = Math.max(0, game.equip.length - m23BuriedList(ms).length);
         var v23 = sup.ncSingle;
         if (!ms.m23Drawn) {
           // M11と同じ開始時ドロー: 裏向き12枚の山札から、最初に
@@ -10274,50 +10513,66 @@
           h = ncDrawHtml("M23", false, v23, "m23Draw", "");
         } else {
           h = ncDrawHtml("M23", true, v23, "m23Draw",
-            "<span>「" + v23 + "」のコード4本は同時に切断すること。</span><span>それまで、装備カードは使用不可。</span>");
-          h += msStatusHtml([
-            ["対象", "値 " + v23 + " のコード4本を同時に切断"],
-            ["装備の山札", "残り " + left23 + " 枚"],
-            ["装備の使用", ms.specialUsed ? "実行済み：残りすべて利用可能" : "特殊アクションまで使えません", ms.specialUsed ? "good" : "warn"]
-          ]);
+            "<span>「" + v23 + "」のコード4本は同時に切断すること。</span><span>それまで、装備カードは使用不可。</span><span>成功するまで、隊長のターンが回るごとに、装備1枚ずつ破棄。</span>");
           h += "<p>装備の山札（裏向き）：残り " + left23 + " 枚" + (ms.specialUsed ? "（特殊アクション実行済み：どのコードが切断されているかにかかわらず、残っているすべての装備が利用可能）" : "（特殊アクションが実行されるまで、どの装備カードも使えません）") + "</p>";
-          if (!ms.specialUsed) h += "<div class='ms-row'>" + msBtn("buryEquip", null, "ラウンド終了（隊長の次の手番の前）：装備を1枚捨て札にする", "") + "</div>";
-          h += msStepsHtml(["下のボタンを押して開始する", "値 " + v23 + " だと思うコードを4本指し示す（装備・フツーノ探知機は使わない）", "判定：4本とも当たれば切断成功。失敗したらミス+1"], -1);
-          h += "<p>特殊アクション（値 " + v23 + " のコードを、装備やフツーノ探知機を使わずに4本指し示す）：</p><div class='ms-row'>" + msBtn("specialStart", "four:" + v23, "特殊アクションを開始（4本選ぶ）", "danger") + "</div>" +
-            "<p class='hint' style='margin:0;'>成功したらそれらを切断し、失敗したらミス+1です（ミスが上限に達したら自動で爆発します）。特殊アクションが実行されたら、残っているすべての装備が利用可能になります。</p>";
+          // 装備の破棄は手動ボタンではなく実処理: 隊長の手番が
+          // 1週まわって戻るたびに、裏向きの装備がランダムで
+          // 1枚ずつ自動で破棄される (advanceTurn 内の
+          // maybeBuryM23OnRoundWrap)。成功したら破棄は止まり、
+          // 残りの裏向き装備は全部表向きになって使える。
+          // 状態表示ブロック (対象／装備の山札／装備の使用) と
+          // 番号つき手順リストは本人の指示で削除 (2026-12-26)。
+          // 特殊アクションのボタンは「4本を切断」に変更し、
+          // 大きさ・文字の大きさは M13 の「赤3本を切断」
+          // (tall2) と同じ、色は水色 (sky) にする。
+          // 前置き文「特殊アクション（…）：」と後ろの説明文
+          // 「成功したらそれらを切断し、…」は削除
+          // (2026-12-26 本人の指示)。
+          h += "<div class='ms-row'>" + msBtn("specialStart", "four:" + v23, "4本を切断", "sky tall2") + "</div>";
         }
       } else if (id === "M24") {
-        h = msStatusHtml([
-          ["使うトークン", "×1 ／ ×2 ／ ×3"],
-          ["意味", "その値がスタンド上に何本あるか"],
-          ["置けない場所", "赤コードの外側", "warn"]
-        ]) +
-          "<p>このミッションではチップの代わりに「×1／×2／×3」トークンを常に使います（チップ表示が自動で切り替わっています）。トークンは、指し示しているコードの数値がそのタイルスタンド上に（すでに切断されているコードを含めて）何本あるかを示します。×2と×3は同じ数値を持つ任意のコードの外側に置けます。2人での切断に失敗したときも、装備4（ヒント付箋）を使ったときも同様で、ヒント付箋のときは切断されているコードの外側に置くこともできます。これらのトークンは赤コードの外側には置けません。</p>";
+        // M24 は補助パネルなし (×トークンのステータス表と
+        // 説明文のブロックは本人の指示で削除 2026-12-26)。
+        // h は空のままにして、パネルごと非表示にする。
       } else if (id === "M25") {
-        h = msStatusHtml([
-          ["宣言", "コードの数値は言えません", "bad"],
-          ["ほのめかし", "画数・音・指の数などはOK", "good"]
-        ]) +
-          "<p>プレイヤーはコードの数値を宣言することができません。数値をほのめかすこと（漢字の画数を示す、音を立てる、指の数で示す、「1週間の日数」と言うなど）は何でも実行できます。</p><div class='ms-row'>" + msBtn("saidNumber", null, "数値を言ってしまった（起爆装置+1）", "danger") + "</div>";
+        // 旧ブロック (宣言／ほのめかしの状態帯＋説明文＋
+        // 「数値を言ってしまった」ボタン) は全部削除し、
+        // M20 の「イレカエレシーバーは出現しない。」と同じ
+        // フォント (.m11-note) で中央ぞろえの2行だけにする
+        // (2026-12-26 本人の指示)。2文目は途中で改行せず
+        // 1つの span にまとめてつなげる。
+        h = "<p class='m11-note m17-note'><span>プレイヤーはコードの数値を言えません。</span><span>漢字の画数を示す、音を立てる、指の数で示す、「1週間の日数」と言うなどは何でも実行できます。</span></p>";
       } else if (id === "M26") {
-        var up26n = 0, down26n = 0;
-        for (var cv26 = 1; cv26 <= game.blueMax; cv26++) {
-          if ((prog.blue[cv26] || 0) >= 4) continue;
-          if (ms.ncDown.indexOf(cv26) !== -1) down26n++; else up26n++;
-        }
-        h = msStatusHtml([
-          ["表向き（切れる値）", up26n + " 枚"],
-          ["裏向き", down26n + " 枚"],
-          ["この手番の裏返し", ms.m26Turn === (play.turnSeq || 0) ? "済み（値 " + ms.m26Value + "）" : "まだ（1枚だけ裏返せます）", ms.m26Turn === (play.turnSeq || 0) ? "good" : ""]
-        ]);
-        h += "<p>数値カード（自分の手番中、表向きのカードを1枚選んで裏向きにし、そのあとその数値のコードを切断する。1手番に裏返せるのは1枚だけ。裏向きのカードは全て裏返るまで表に戻せない）：</p><div class='ms-cards'>";
+        // 説明文のフォントは M20 の「イレカエレシーバーは
+        // 出現しない。」と同じ .m11-note にし、中央ぞろえにする
+        // (2026-12-26 本人の指示)。中央ぞろえは M25 と同じ
+        // .m17-note を使う: text-align:center だけだと
+        // .m11-note の max-width:640px の箱がパネル左端に
+        // くっついたままになり、広い画面では文全体が左寄りに
+        // 見える (本人が「なってない」と指摘)。 .m17-note の
+        // margin-left/right:auto で箱ごと中央に置く。
+        // 下の「全てのカードを表向きに戻す」ボタンの行も
+        // 中央ぞろえにする ( .ms-row は既定で左寄せ)。
+        // 説明文は3文に差し替え (2026-12-26 本人の指示)。
+        // 1文 = 1 span で、文の途中では改行しない。
+        h = "<p class='m11-note m17-note m26-note'><span>自分の手番に、カードを1枚選んで裏返し、その数字を切断する。</span><span>全てのカードを裏返したとき、表向きに戻せる。</span><span>切れる数字が無い場合、手番を飛ばす。(ドッチカアタ・レイは出現しません。)</span></p><div class='ms-cards m26-cards'>";
         for (var v26 = 1; v26 <= game.blueMax; v26++) {
-          if ((prog.blue[v26] || 0) >= 4) { h += msCardHtml(v26, "完了・取り除き", "done"); continue; }
+          // 4本切断済みの値は「完了・取り除き」カードとして
+          // 残さず、カード自体を盤面から消す (ゲームから除外、
+          // 2026-12-26 本人の指示)。表向きに戻す判定
+          // (m26Reset) も完了した値を最初から数えていないので、
+          // 描画から外すだけで整合する。
+          if ((prog.blue[v26] || 0) >= 4) { continue; }
           var down26 = ms.ncDown.indexOf(v26) !== -1;
           h += "<button type='button' class='ms-card " + (down26 ? "down" : "cur") + "' data-ms='m26Flip' data-arg='" + v26 + "'" + (down26 ? " aria-label='裏向きの数値カード'" : "") + "><div class='ms-v'>" + (down26 ? "" : v26) + "</div></button>";
         }
-        h += "</div><div class='ms-row'>" + msBtn("m26Reset", null, "全てのカードを表向きに戻す") + "</div>" +
-          "<p class='hint' style='margin:0;'>手番ごとに、各プレイヤーはまだ見えている数値のコードしか切断できません。手番プレイヤーの手札に、見えている数値に対応しているコードがない場合、そのプレイヤーの手番を飛ばします（起爆ダイヤルは進みません）。対応しているコードがある場合、見えている数値のコードを切断しなければなりません。装備10（ドッチカアタ・レイ）は配布時に自動で別のカードに差し替えられています。</p>";
+        h += "</div><div class='ms-row' style='justify-content:center;'>" + msBtn("m26Reset", null, "全てのカードを表向きに戻す") + "</div>";
+        // 旧hint段落 (「手番ごとに、各プレイヤーはまだ見えている
+        // 数値のコードしか切断できません…装備10（ドッチカアタ・
+        // レイ）は配布時に自動で…」) は本人の指示で削除し、
+        // ドッチカアタ・レイの扱いは説明文3文目の末尾に
+        // 「ドッチカアタ・レイは出現しません。」として
+        // 同じ span の中に続けた (2026-12-26 本人の指示)。
       } else if (id === "M27") {
         if (!ms.m27Done) {
           h = msStatusHtml([
@@ -11214,7 +11469,7 @@
         });
         return;
       }
-      if (action === "buryEquip") { updateMs(function (ms) { if ((ms.equipBuried || 0) < game.equip.length) ms.equipBuried = (ms.equipBuried || 0) + 1; }); return; }
+      if (action === "buryEquip") { updateMs(function (ms) { m23BuryRandomEquip(ms); }); return; }
       if (action === "buryNc") { updateMs(function (ms) { if ((ms.ncBuried || 0) < 8) ms.ncBuried = (ms.ncBuried || 0) + 1; }); return; }
       if (action === "saidNumber") { addMiss(); publishAndRender(); return; }
       if (action === "m26Flip") {
@@ -11245,11 +11500,18 @@
       }
       if (action === "m22Pick") {
         var val22 = arg === "Y" ? "Y" : parseInt(arg, 10);
-        if (val22 === "Y") {
-          var hasY22 = false;
-          myStands().forEach(function (x) { x.st.tiles.forEach(function (t) { if (t.type === "yellow") hasY22 = true; }); });
-          if (hasY22) { showBlockedNote("M22：手札に黄コードがあるので、黄チップは選べません。"); return; }
-        }
+        // 最初に選べる枚数の上限は手札で決まる (描画側と同基準):
+        // 持っていない数値の種類数 ＋ (黄を持っていなければ1)。
+        // 全種類が手元にあれば上限0で、そもそも選べない。
+        // 1種類しか選べない人は上限1 (1枚選んだら終わり)。
+        var have22 = {};
+        var hasY22 = false;
+        myStands().forEach(function (x) { x.st.tiles.forEach(function (t) { if (t.type === "yellow") hasY22 = true; else if (t.type === "blue") have22[t.value] = true; }); });
+        var missKinds22 = 0;
+        for (var mv22 = 1; mv22 <= game.blueMax; mv22++) if (!have22[mv22]) missKinds22++;
+        var cap22 = Math.min(2, missKinds22 + (hasY22 ? 0 : 1));
+        if (cap22 === 0) { showBlockedNote("M22：選べるチップはありません。"); return; }
+        if (val22 === "Y" && hasY22) { showBlockedNote("M22：手札に黄コードがあるので、黄チップは選べません。"); return; }
         // 場に同じチップは2枚まで (共有状態から数える)。
         if ((m22FieldCounts(ensureMs())[val22] || 0) >= 2) { showBlockedNote("M22：" + (val22 === "Y" ? "黄" : val22) + " のチップは場に2枚あるので選べません。"); return; }
         updateMs(function (ms) {
@@ -11259,8 +11521,9 @@
           var arr = ms.m22Picks[setup.me] || [];
           // 選んだチップは選択肢から消えるので、ここに来るのは
           // 未選択のチップだけ (再タップで取り消す操作はない)。
-          // すでに持っている値は追加しない。
-          if (arr.indexOf(val22) === -1) { if (arr.length >= 2) arr.shift(); arr.push(val22); }
+          // すでに持っている値は追加しない。保持できるのは
+          // 上限 (cap22) 枚まで。
+          if (arr.indexOf(val22) === -1) { if (arr.length >= cap22) arr.shift(); arr.push(val22); }
           ms.m22Picks[setup.me] = arr;
         });
         return;
@@ -11858,6 +12121,10 @@
       // another player just made is never wiped by this terminal
       // publishing its older snapshot on top of it.
       if (lastRemoteMsg) mergeRemoteState(lastRemoteMsg);
+      // 特殊アクション選択中 (緑枠) を specialMode の現在値へ
+      // そろえてから送る: 選択中は picks が、判定・キャンセルで
+      // specialMode が畳まれたあとは解除 (null) が送られる。
+      syncSpPicksForPublish();
       syncSeq++;
       var msg = {
         v: 1, sender: syncSenderId, seq: syncSeq, config: syncConfig,
@@ -11874,6 +12141,8 @@
         selTomb: play.selTomb || 0,
         swapPick: play.swapPick ? { tile: play.swapPick.tile, by: play.swapPick.by } : null,
         swapPickStamp: play.swapPickStamp || 0,
+        spPicks: play.spPicks ? { picks: play.spPicks.picks.slice(), by: play.spPicks.by, type: play.spPicks.type || "" } : null,
+        spPicksStamp: play.spPicksStamp || 0,
         boost: { detTurn: typeof play.boostDetTurn === "number" ? play.boostDetTurn : -1, mitsuTurn: typeof play.boostMitsuTurn === "number" ? play.boostMitsuTurn : -1, stamp: play.boostStamp || 0 },
         hintExempt: !!play.hintExempt, hintExemptStamp: play.hintExemptStamp || 0,
         iceShield: !!play.iceShield, iceShieldStamp: play.iceShieldStamp || 0, iceTurn: typeof play.iceTurn === "number" ? play.iceTurn : -1,
@@ -12488,6 +12757,28 @@
         if (sprs > spls) { play.swapPick = rPick; play.swapPickStamp = sprs; }
         else if (sprs === spls && sprs === 0 && rPick && !play.swapPick) play.swapPick = rPick;
       }
+      // 特殊アクション選択中 (play.spPicks): stamp merge, same
+      // scheme as swapPick — 選択 (picks あり) も解除 (null) も
+      // スタンプを進めて送られるので、新しい状態がそのまま勝ち、
+      // 「選んでいる間」は全端末で同じタイルが緑に光り (M13赤
+      // 3本など)、消えたあとに古いスナップショットが光を復活
+      // させることはない。spPicks フィールドの無い旧メッセージ
+      // は触らない。ただし自分の specialMode が生きている間は、
+      // 自分の選択が正であり、publishState の送信直前同期
+      // (syncSpPicksForPublish) が自分のスタンプを最新にする
+      // ので、ここで他人の古い選択に上書きされても送信時に
+      // 自分の選択へ戻る。
+      if (typeof msg.spPicksStamp === "number" || msg.spPicks) {
+        var spprs = typeof msg.spPicksStamp === "number" ? msg.spPicksStamp : 0;
+        var sppls = play.spPicksStamp || 0;
+        var rSp = null;
+        if (msg.spPicks && Array.isArray(msg.spPicks.picks) && typeof msg.spPicks.by === "number") {
+          var spList = msg.spPicks.picks.filter(function (x) { return typeof x === "string"; });
+          if (spList.length) rSp = { picks: spList, by: msg.spPicks.by, type: typeof msg.spPicks.type === "string" ? msg.spPicks.type : "" };
+        }
+        if (spprs > sppls) { play.spPicks = rSp; play.spPicksStamp = spprs; }
+        else if (spprs === sppls && spprs === 0 && rSp && !play.spPicks) play.spPicks = rSp;
+      }
       // タイル選択の視覚表示 (play.sel): エントリ単位マージ。
       // 各エントリは付けた時のスタンプ at を持ち、解除は「実際に
       // 解除したエントリの at の最大値」を墓標 (selTomb) として
@@ -12925,6 +13216,7 @@
 
     /* ---------- play controls ---------- */
     function advanceTurn() {
+      var prevTurn = play.turn;
       for (var step = 1; step <= setup.players; step++) {
         var p = (play.turn + step) % setup.players;
         if (playerRemaining(p) > 0 || step === setup.players) { play.turn = p; break; }
@@ -12933,6 +13225,10 @@
       // 唯一の経路）。この番号が手番チェーンの新旧を決める。
       play.turnSeq = (play.turnSeq || 0) + 1;
       expireIceShield(); // 万能氷の盾は張った手番限り: 手番が移ったら失効
+      // M23: 隊長の手番が1週まわって戻ってきたら、裏向きの装備を
+      // ランダムに1枚破棄する (手動・自動どちらの手番移動でも、
+      // この唯一の経路を通るので必ず1回だけ発火する)。
+      maybeBuryM23OnRoundWrap(prevTurn);
     }
     function nextTurn() {
       clearLastCut(); // 手動で手番を送ったらペア判定はリセット
