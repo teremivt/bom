@@ -3485,7 +3485,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月27日 00:17</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月27日 3:03</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -6291,7 +6291,7 @@
         ms: null, msStamp: 0, // M11-66ミッション補助状態 (数値カードの山・酸素・Nano・制約など)。中身は freshMs()、同期はタイマーと同じ stamp 方式
         swBase: 0, swStartAt: 0, swRunning: false, swStamp: 0, // M30ストップウォッチ: base=停止中の累計ms / startAt=計測中の開始時刻 / running / swStamp=変更スタンプ
         audioPos: 0, audioAt: 0, audioPlaying: false, audioStamp: 0, // 音声ミッション再生同期: pos=audioAt(epoch ms)時点の再生位置(秒) / playing / audioStamp=変更スタンプ（タイマーと同じ stamp 方式）
-        noRepeat: -1, // M10/M45 自由手番: 直前に手番を取ったプレイヤー（連続取得の禁止用）
+        noRepeat: -1, // M10/M45 自由手番: 直前に手番だったプレイヤー（連続取得の禁止用）。claimFreeTurn では取得者、advanceTurn では送り元に更新され、常に「一番最近の手番の人」を指す
         own: {},        // SHARED public state for ALL tiles: tileId -> {cut, info, safe} (synced via MQTT)
         swaps: [],      // イレカエレシーバー: exchanged tile-ID pairs, applied over the seeded deal (synced)
         neqPairs: [],   // コトナルラベル: [{a, b}] tile-ID pairs carrying a ≠ token (synced)
@@ -12063,7 +12063,11 @@
        reproduced locally from the seed on every terminal, never sent.
        MERGE, NEVER OVERWRITE: with several players acting at the same
        moment, a whole-state snapshot from one terminal used to erase
-       another terminal's just-made move. Received state is now merged
+       another terminal's just-made move. The info chips additionally
+       ride the 2-second presence heartbeat (see chipSyncPayload /
+       mergeChipSync below), so a chip whose state message was lost
+       in transit still reaches every terminal within seconds instead
+       of waiting for its holder's next move. Received state is now merged
        into the local state instead of replacing it — swaps and
        ≠/= pairs are unioned, tile cut/info/safe flags and
        equipment & detector use merge per tile/slot by change stamp
@@ -12198,14 +12202,147 @@
        接続時と2秒おきに応答し続け、probe / claim を受けたら
        即座にもう1回名乗る。 */
     var presenceTimer = null;
+    /* ---------- チップの常時同期 (presence 相乗り) ----------
+       公開チップ (タイルの info フラグ) は状態メッセージにも
+       含まれているが、状態は「誰かが操作した瞬間」にしか送ら
+       れない。その1回が公共ブローカーで取りこぼされると、
+       チップを持っている端末が次に操作するまで再送されず、
+       一部の端末でだけチップが何順も出ないままになっていた
+       (例: 4P が公開したチップが 2P にだけ届かない)。
+       そこで、チップが置かれた/取り消されたタイル分だけの
+       小さな一覧 {tileId: [info?1:0, infoStamp]} を、2秒おきに
+       流れ続けている presence に相乗りさせて常時同期する。
+       送信回数は増えず (既存の presence に数百バイト足すだけ)、
+       1回取りこぼしても次の presence (最大2秒後) で必ず届く。
+       受け側のマージは状態メッセージのタイルマージと全く同じ
+       スタンプ規則 (新しいスタンプが両方向に勝ち、同点は
+       info=true 側に寄せる) なので、取り消しも伝わり、古い
+       チップが復活することもない。挑戦回数 (att) とミッション
+       (mis) が一致する相手からの分だけを取り込むので、前の
+       挑戦や別ミッションのチップが混ざることもない。取り込ん
+       だ端末は自分の presence にもそのチップを載せ続ける
+       (リレー) ので、持っている人が抜けても場に残り続ける。 */
+    function chipSyncPayload() {
+      if (!game || !play || !play.infoStamp) return null;
+      var map = {};
+      Object.keys(play.infoStamp).forEach(function (id) {
+        var st = play.infoStamp[id] || 0;
+        var o = play.own[id];
+        var on = !!(o && o.info);
+        if (!st && !on) return;
+        map[id] = [on ? 1 : 0, st];
+      });
+      if (!Object.keys(map).length) return null;
+      return { att: play.attempt || 1, mis: setup.mission, map: map };
+    }
+    function mergeChipSync(cp) {
+      if (!game || !play || !cp || typeof cp !== "object") return false;
+      if (cp.mis !== setup.mission) return false;
+      if ((typeof cp.att === "number" ? cp.att : 1) !== (play.attempt || 1)) return false;
+      if (!cp.map || typeof cp.map !== "object") return false;
+      if (!play.infoStamp) play.infoStamp = {};
+      var changed = false;
+      Object.keys(cp.map).forEach(function (id) {
+        var e = cp.map[id];
+        if (!Array.isArray(e)) return;
+        var rOn = !!e[0], rStamp = (typeof e[1] === "number") ? e[1] : 0;
+        var o = ownState(id);
+        var lStamp = play.infoStamp[id] || 0;
+        if (rStamp > lStamp) { if (o.info !== rOn) changed = true; o.info = rOn; play.infoStamp[id] = rStamp; }
+        else if (rStamp === lStamp && rOn && !o.info) { o.info = true; changed = true; }
+        if (o.cut && o.safe) o.safe = false;
+      });
+      return changed;
+    }
+    /* ---------- 音声再生位置の常時同期 (presence 相乗り) ----------
+       音声ミッションの再生/一時停止/シークは状態メッセージでも
+       送られるが、それは操作した瞬間の1回だけ。その1回を
+       取りこぼした端末は、再生が始まらない・止まらない・位置が
+       ズレたまま、誰かが次に操作するまで直らなかった。そこで
+       チップと同じく、2秒おきの presence に「いまの再生位置」
+       {pos, at, playing, stamp} を相乗りさせて常時流す。送信
+       回数は増えず (数十バイトの追加のみ)、1回取りこぼしても
+       次の presence (最大2秒後) で必ず届く。
+       【聴いている側のストレス防止が絶対条件】
+       定期合わせのたびに <audio> をシークすると音がプツプツ
+       するので、受け側の規則は次のとおり:
+       - スタンプが新しい分 (= 再生/停止/シークの操作そのもの
+         を取りこぼしていた) だけを操作として丸ごと採用し、
+         呼び出し側の refreshAudioPanel() が1回だけ反映する。
+       - スタンプが同じ定期分は、同期の基準位置 (audioPos /
+         audioAt) を静かに差し替えるだけで <audio> には一切
+         触らない。実再生とのズレの是正は従来どおり timeupdate
+         側が担い、1.5秒以内のズレでは何もせず、大きくズレた
+         時だけ1回寄せる。定期更新のたびにシークが走ることは
+         構造的に無い。
+       - スタンプが古い分と、playing が食い違う同スタンプ分は
+         捨てる (古い位置や別操作の混入で巻き戻さない)。
+       挑戦回数 (att) とミッション (mis) が一致する相手の分
+       だけを取り込む。取り込んだ端末は自分の presence にも
+       その位置を載せ続ける (リレー) ので、再生を始めた人が
+       抜けても位置は場に残り続ける。 */
+    function audioSyncPayload() {
+      if (!game || !play) return null;
+      if (!AUDIO_FILES[setup.mission]) return null;
+      if (!play.audioStamp && !play.audioPlaying && !(play.audioPos > 0)) return null;
+      // 送る位置は自分の <audio> の実位置ではなく、同期状態
+      // (play.audio*) から計算した「全員の現在位置」。自分の
+      // 端末の再生が多少遅れていても、場の基準は汚れない。
+      return { att: play.attempt || 1, mis: setup.mission, pos: audioExpectedPos(), at: Date.now(), playing: !!play.audioPlaying, stamp: play.audioStamp || 0 };
+    }
+    function mergeAudioSync(ap) {
+      if (!game || !play || !ap || typeof ap !== "object") return false;
+      if (ap.mis !== setup.mission) return false;
+      if ((typeof ap.att === "number" ? ap.att : 1) !== (play.attempt || 1)) return false;
+      var rStamp = typeof ap.stamp === "number" ? ap.stamp : 0;
+      var lStamp = play.audioStamp || 0;
+      if (rStamp < lStamp) return false;
+      var rPos = typeof ap.pos === "number" ? ap.pos : 0;
+      var rAt = typeof ap.at === "number" ? ap.at : 0;
+      if (rStamp > lStamp) {
+        // 再生/停止/シークの操作そのものを取りこぼしていた:
+        // 丸ごと採用する (実際の再生/停止/位置合わせは呼び
+        // 出し側の refreshAudioPanel() が1回だけ行う)。
+        play.audioPos = rPos; play.audioAt = rAt; play.audioPlaying = !!ap.playing; play.audioStamp = rStamp;
+        return true;
+      }
+      // 同スタンプ = 同じ操作に対する定期位置合わせ。playing が
+      // 食い違う分は別操作の混入なので捨てる。
+      if (!!ap.playing !== !!play.audioPlaying) return false;
+      if (!ap.playing) {
+        // 停止中は位置は動かない。大きく違う時だけ基準を
+        // そろえる (<audio> は触らない。止まっている位置の
+        // 是正は、次に再生が始まる時の applyAudioSync が
+        // 1回だけ行う)。
+        if (Math.abs(rPos - (play.audioPos || 0)) > 2) { play.audioPos = rPos; play.audioAt = rAt; }
+        return false;
+      }
+      // 再生中: 基準位置のアンカー (audioPos / audioAt) だけを
+      // 相手の新しいものに差し替える。<audio> には触らない
+      // ので音は途切れない。実再生とのズレが 1.5 秒を超えた
+      // 時だけ、timeupdate 側の従来補正が1回だけ寄せる。
+      play.audioPos = rPos; play.audioAt = rAt;
+      return false;
+    }
     function publishPresence() {
       if (!syncClient || !syncConnected || !syncTopic) return;
       try {
-        syncClient.publish(syncTopic, JSON.stringify({
+        var payload = {
           v: 1, presence: true, sender: syncSenderId, code: setup.code,
           me: setup.me, name: setup.myName, players: setup.players,
           claimAt: myClaimAt || 0, inPlay: true, ts: Date.now()
-        }), { qos: 0, retain: false });
+        };
+        // プレイ画面にいる間だけ、チップと音声再生位置の常時
+        // 同期を相乗りさせる (セットアップ画面の監視接続は
+        // publishPresence を使わない)。
+        var pvNow = $("playView");
+        if (pvNow && !pvNow.classList.contains("hidden")) {
+          var cp = chipSyncPayload();
+          if (cp) payload.chips = cp;
+          var ap = audioSyncPayload();
+          if (ap) payload.audioSync = ap;
+        }
+        syncClient.publish(syncTopic, JSON.stringify(payload), { qos: 0, retain: false });
       } catch (e) {}
     }
     /* 退室通知: ホームに戻る / ページを閉じるときに即送る。
@@ -12962,6 +13099,18 @@
         // 番号はまだ仮なので、入室確定の presence だけで反映)。
         var nameChanged = msg.claim ? false : noteRemoteName(msg.me, msg.name);
         if (inPlayNow) {
+          // チップの常時同期 (presence 相乗り分): 状態メッセージを
+          // 取りこぼした端末でも、ここで最大2秒遅れでチップが
+          // そろう。マージ規則は状態側のタイルマージと同じ。
+          if (msg.chips && mergeChipSync(msg.chips)) renderPlay();
+          // 音声再生位置の常時同期 (presence 相乗り分): 再生/
+          // 停止/シークの操作を取りこぼした端末は、ここで最大
+          // 2秒遅れで採用し、refreshAudioPanel が1回だけ反映
+          // する。同スタンプの定期分は mergeAudioSync が基準
+          // 位置の更新だけで済ませて false を返すので、この
+          // 反映は走らず、再生中の音が細かくシークされて
+          // プツプツすることはない。
+          if (msg.audioSync && mergeAudioSync(msg.audioSync)) refreshAudioPanel();
           checkSlotConflict(msg.sender, msg.me, msg.name, msg.claimAt, msg.claim ? false : true);
           // 入室手続き中の端末が早く正確なロスターを持てるよう、
           // claim を受けたら即座に名乗り直す。
@@ -13224,6 +13373,16 @@
       // 手番が1回進んだことを通し番号にも記録する（手動・自動共通の
       // 唯一の経路）。この番号が手番チェーンの新旧を決める。
       play.turnSeq = (play.turnSeq || 0) + 1;
+      // 自由手番 (M10/M45) の連続取得禁止 (noRepeat) は「直前に
+      // 手番だった人」を指し続けるのが前提なので、手番が移る
+      // たびに送り元 (prevTurn) へ更新する。以前は claimFreeTurn
+      // でしか更新されず、「次の人へ」で手番が回ると最初に
+      // チョキンした人の noRepeat が残り続け、その人のボタンが
+      // 1回使ったきり二度と戻らなかった (逆に直前にプレイした
+      // 人が連続で取れてしまう穴もあった)。turnSeq と一緒に
+      // 変わるので、同期側の「手番とセットでだけ取り込む」
+      // マージとも整合する。
+      play.noRepeat = prevTurn;
       expireIceShield(); // 万能氷の盾は張った手番限り: 手番が移ったら失効
       // M23: 隊長の手番が1週まわって戻ってきたら、裏向きの装備を
       // ランダムに1枚破棄する (手動・自動どちらの手番移動でも、
@@ -13855,6 +14014,13 @@
        基準に現在の再生位置を計算して自分の <audio> に反映する。
        再生中は timeupdate のたびに同期位置とのずれを見て、1.5秒
        以上ずれたら自動で寄せる (端末ごとの読み込み遅延の吸収)。
+       さらに、操作の1回送信を取りこぼした端末がズレたままに
+       ならないよう、現在の再生位置は presence (2秒おき) にも
+       相乗りして常時流れる (audioSyncPayload / mergeAudioSync
+       参照)。ただし定期分で <audio> を細かくシークすると音が
+       プツプツするので、同スタンプの定期分は同期の基準位置を
+       更新するだけで再生には触らず、実際に寄せるのは上の
+       1.5秒超のときの1回だけに限る。
        パネルはその音声ミッションを選んだときだけ表示する。 */
     var AUDIO_FILES = { M19: "Mission19.mp3", M30: "Mission30.mp3", M42: "Mission42.mp3", M54: "Mission54.mp3", M66: "Mission66.mp3" };
     var audioMissionLoaded = null;
