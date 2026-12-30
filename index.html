@@ -1093,7 +1093,8 @@
       #ncOpenPopup .btn, #ncPassPopup .btn { flex: 0 0 auto; width: auto; min-width: 84px; }
       .m30-chat-btn { flex: 0 0 auto; }
       .m30-keep3-btn { flex: 0 0 auto; min-width: 46px; }
-      .m30-btn-col { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; }
+      .m30-stage-wrap { position: relative; flex: 1 1 auto; display: flex; justify-content: center; }
+      .m30-btn-col { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; }
       .m11-land.m30-land-wide { width: auto; }
       .m11-land.m30-land-wide .nc-imgs { flex-wrap: nowrap; }
       #chatBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 98; display: none; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(16, 24, 40, .97); border-top: 1px solid var(--line); }
@@ -3535,7 +3536,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:21</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:23</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10951,7 +10952,7 @@
         var chatBtn30 = "<button type='button' class='btn m30-chat-btn' data-ms='m30ChatToggle'>身振り</button>";
         var keep3Btn30 = "<button type='button' class='btn m30-keep3-btn" + (ms.m30Keep3 ? " primary" : "") + "' data-ms='m30Keep3Toggle'>3</button>";
         if (cur30 === null) {
-          h = "<div class='m11-row'><div class='m11-stage'>" + stackBtn30 + "<div class='m30-btn-col'>" + chatBtn30 + keep3Btn30 + "</div></div></div>";
+          h = "<div class='m11-row'><div class='m30-stage-wrap'><div class='m11-stage'>" + stackBtn30 + "</div><div class='m30-btn-col'>" + chatBtn30 + keep3Btn30 + "</div></div></div>";
         } else {
           var cut30 = prog.blue[cur30] || 0;
           var key30 = "M30-" + idx30;
@@ -10970,12 +10971,11 @@
           var from30 = Math.max(1, idx30 - (ms.m30Keep3 ? 2 : 0));
           for (var f30 = from30; f30 <= idx30; f30++) landVals30.push(deck30[(f30 - 1) % deck30.length]);
           var landHtml30 = landVals30.map(function (v30) { return ncImgHtml(v30, null, (prog.blue[v30] || 0) >= 4, "land"); }).join("");
-          h = "<div class='m11-row'><div class='m11-stage" + (anim30 ? " m11-animating" : "") + "'>" +
+          h = "<div class='m11-row'><div class='m30-stage-wrap'><div class='m11-stage" + (anim30 ? " m11-animating" : "") + "'>" +
             stackBtn30 +
             "<div class='m11-land" + (landVals30.length > 1 ? " m30-land-wide" : "") + "'><div class='nc-imgs'>" + landHtml30 + "</div></div>" +
-            "<div class='m30-btn-col'>" + chatBtn30 + keep3Btn30 + "</div>" +
             fly30 +
-            "</div></div>";
+            "</div><div class='m30-btn-col'>" + chatBtn30 + keep3Btn30 + "</div></div></div>";
         }
         
       } else if (id === "M31") {
