@@ -1118,7 +1118,6 @@
         box-shadow: 0 4px 0 #4d0a03, 0 6px 14px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 190, 170, .5);
       }
       button.btn.danger:active { box-shadow: 0 1px 0 #4d0a03, 0 3px 6px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 190, 170, .5); }
-      button.btn.danger.is-pressed { background: linear-gradient(180deg, #c22a18, #8f170b); border-color: #4d0a03; box-shadow: 0 1px 0 #4d0a03, 0 3px 6px rgba(0, 0, 0, .5), inset 0 2px 6px rgba(0, 0, 0, .45); transform: translateY(2px); }
       button.btn.success {
         background: linear-gradient(180deg, #3ed3a3, #1da87a 55%, #0f7a58);
         border-color: #073d2b; color: #fff; text-shadow: 0 1px 2px rgba(0, 60, 40, .6);
@@ -3468,7 +3467,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:53</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:54</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10278,11 +10277,8 @@
         // カード側の表示で完結する)。h は空のままにして、
         // パネルごと非表示にする。
       } else if (id === "M13") {
-        var red3Active13 = !!(specialMode && specialMode.type === "red3");
         var red3Blocked13 = !!m13Red3BlockedReason();
-        var red3Btn13 = red3Active13
-          ? "<button type='button' class='btn danger tall2 is-pressed' data-ms='specialJudge'>判定する→切断！</button>"
-          : "<button type='button' class='btn danger tall2" + (red3Blocked13 ? " is-blocked" : "") + "' data-ms='specialStart' data-arg='red3'" + (red3Blocked13 ? " aria-disabled='true'" : "") + ">赤3本を切断</button>";
+        var red3Btn13 = "<button type='button' class='btn danger tall2" + (red3Blocked13 ? " is-blocked" : "") + "' data-ms='specialStart' data-arg='red3'" + (red3Blocked13 ? " aria-disabled='true'" : "") + ">赤3本を切断</button>";
         h = "<div class='ms-row m13-row'>" + red3Btn13 +
           "<p class='m11-note' style='margin:0;'><span>開始時、1～12のランダムのコードを公開。</span><span>対応するコードが無い場合、自分の手元に置く。</span><span style='color:var(--red);'>赤の切断に装備カードは使えません。</span></p></div>";
       } else if (id === "M14") {
@@ -11262,7 +11258,6 @@
         if (ap) ap.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
-      if (action === "specialJudge") { judgeSpecial(); return; }
       if (action === "specialStart") {
         if (arg === "red3") {
           // M13: 2・3人ゲームでは赤を持っている人だけが押せる。
