@@ -3455,7 +3455,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 9:32</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:19</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3524,12 +3524,7 @@
             <p class="hint">「引く本数 ＞ 投入本数」にすると、引いた値は候補（？）として公開され、どれが入っているかは分かりません。装備カードはカスタムでも使用します。</p>
           </div>
 
-          <label class="field">ミス上限</label>
           <div class="stepper miss-row">
-            <button type="button" data-step="missMax,-1" aria-label="ミス上限を減らす">−</button>
-            <span class="val" id="missMaxVal">5</span>
-            <button type="button" data-step="missMax,1" aria-label="ミス上限を増やす">＋</button>
-            <span class="hint" id="missMaxHint" style="margin:0; font-size:1rem;">デフォルトはプレイヤー数＋1</span>
             <div class="seg rule-seg" id="standRuleSeg" role="group" aria-label="3人プレイ時のスタンド配布ルール"></div>
           </div>
           <p class="hint" id="standRuleHint" style="margin-top:6px;">3人プレイ時のスタンド配布：本家ルール＝隊長がスタンド2個／テレみルール＝全員スタンド1個ずつ（隊長も1個）。</p>
@@ -5258,8 +5253,6 @@
       $("customRedUseVal").textContent = setup.custom.redUse;
       $("customYellowDrawVal").textContent = setup.custom.yellowDraw;
       $("customYellowUseVal").textContent = setup.custom.yellowUse;
-      $("missMaxVal").textContent = setup.missMax;
-      $("missMaxHint").textContent = "デフォルトはプレイヤー数＋1";
       // howto explosion line: show the concrete miss count for the
       // currently selected player count (人数+1), e.g. 4人 → 5回.
       var hmn = $("howtoMissNum"); if (hmn) hmn.textContent = setup.players + 1;
