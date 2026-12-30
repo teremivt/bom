@@ -3497,7 +3497,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:30</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:32</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10140,6 +10140,7 @@
         var noCharCards = setup.mission === "M27" || setup.mission === "X2" || setup.mission === "X7";
         for (var dp = 0; dp < (noCharCards ? 0 : setup.players); dp++) {
           (function (p) {
+            if (setup.mission === "M28" && game.support && game.support.lazy === p) return; // M28: ラジネス隊長の探知機は表示自体しない
             var m58 = setup.mission === "M58";
             var row = document.createElement("div"); row.className = "equip-card detector-card" + (!m58 && play.detectorUsed[p] ? " used" : "");
             // M17 (公式): セルジオはフツーノ探知機を使えない
