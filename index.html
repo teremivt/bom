@@ -3525,7 +3525,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:57</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:01</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10870,10 +10870,53 @@
         }
         h += "</div></div><hr class='m29-hr'><p class='m11-note m17-note m21-note'><span>" + nextName29 + "は、数値カードを手札から1枚選ぶ。(公開はしない)</span><span>" + turnName29 + "の手番の後、光ったカードを公開。" + turnName29 + "がその数値を切断していたらミス＋1</span><span>" + turnName29 + "にその数値カードを渡す。</span><span>同じ数値4本が切断されたら、その数値カードは消える。</span><span>数値カードの手札が1枚になったら、山札から1枚引く。</span><span>最後の1枚になった数値カードは消える。</span></p>";
       } else if (id === "M30") {
-        h = "<p class='m11-note m17-note m21-note'><span>音声ミッションです。最初の手番の前に音声ファイル（Mission30.mp3）を再生してください（全員の端末と同期して再生されます）。</span><span>失敗したら、音声ファイルをもう一度再生し、もっとスピードを上げること。</span><span>成功したら、次のボックス「ミッション31-42」のサプライズボックスを開けること。</span></p>";
+        // M30: M18 と同じ山札方式。山札スタック自体がボタンで、
+        // タップで1枚めくれる (deckFlip・全員同期)。めくったカードは
+        // 右の着地枠に着き、このサイクルでめくった残りは右に積まれる。
+        var deck30 = sup.ncDeck || [];
+        var cur30 = (ms.ncCurrent === null || ms.ncCurrent === undefined) ? null : ms.ncCurrent;
+        var idx30 = ms.ncIndex || 0;
+        var cyc30 = deck30.length ? (idx30 % deck30.length) : 0;
+        var flipped30 = (idx30 > 0 && cyc30 === 0) ? deck30.length : cyc30;
+        var rest30 = Math.max(0, deck30.length - flipped30);
+        var hint30 = setup.me === play.turn ? "<span class='m11-draw-hint' aria-hidden='true'></span>" : "";
+        var stackBtn30 = "<button type='button' class='m11-deck-btn' data-ms='deckFlip' aria-label='数値カードの山札（裏向き）タップで1枚めくる'>" +
+          "<span class='m11-deck-stack'>" + hint30 + ncDeckStackHtml(Math.max(rest30, 1)) + (rest30 > 0 ? "<span class='m11-deck-count'>" + rest30 + "枚</span>" : "") + "</span></button>";
+        if (cur30 === null) {
+          h = "<div class='m11-row'><div class='m11-stage'>" + stackBtn30 + "</div></div>";
+        } else {
+          var cut30 = prog.blue[cur30] || 0;
+          var key30 = "M30-" + idx30;
+          var pile30 = "";
+          var pileVals30 = deck30.slice(0, Math.max(0, flipped30 - 1));
+          if (pileVals30.length) {
+            var layers30 = "";
+            pileVals30.forEach(function (pv30, ix30) {
+              var offp30 = (ix30 * 1.1).toFixed(1);
+              layers30 += "<img class='nc-pile-img' style='transform: translate(" + offp30 + "px, " + offp30 + "px); z-index:" + (ix30 + 1) + ";' src='" + NC_IMG[pv30] + "' alt='' />";
+            });
+            pile30 = "<span class='m11-pile'>" + layers30 + "<span class='m11-deck-count'>" + pileVals30.length + "枚</span></span>";
+          }
+          if (!ncRevealStart[key30]) ncRevealStart[key30] = Date.now();
+          var el30 = Date.now() - ncRevealStart[key30];
+          var anim30 = el30 < 1200;
+          var delay30 = anim30 ? " style='animation-delay:-" + el30 + "ms'" : "";
+          var fly30 = "";
+          if (anim30) {
+            fly30 = "<div class='m11-fly'" + delay30 + " aria-hidden='true'><div class='m11-fly-inner'" + delay30 + ">" +
+              "<div class='m11-face m11-face-back'><img class='nc-face-img' src='" + NC_BACK_IMG + "' alt='' /></div>" +
+              "<div class='m11-face m11-face-front'><img class='nc-face-img' src='" + NC_IMG[cur30] + "' alt='' /></div>" +
+              "</div></div>";
+          }
+          h = "<div class='m11-row'><div class='m11-stage" + (anim30 ? " m11-animating" : "") + "'>" +
+            stackBtn30 +
+            "<div class='m11-land'><div class='nc-imgs'>" + ncImgHtml(cur30, null, cut30 >= 4, "land") + "</div></div>" +
+            pile30 +
+            fly30 +
+            "</div></div>";
+        }
         
-        h += deckFlipHtml(ms, sup, "数値カードをめくる", prog);
-        h += "<p class='m11-note m17-note m21-note'><span>数値カード12枚の山札はボードの横に置く扱いです。</span><span>制限時間は上のストップウォッチで計ってください（詳細は音声ファイル側）。</span></p>";
+        h += "<p class='m11-note m17-note m21-note'><span>制限時間は上のストップウォッチで計ってください（詳細は音声ファイル側）。</span></p>";
       } else if (id === "M31") {
         var myOff31 = ms.constraintOff.indexOf(setup.me) !== -1;
         h = msStatusHtml([
