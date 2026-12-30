@@ -3523,7 +3523,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:10</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:12</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10763,7 +10763,7 @@
           var selMe = !!(ms.ncSel && ms.ncSel.p === setup.me && ms.ncSel.i === ixMe);
           h += "<span class='nc-tap" + (selMe ? " is-sel" : "") + "' data-ms='m29SelCard' data-arg='" + ixMe + "'>" + ncImgHtml(v, "", (prog.blue[v] || 0) >= 4) + "</span>";
         });
-        h += "</div><div class='m29-cap'>手札</div></div>";
+        h += "</div><div class='m29-cap'>" + escHtml(playerLabel(setup.me)) + " <span class='badge blue'>あなた</span></div></div>";
         for (var p29 = 0; p29 < setup.players; p29++) {
           if (p29 === setup.me) continue;
           h += "<div class='m29-group'><div class='nc-imgs m29-cards'>";
