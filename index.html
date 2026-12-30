@@ -231,6 +231,9 @@
       }
       .stands-row { display: flex; gap: 16px; align-items: flex-start; }
       .stands-row .stand-block { flex: 1 1 0; min-width: 0; }
+      /* 2人プレイ: 1人2スタンドを横に並べると盤からはみ出すので縦に積む */
+      #playView.p2 .stands-row { flex-direction: column; }
+      #playView.p2 .stands-row .stand-block { flex: none; width: 100%; }
       .stand-label { font-size: .82rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
       .tiles { display: flex; flex-wrap: nowrap; gap: 7px; }
       .tile {
@@ -3563,7 +3566,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月31日 4:12</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月31日 4:14</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9969,6 +9972,7 @@
           if (myV27 !== undefined && !m22FirstMatchingTileId(setup.me, myV27)) myM22Chips.appendChild(m22NameChip(myV27));
         }
       }
+      $("playView").classList.toggle("p2", setup.players === 2);
       var mh = $("myStands"); mh.innerHTML = "";
       mh.className = "stands-row";
       var mineList = myStands();
