@@ -2039,8 +2039,6 @@
       .tile .star-center { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 0; }
       .tile .star-center svg { width: 38px; height: 57px; display: block; }
       .tile.is-cut .star-center { opacity: .3; filter: grayscale(.8); }
-      /* X9 の現在値バッジは右下の小星と重なるので、星タイルでは左下へ逃がす */
-      .tile.star1 .star-now, .tile.star2 .star-now { right: auto; left: 3px; }
       /* ---- tile BACK, faithful to the real game (video still, right
          side): a plain dark-grey tile with ONE pale blue-grey wavy
          cable running through the centre — nothing else. No second
@@ -3476,7 +3474,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 12:33</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 12:39</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -8267,6 +8265,9 @@
     }
 
     /* ---------- play rendering ---------- */
+    function wireStarSvg() {
+      return '<svg class="t-wire" viewBox="0 0 24 96" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#e9eff5"/><stop offset=".58" stop-color="#c3cfdb"/><stop offset=".85" stop-color="#93a5b8"/><stop offset="1" stop-color="#7186a0"/></linearGradient></defs><path d="M12 -2 C5 18 19 34 12 52 C6 68 17 84 12 98" fill="none" stroke="url(#wgS)" stroke-width="10" stroke-linecap="round"/><path d="M12 -2 C5 18 19 34 12 52 C6 68 17 84 12 98" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".55"/></svg>';
+    }
     function wireSvg() {
       return '<svg class="t-wire" viewBox="0 0 24 96" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aee6fa"/><stop offset=".28" stop-color="#6cc3e6"/><stop offset=".58" stop-color="#3a9fd2"/><stop offset=".85" stop-color="#1e72a6"/><stop offset="1" stop-color="#145a86"/></linearGradient></defs><path d="M12 -2 C5 18 19 34 12 52 C6 68 17 84 12 98" fill="none" stroke="url(#wgB)" stroke-width="10" stroke-linecap="round"/><path d="M12 -2 C5 18 19 34 12 52 C6 68 17 84 12 98" fill="none" stroke="#eafaff" stroke-width="2.6" opacity=".5"/></svg>';
     }
@@ -8312,20 +8313,11 @@
       var bot = document.createElement("span"); bot.className = "t-num t-bot" + sm + (underline ? " u" : ""); bot.textContent = numText;
       b.appendChild(top); b.appendChild(mid); b.appendChild(bot);
     }
-    /* 星コード専用のタイル面 (実物デザイン): 上端に小星 n 個、
-       中央に縦棒付きの大星紋章、下端に小星 n 個。
-       上端の小星は CSS (.star-corner-top) で位置ラベル
-       (.t-pos) の右へずらし、アルファベットと重ねない。
-       下端は右下配置 + 180度回転 (他タイルの下数字と同じ流儀)。 */
+    /* 星コードのタイル面は通常タイルと同じ組み立て: 数字の
+       位置・フォント・大きさで ★ / ★★ を上下に置き、中央は
+       青コードと同じ波形ワイヤーの白版を置く。 */
     function starTileFace(b, n) {
-      var wrap = document.createElement("span"); wrap.className = "star-face";
-      var top = document.createElement("span"); top.className = "star-corner star-corner-top";
-      for (var i = 0; i < n; i++) top.appendChild(svgClone(starSmallSvg()));
-      var mid = document.createElement("span"); mid.className = "star-center"; mid.appendChild(svgClone(starCenterSvg()));
-      var bot = document.createElement("span"); bot.className = "star-corner star-corner-bot";
-      for (var j = 0; j < n; j++) bot.appendChild(svgClone(starSmallSvg()));
-      wrap.appendChild(top); wrap.appendChild(mid); wrap.appendChild(bot);
-      b.appendChild(wrap);
+      tileFace(b, n === 2 ? "★★" : "★", wireStarSvg(), false);
     }
     function equipTileClass(tile, mine) {
       if (!equipMode) return "";
