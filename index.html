@@ -976,38 +976,8 @@
       .equip-unlock-popup .eup-name { font-family: var(--head-font); font-weight: 800; font-size: 1.3rem; line-height: 1.3; }
       .equip-unlock-popup .eup-sub { flex: 1 1 100%; font-size: .85rem; font-weight: 700; color: #6e3c00; line-height: 1.45; }
       @media (prefers-reduced-motion: reduce) { .equip-unlock-popup { transition: none; } }
-      /* ---- swap-confirm popup (イレカエレシーバー): shown on THIS
-         terminal only once the exchange animation has arrived and
-         the stands have re-sorted. It carries exactly one control —
-         a button labelled 「確認する」 — and nothing else. It never
-         disappears on a timer: the two tiles keep their green frame
-         until the player taps the button, and the tap only clears
-         this terminal's own frame (every terminal shows its own
-         popup and dismisses it independently — nothing is synced).
-         Bottom-centred like the blocked-action note so the glowing
-         tiles stay visible while it is up. Opacity/transform
-         transition only — no filters, no looping animation. ---- */
-      .swap-confirm-popup {
-        position: fixed; left: 50%; z-index: 98;
-        bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        transform: translateX(-50%) translateY(14px);
-        background: #1b2432; color: #f4f7fb;
-        border: 2px solid #3dff6e; border-radius: 14px;
-        box-shadow: 0 8px 22px rgba(0, 0, 0, .5);
-        padding: 10px;
-        opacity: 0; visibility: hidden; pointer-events: none;
-        transition: opacity .18s ease, transform .18s ease, visibility .18s;
-      }
-      .swap-confirm-popup.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); pointer-events: auto; }
-      .swap-confirm-popup .scp-btn {
-        display: block; min-width: 200px; padding: 12px 44px;
-        background: #3dff6e; color: #06351a;
-        border: 1.5px solid #0b3d1e; border-radius: 10px;
-        font-family: var(--head-font); font-size: 1.05rem; font-weight: 800; line-height: 1.3;
-        cursor: pointer;
-      }
-      .swap-confirm-popup .scp-btn:active { transform: translateY(2px); }
-      @media (prefers-reduced-motion: reduce) { .swap-confirm-popup { transition: none; } }
+      /* (旧 swap-confirm popup の CSS は要素ごと削除済み:
+         交換後の「確認する」は二度聞きのため廃止 — swapFx 参照) */
       /* ---- M13 red-only popup: shown at the bottom of THIS
          terminal only while my remaining tiles are all red,
          instructing me to press the 「赤3本を切断」 button.
@@ -3485,7 +3455,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月27日 3:03</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 9:32</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3497,7 +3467,7 @@
               <input type="text" id="myNameInput" maxlength="12" placeholder="例：てれみ" />
             </div>
             <div class="top-field">
-              <label class="field" for="codeInput">ゲームコード（全員で同じものを入力）</label>
+              <label class="field" for="codeInput">ゲームコード</label>
               <div class="row code-row">
                 <input type="text" id="codeInput" class="code-input" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例：BOMB" />
                 <button type="button" class="btn" id="randomCodeBtn">ランダム生成</button>
@@ -3522,7 +3492,7 @@
 
           <label class="field">ミッション（全66種＋ボーナス3種＋拡張11種）</label>
           <button type="button" class="btn" id="missionPagePrevBtn">前の8件 ▲</button>
-          
+          <div class="mission-group-label hidden" id="missionGroupLabel">拡張ミッション（女王編）</div>
           <div class="mission-grid-clip"><div class="mission-reel" id="missionReel"><div class="mission-grid" id="missionGrid"></div></div></div>
           <button type="button" class="btn" id="missionPageBtn">次の8件 ▼</button>
           <div class="mission-detail hidden" id="missionDetail"></div>
@@ -3912,13 +3882,8 @@
       <div class="eup-sub" id="equipUnlockSub"></div>
     </div>
 
-    <!-- swap-confirm popup (イレカエレシーバー): text is ONLY the
-         「確認する」 button — shown by showSwapConfirmPopup() once the
-         exchange + sort finish on this terminal; tapping it clears
-         this terminal's green frame (see the swapFx code) -->
-    <div class="swap-confirm-popup" id="swapConfirmPopup" role="alertdialog" aria-label="交換の確認" aria-hidden="true">
-      <button type="button" class="scp-btn" id="swapConfirmBtn">確認する</button>
-    </div>
+    <!-- (旧 swap-confirm popup は廃止: 交換後の「確認する」は
+         二度聞きになるため削除。枠は自動で消える — swapFx 参照) -->
 
     <!-- M13 red-only popup: shown on this terminal only while my
          remaining tiles are all red; instructs me to press the
@@ -8054,22 +8019,19 @@
        ソートのスライド中) だけ、2枚を台 (.stand-base) より
        手前に出す (swap-front / swap-open, CSS 参照)。到着
        してソートが終われば通常通り台の後ろに戻り、枠だけが
-       残る。枠の消し方: ソート完了後も時間では消さない。
-       ソートのスライドが終わった時点で、この端末にだけ
-       「確認する」とだけ書かれたポップアップ
-       (#swapConfirmPopup) を出し、プレイヤーがそれを
-       クリックするまで緑の枠は残り続ける (confirm フェーズ)。
-       ポップアップは同期しない完全なローカル UI: 各端末は
-       自分の演出がソートまで終わった時点で自分のポップアップ
-       を出し、クリックはその端末の枠だけを消す (endSwapFx)。
-       他端末の枠はその端末のプレイヤーが自分で確認するまで
-       残る。クリックで初めて次のキュー (あれば) が始まる。 */
+       残る。枠の消し方: ソートのスライドが終わったあと、
+       少しだけ (SWAP_LINGER_MS) 枠を見せてから自動で消す。
+       以前は「確認する」ポップアップを出してクリックされる
+       まで枠を残していたが、交換という1回の操作に対して
+       もう1回押させる二度聞きになるため廃止した (本人の
+       指示)。枠が消えた時点で次のキュー (あれば) が始まる。 */
     var SWAP_MOVE_MS = 2000;  // 交換先スロットへの移動時間
     var SWAP_SORT_MS = 600;   // 到着後のソート (最終位置へのスライド)
-    var swapFx = null;        // { aId, bId, equipIdx, remote, phase: "move"|"sort"|"confirm", t0, sortFrom, sortT0, reduced }
+    var SWAP_LINGER_MS = 900; // ソート完了後、枠を自動で消すまでの余韻
+    var swapFx = null;        // { aId, bId, equipIdx, remote, phase: "move"|"sort", t0, sortFrom, sortT0, reduced }
     var swapFxQueue = [];     // 演出待ちのペア { aId, bId, equipIdx, remote }
     var swapFxMoveTimer = null;
-    var swapFxConfirmTimer = null; // ソートのスライドが終わる頃に確認ポップアップを出す
+    var swapFxConfirmTimer = null; // ソート完了後に枠を自動で消すタイマー (旧・確認ポップアップ用と共用変数)
     var swapFxSettleTimer = null; // ソートのスライドが終わる頃に台より手前レイヤーを解除する
     function findTileEl(tileId) {
       return document.querySelector('.tile[data-tid="' + tileId + '"]');
@@ -8129,34 +8091,18 @@
         if (swapFxSettleTimer) clearTimeout(swapFxSettleTimer);
         swapFxSettleTimer = setTimeout(function () { swapFxSettleTimer = null; clearSwapFront(); }, SWAP_SORT_MS);
       }
-      // ソートのスライドが終わったら確認ポップアップを出す。
-      // 枠は時間では消さず、クリックされるまで残る。
-      swapFxConfirmTimer = setTimeout(showSwapConfirmPopup, fx.reduced ? 0 : SWAP_SORT_MS);
+      // ソートのスライドが終わって少ししたら、枠を自動で消して
+      // 演出を終える (二度聞きの「確認する」は廃止済み)。
+      // キューに次のペアがあれば endSwapFx が続けて始める。
+      swapFxConfirmTimer = setTimeout(function () {
+        swapFxConfirmTimer = null;
+        if (swapFx && swapFx.phase === "sort") endSwapFx(false);
+      }, (fx.reduced ? 0 : SWAP_SORT_MS) + SWAP_LINGER_MS);
     }
-    // ソート完了: この端末にだけ「確認する」ポップアップを出し、
-    // 枠を confirm フェーズで残し続ける。同期は一切しないので、
-    // 全員の画面にそれぞれ出て、各自のクリックで自分の画面の
-    // 枠だけが消える。
-    function showSwapConfirmPopup() {
-      swapFxConfirmTimer = null;
-      if (!swapFx || swapFx.phase !== "sort") return;
-      swapFx.phase = "confirm";
-      clearSwapFront();
-      var pop = $("swapConfirmPopup"); if (!pop) return;
-      pop.classList.add("show");
-      pop.setAttribute("aria-hidden", "false");
-    }
-    function hideSwapConfirmPopup() {
-      var pop = $("swapConfirmPopup"); if (!pop) return;
-      pop.classList.remove("show");
-      pop.setAttribute("aria-hidden", "true");
-    }
-    // 「確認する」クリック = この端末の枠だけを消して演出を終える
-    // (キューに次のペアがあればそれが始まる)。
-    $("swapConfirmBtn").addEventListener("click", function () {
-      if (swapFx && swapFx.phase === "confirm") endSwapFx(false);
-      else hideSwapConfirmPopup();
-    });
+    // 旧「確認する」ポップアップの名残: 要素は削除済みで、
+    // 呼び出し側 (endSwapFx / backBtn など) の後始末として
+    // 安全に何もしない。
+    function hideSwapConfirmPopup() {}
     // 移動中の2枚を台より手前に出すクラス (swap-front /
     // swap-open, CSS 参照) を全て外し、通常のレイヤーに戻す。
     function clearSwapFront() {
@@ -8212,11 +8158,10 @@
         liftSwapFront(elA); liftSwapFront(elB);
         settleSwapTile(elA, swapFx.sortFrom.a, elapsed2);
         settleSwapTile(elB, swapFx.sortFrom.b, elapsed2);
-      } else if (swapFx.phase === "confirm") {
-        // 確認待ち: 移動は終わっているので手前レイヤーは通常に
-        // 戻し、緑の枠だけを残す (枠は上の add で付け直される)。
-        // ポップアップの表示状態は showSwapConfirmPopup /
-        // endSwapFx が管理し、再描画では触らない。
+      } else if (swapFx.phase === "sort") {
+        // ソート完了後の余韻: 移動は終わっているので手前レイヤーは
+        // 通常に戻し、緑の枠だけを残す (枠は上の add で付け直される)。
+        // 枠は commitSwapFx のタイマーが自動で消す (確認クリック不要)。
         clearSwapFront();
       }
     }
@@ -12090,8 +12035,49 @@
        has already seen. */
     var SYNC_BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081"];
     var syncClient = null, syncBrokerIdx = 0, syncTopic = null, syncConfig = "";
-    var syncSenderId = "u" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-    var syncSeq = 0, syncLastSeq = {}, syncConnected = false, syncConnectCount = 0, syncGotRemote = false, syncWarnedConfig = "";
+    /* ---------- 端末ID (増殖バグ修正) ----------
+       送信者IDは端末内ストレージに保存して使い回す。以前は
+       ページを開くたびにランダム生成していたため、リロード
+       して入り直すと「別人」として扱われ、前の自分の席が
+       残ったまま新しい席が増える (増殖する) バグがあった。
+       同じIDで戻れば、ロスター (送信者IDがキー) でも同期
+       でも同一人物として扱われ、前の席・データに復帰する。 */
+    var DEVICE_ID_KEY = "bombusters-deviceId-v1";
+    var syncSenderId = storeGet(DEVICE_ID_KEY);
+    if (!syncSenderId) {
+      syncSenderId = "u" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      storeSet(DEVICE_ID_KEY, syncSenderId);
+    }
+    /* ---------- 自分の席の記録 (リロード復帰用) ----------
+       入室が確定した席 (コード・番号・確保時刻) を端末に
+       残しておき、リロード後の再入室ではまずその席を取り
+       戻す (claimSlot の通常割り当てより優先)。席が別の
+       端末に取られていた場合だけ通常割り当てにフォール
+       バックする。claimAt も元の値を保つので、先着順の
+       勝者判定でも「前からいた自分」として扱われる。 */
+    var SEAT_KEY = "bombusters-seat-v1";
+    function loadSeatRecord() {
+      try {
+        var v = storeGet(SEAT_KEY);
+        if (!v) return null;
+        var o = JSON.parse(v);
+        return (o && typeof o === "object") ? o : null;
+      } catch (e) { return null; }
+    }
+    function saveSeatRecord() {
+      try {
+        storeSet(SEAT_KEY, JSON.stringify({
+          code: setup.code, me: setup.me, claimAt: myClaimAt || 0, players: setup.players
+        }));
+      } catch (e) {}
+    }
+    /* 送信通し番号 (syncSeq) も端末に残して引き継ぐ: IDを固定した
+       ぶん、番号までリロードで 0 に戻すと、受け側が保持する
+       「その送信者の最大 seq」を下回るメッセージがすべて
+       「古い」として捨てられ、復帰したのに同期できなくなる。
+       publishState のたびに現在値を保存し、次回はその続きから。 */
+    var SEQ_KEY = "bombusters-seq-v1";
+    var syncSeq = parseInt(storeGet(SEQ_KEY) || "0", 10) || 0, syncLastSeq = {}, syncConnected = false, syncConnectCount = 0, syncGotRemote = false, syncWarnedConfig = "";
     // Join/reconnect guard: after (re)connecting, this terminal holds
     // off publishing anything (miss/turn/outcome scalars included)
     // until the group's retained state has been received and merged —
@@ -12130,6 +12116,7 @@
       // specialMode が畳まれたあとは解除 (null) が送られる。
       syncSpPicksForPublish();
       syncSeq++;
+      storeSet(SEQ_KEY, String(syncSeq)); // 通し番号を引き継げるよう保存 (ID固定化に伴う巻き戻り防止)
       var msg = {
         v: 1, sender: syncSenderId, seq: syncSeq, config: syncConfig,
         nameFrom: setup.me, name: setup.myName, claimAt: myClaimAt || 0,
@@ -12357,9 +12344,39 @@
         }), { qos: 0, retain: false });
       } catch (e) {}
     }
+    /* ---------- ルーム破壊 (誰もいなくなったら) ----------
+       ロスターに自分以外の在室者が1人もいなければ、自分が
+       最後の1人。その状態で退室するときは、部屋を初期状態に
+       戻す: ブローカーに保持 (retain) されたゲーム状態を
+       空ペイロードで消し、roomReset を流して監視中の端末の
+       ロスターも空にする。これをしないと、終わったゲームの
+       保持状態が残り続け、次の入室者が古い盤面を引き継いで
+       しまう。在室者が残っているうちは絶対に壊さない。 */
+    var joinRoomWasEmpty = false; // 入室時点で部屋が空だった (下の「幽霊部屋の破壊」参照)
+    function isLastInRoom() {
+      return Object.keys(rosterOccupants()).length === 0;
+    }
+    function destroyRoomIfLast() {
+      if (!isLastInRoom()) return false;
+      try {
+        if (syncClient && syncConnected && syncTopic) {
+          syncClient.publish(syncTopic, JSON.stringify({
+            v: 1, presence: true, roomReset: true, sender: syncSenderId, code: setup.code, ts: Date.now()
+          }), { qos: 1, retain: false });
+          // 保持状態の破棄: 空ペイロード + retain でブローカー側の
+          // 保持メッセージそのものを消す (MQTT の標準的な消し方)。
+          syncClient.publish(syncTopic, "", { qos: 1, retain: true });
+        }
+      } catch (e) {}
+      lobbyRoster = {};
+      return true;
+    }
     window.addEventListener("pagehide", function () {
       var pv = $("playView");
-      if (pv && !pv.classList.contains("hidden")) publishLeave();
+      if (pv && !pv.classList.contains("hidden")) {
+        destroyRoomIfLast(); // 最後の1人なら部屋を壊してから消える
+        publishLeave();
+      }
     });
 
     /* ============================================================
@@ -12520,6 +12537,9 @@
       var msg; try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
       if (!msg || msg.sender === syncSenderId) return;
       if (msg.presence) {
+        // 部屋が壊された: 最後の1人が保持状態ごと消したので、
+        // こちらのロスターも空に戻す (部屋は初期状態)。
+        if (msg.roomReset) { lobbyRoster = {}; renderRoster(); return; }
         if (msg.leave) { rosterForget(msg.sender); renderRoster(); return; }
         if (msg.probe) return; // 問い合わせ自体は入室ではない
         // claim は「入室手続き中」、それ以外の presence は入室中。
@@ -12611,6 +12631,7 @@
       setup.me = ns;
       myClaimAt = Date.now();
       saveSetupChoice();
+      saveSeatRecord(); // 移動後の席を自分の席として記録し直す (次回もこの席に復帰する)
       publishPresence();
       publishState();
       renderPlay();
@@ -13083,6 +13104,11 @@
       // 受けたら、自分が入室中なら即座に名乗り直して応える。
       if (msg.presence) {
         var inPlayNow = game && play && !$("playView").classList.contains("hidden");
+        // 部屋が壊された (最後の1人が保持状態ごと消した):
+        // ロスターだけ空に戻す。プレイ中の盤面は触らない
+        // (自分が残っている = 部屋は空ではないので、通常は
+        // ここに来ない。到達しても表示上の名簿整理だけに留める)。
+        if (msg.roomReset) { lobbyRoster = {}; return; }
         if (msg.leave) {
           rosterForget(msg.sender);
           // 退室した人の名前はその番号から消す (次の入室者が
@@ -13127,6 +13153,19 @@
       if (syncLastSeq[msg.sender] && typeof msg.seq === "number" && msg.seq <= syncLastSeq[msg.sender]) return; // stale
       if (typeof msg.seq === "number") syncLastSeq[msg.sender] = msg.seq;
       syncGotRemote = true;
+      /* ---- 幽霊部屋の破壊 (入室側の安全網) ----
+         入室時点で部屋が空だった (joinRoomWasEmpty) のに
+         ブローカーに保持状態が残っていたら、それは全員が
+         抜けた後も消えずに残った前回のゲーム = 誰もいない
+         部屋の残骸。最後の1人の退室時に壊すのが本筋だが、
+         ブラウザが落ちるなどして退室通知ごと消えた場合は
+         壊し損ねるので、空の部屋に入った側がここで破壊する:
+         保持メッセージは取り込まず (盤面は自分の新しい
+         ゲームのまま)、接続直後の自分の状態送信 (保持付き)
+         がそれを上書きして消す。ライブで届いた状態 (retain
+         でないもの) は通常どおり取り込むので、入室直後に
+         誰かが操作した場合はそちらが正になる。 */
+      if (joinRoomWasEmpty && packet && packet.retain) return;
       /* ---- やり直し同期（専用シグナル）: 誰か1人でも「やり直す！」を
          押すと、その端末は rtyAttempt / rtyStamp を以降の全ての同期
          メッセージに載せ続ける（リレーした端末も同じ）。受け取った
@@ -13264,6 +13303,7 @@
         return;
       }
       if (syncWarnedConfig) { syncWarnedConfig = ""; showSyncWarn(""); }
+      joinRoomWasEmpty = false; // ライブの状態が届いた = 部屋は生きている。以後の保持分も通常どおり受ける
       // Name announcement: each terminal only ever sends its OWN name, tagged
       // with its own player number. Merge it so that player shows by name
       // instead of just P-number; an empty name clears back to the number.
@@ -13344,7 +13384,12 @@
         syncAwaitFirst = true;
         var awaitToken = ++syncAwaitToken;
         setTimeout(function () {
-          if (syncAwaitFirst && syncAwaitToken === awaitToken) { syncAwaitFirst = false; publishState(); }
+          if (syncAwaitFirst && syncAwaitToken === awaitToken) {
+            syncAwaitFirst = false; publishState();
+            // 自分の新しい状態 (保持付き) を送った時点で、空だった
+            // 部屋の残骸は上書きされて消えている。以後は通常受信。
+            joinRoomWasEmpty = false;
+          }
         }, 1200);
       });
       client.on("message", onSyncMessage);
@@ -13720,8 +13765,10 @@
       resetEquipUnlockPopup();
       hideM13RedOnlyPopup();
       var dvBack = $("dangerVignette"); if (dvBack) dvBack.classList.remove("on");
+      destroyRoomIfLast(); // 最後の1人なら部屋を壊す (保持状態を消して初期状態に戻す)
       publishLeave(); // 退室を即通知して席を空ける (切断前に送る)
       syncDisconnect(); setSyncStatus("未接続");
+      joinRoomWasEmpty = false;
       myClaimAt = 0;
       $("playView").classList.add("hidden");
       $("setupView").classList.remove("hidden");
@@ -13890,6 +13937,7 @@
         setup.code = s0;
         myClaimAt = Date.now();
         setup.me = 0;
+        joinRoomWasEmpty = true; // 生まれたばかりの部屋: 保持状態が万一あっても残骸として扱う
         saveSetupChoice();
         startGameNow(false);
         return;
@@ -13907,7 +13955,7 @@
       startRosterWatch();
       publishWatchProbe();
       setTimeout(function () {
-        claimSlot(function (slot) {
+        var finishClaim = function (slot) {
           claimBusy = false;
           if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
           if (slot < 0) {
@@ -13918,7 +13966,36 @@
           saveSetupChoice();
           startGameNow(false);
           showInviteToast("あなたは " + (slot + 1) + "P です");
-        });
+        };
+        // 部屋の空き状況を確定する (ロスターはライブの presence /
+        // 状態だけで組み立てられ、保持メッセージでは埋まらない)。
+        // 誰もいなければ、残っている保持状態は前回の残骸として
+        // 受け取らない (幽霊部屋の破壊: onSyncMessage 参照)。
+        joinRoomWasEmpty = Object.keys(rosterOccupants()).length === 0;
+        /* 席の取り戻し (増殖バグ修正): この端末が同じコード・
+           同じ人数の部屋で前に座っていた席が、別の端末に
+           取られていなければ、その席にそのまま復帰する。
+           リロード前の自分の席がロスターに残っていても、
+           送信者IDが同じなので「自分の席」として扱われ、
+           新しいプレイヤーとして増えることはない。確保時刻
+           (claimAt) も元の値を引き継ぐ。短い競合窓で他の
+           入室者に負けたら、通常の claim にフォールバックする。 */
+        var seatRec = loadSeatRecord();
+        if (seatRec && seatRec.code === setup.code && seatRec.players === setup.players &&
+            typeof seatRec.me === "number" && seatRec.me >= 0 && seatRec.me < setup.players) {
+          var occSeat = rosterOccupants()[seatRec.me];
+          if (!occSeat || occSeat.sender === syncSenderId) {
+            myClaimAt = (typeof seatRec.claimAt === "number" && seatRec.claimAt > 0) ? seatRec.claimAt : Date.now();
+            var reclaimAt = myClaimAt, reclaimSlot = seatRec.me;
+            publishClaim(reclaimSlot);
+            setTimeout(function () {
+              if (claimLoses(reclaimSlot, reclaimAt)) { claimSlot(finishClaim); return; }
+              finishClaim(reclaimSlot);
+            }, 350);
+            return;
+          }
+        }
+        claimSlot(finishClaim);
       }, watchConnected ? 400 : 1000);
     }
 
@@ -13969,6 +14046,8 @@
       if (nmStart && (nmStart.value || "").trim()) setup.myName = nmStart.value.slice(0, 12);
       saveMyName();
       saveSetupChoice();
+      saveSeatRecord(); // 確定した席を端末に記録 (リロード後の再入室で同じ席に復帰するため)
+      if (keepJump) joinRoomWasEmpty = false; // ミッションジャンプは部屋が生きている前提の移動
       setup.captain = randomCaptain(setup.code, setup.players);
       activeAttempt = 1; // セットアップからの開始は常に挑戦1回目から
       // セットアップ画面の監視接続が集めたロスターの名前を引き継ぐ:
