@@ -2246,6 +2246,14 @@
          参照): 公開チップはブロックの中に収まり、上の人の
          台座に隠れない。 */
       #otherPlayers .other-player { padding: 0; }
+      /* プレイヤーごとの背景色帯 (2026-12-30 本人の提案画像から採取した色):
+         自分→相手の表示順に帯の色を変えて視認性を上げる */
+      #myHandPanel { background: #121f36; }
+      #otherPlayers .other-player:nth-child(1) { background: #1e2f49; }
+      #otherPlayers .other-player:nth-child(2) { background: #101c30; }
+      #otherPlayers .other-player:nth-child(3) { background: #0f1a2d; }
+      #otherPlayers .other-player:nth-child(4) { background: #1e2f49; }
+      #otherPlayers .other-player:nth-child(5) { background: #101c30; }
       /* all players now share ONE panel (my hand + everyone else),
          so the first other player also gets the horizontal rule
          that used to only separate other players from each other —
@@ -3455,7 +3463,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:19</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:23</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
