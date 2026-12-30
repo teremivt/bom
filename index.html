@@ -587,6 +587,7 @@
       .m29-cap { font-size: .85rem; font-weight: 700; margin-top: 2px; }
       .m29-hr { border: none; border-top: 2.5px solid rgba(143, 163, 189, .55); margin: 10px 0 2px; }
       .nc-imgs .is-sel img { box-shadow: 0 0 0 3px #ffd83d, 0 0 22px 8px rgba(255, 216, 61, .75); }
+      .nc-imgs .is-open img { outline: 3px solid var(--red); outline-offset: -1px; box-shadow: 0 0 14px rgba(255, 59, 74, .55); }
       .nc-face-img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; }
       .ms-card.nc-stack { padding: 0; overflow: hidden; background: none; border: none; }
       .ms-card.nc-stack::before, .ms-card.nc-stack::after { display: none; }
@@ -1087,9 +1088,9 @@
         opacity: 0; visibility: hidden; pointer-events: none;
         transition: opacity .18s ease, transform .18s ease, visibility .18s;
       }
-      #ncOpenPopup { width: fit-content; max-width: calc(100vw - 28px); text-align: center; padding: 12px 20px; }
-      #ncOpenPopup .m22-pass-row { justify-content: center; gap: 8px; margin-top: 8px; }
-      #ncOpenPopup .btn { flex: 0 0 auto; width: auto; min-width: 84px; }
+      #ncOpenPopup, #ncPassPopup { width: fit-content; max-width: calc(100vw - 28px); text-align: center; padding: 12px 20px; }
+      #ncOpenPopup .m22-pass-row, #ncPassPopup .m22-pass-row { justify-content: center; gap: 8px; margin-top: 8px; }
+      #ncOpenPopup .btn, #ncPassPopup .btn { flex: 0 0 auto; width: auto; min-width: 84px; }
       .m22-pass-popup.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); pointer-events: auto; }
       .m22-pass-popup .m22-pass-text { display: block; font-size: .95rem; font-weight: 800; line-height: 1.55; }
       .m22-pass-popup .m22-pass-row { display: flex; flex-wrap: nowrap; gap: 4px; margin-top: 10px; }
@@ -3524,7 +3525,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:26</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:28</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3978,6 +3979,13 @@
       <div class="m22-pass-row">
         <button type="button" class="btn primary" id="ncOpenYes">はい</button>
         <button type="button" class="btn" id="ncOpenNo">いいえ</button>
+      </div>
+    </div>
+    <div class="m22-pass-popup" id="ncPassPopup" role="alert" aria-hidden="true">
+      <span class="m22-pass-text" id="ncPassText"></span>
+      <div class="m22-pass-row">
+        <button type="button" class="btn primary" id="ncPassYes">はい</button>
+        <button type="button" class="btn" id="ncPassNo">いいえ</button>
       </div>
     </div>
     <div class="m22-pass-popup" id="m27Popup" role="alert" aria-hidden="true">
@@ -9383,6 +9391,22 @@
       if (yes) yes.onclick = function () { handleMsAction("m29OpenCard", null); };
       if (no) no.onclick = function () { ncOpenDismissedKey = selKey; pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); };
     }
+    var ncPassIdx = null;
+    function updateNcPassPopup() {
+      var pop = $("ncPassPopup");
+      if (!pop) return;
+      var ms = play && play.ms;
+      var pv = $("playView");
+      var ok = setup.mission === "M29" && game && play && ms && !play.outcome && ncPassIdx !== null && (ms.ncOpen || {})[setup.me + "-" + ncPassIdx] && (ms.ncHands[setup.me] || [])[ncPassIdx] !== undefined && pv && !pv.classList.contains("hidden");
+      if (!ok) { pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); return; }
+      var recv = (setup.me - 1 + setup.players) % setup.players;
+      var tx = $("ncPassText");
+      if (tx) tx.textContent = playerLabel(recv) + "に渡しますか？";
+      pop.classList.add("show"); pop.setAttribute("aria-hidden", "false");
+      var yes = $("ncPassYes"), no = $("ncPassNo");
+      if (yes) yes.onclick = function () { handleMsAction("m29PassCard", ncPassIdx); };
+      if (no) no.onclick = function () { ncPassIdx = null; pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); };
+    }
     function updateM22PassPopup(prog) {
       var pop = $("m22PassPopup");
       if (!pop) return;
@@ -9711,6 +9735,7 @@
       updateM13RedOnlyPopup();
       updateM22PassPopup(progTop);
       updateNcOpenPopup();
+      updateNcPassPopup();
       updateM27Popup(progTop);
       // progress() again would rescan every tile for the identical
       // result — nothing between here and progTop mutates tile state.
@@ -10761,8 +10786,10 @@
         h += "</div><div class='m29-groups'>";
         h += "<div class='m29-group'><div class='nc-imgs m29-cards'>";
         (ms.ncHands[setup.me] || []).forEach(function (v, ixMe) {
+          var openMe2 = !!((ms.ncOpen || {})[setup.me + "-" + ixMe]);
           var selMe = !!(ms.ncSel && ms.ncSel.p === setup.me && ms.ncSel.i === ixMe);
-          h += "<span class='nc-tap" + (selMe ? " is-sel" : "") + "' data-ms='m29SelCard' data-arg='" + ixMe + "'>" + ncImgHtml(v, "", (prog.blue[v] || 0) >= 4) + "</span>";
+          if (openMe2) h += "<span class='nc-tap is-open' data-ms='m29PassTap' data-arg='" + ixMe + "'>" + ncImgHtml(v, "", (prog.blue[v] || 0) >= 4) + "</span>";
+          else h += "<span class='nc-tap" + (selMe ? " is-sel" : "") + "' data-ms='m29SelCard' data-arg='" + ixMe + "'>" + ncImgHtml(v, "", (prog.blue[v] || 0) >= 4) + "</span>";
         });
         h += "</div><div class='m29-cap'>" + escHtml(playerLabel(setup.me)) + " <span class='badge blue'>あなた</span></div></div>";
         for (var p29 = 0; p29 < setup.players; p29++) {
@@ -10770,7 +10797,7 @@
           h += "<div class='m29-group'><div class='nc-imgs m29-cards'>";
           (ms.ncHands[p29] || []).forEach(function (v29b, ix29b) {
             var selO = !!(ms.ncSel && ms.ncSel.p === p29 && ms.ncSel.i === ix29b);
-            if ((ms.ncOpen || {})[p29 + "-" + ix29b]) h += ncImgHtml(v29b, "", false);
+            if ((ms.ncOpen || {})[p29 + "-" + ix29b]) h += "<span class='nc-tap is-open'>" + ncImgHtml(v29b, "", false) + "</span>";
             else h += "<span class='nc-tap" + (selO ? " is-sel" : "") + "'>" + ncBackHtml("") + "</span>";
           });
           h += "</div><div class='m29-cap'>" + escHtml(playerLabel(p29)) + "</div></div>";
@@ -11701,6 +11728,37 @@
       }
       if (action === "m29SelOff") {
         updateMs(function (ms) { ms.ncSel = null; });
+        return;
+      }
+      if (action === "m29PassTap") {
+        ncPassIdx = parseInt(arg, 10);
+        updateNcPassPopup();
+        return;
+      }
+      if (action === "m29PassCard") {
+        var ixPass29 = parseInt(arg, 10);
+        ncPassIdx = null;
+        updateMs(function (ms) {
+          var key29 = setup.me + "-" + ixPass29;
+          if (!(ms.ncOpen || {})[key29]) return;
+          var hand29 = ms.ncHands[setup.me] || [];
+          if (ixPass29 >= hand29.length) return;
+          var vPass29 = hand29.splice(ixPass29, 1)[0];
+          var recv29 = (setup.me - 1 + setup.players) % setup.players;
+          if (!ms.ncHands[recv29]) ms.ncHands[recv29] = [];
+          ms.ncHands[recv29].push(vPass29);
+          var no29 = {};
+          Object.keys(ms.ncOpen || {}).forEach(function (k29) {
+            var pt29 = k29.split("-"); var pp29 = +pt29[0], ii29 = +pt29[1];
+            if (pp29 === setup.me) { if (ii29 === ixPass29) return; if (ii29 > ixPass29) ii29 -= 1; }
+            no29[pp29 + "-" + ii29] = true;
+          });
+          ms.ncOpen = no29;
+          if (ms.ncSel && ms.ncSel.p === setup.me) {
+            if (ms.ncSel.i === ixPass29) ms.ncSel = null;
+            else if (ms.ncSel.i > ixPass29) ms.ncSel = { p: setup.me, i: ms.ncSel.i - 1 };
+          }
+        });
         return;
       }
       if (action === "m29Put") {
