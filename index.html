@@ -3525,7 +3525,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:01</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:04</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10887,16 +10887,6 @@
         } else {
           var cut30 = prog.blue[cur30] || 0;
           var key30 = "M30-" + idx30;
-          var pile30 = "";
-          var pileVals30 = deck30.slice(0, Math.max(0, flipped30 - 1));
-          if (pileVals30.length) {
-            var layers30 = "";
-            pileVals30.forEach(function (pv30, ix30) {
-              var offp30 = (ix30 * 1.1).toFixed(1);
-              layers30 += "<img class='nc-pile-img' style='transform: translate(" + offp30 + "px, " + offp30 + "px); z-index:" + (ix30 + 1) + ";' src='" + NC_IMG[pv30] + "' alt='' />";
-            });
-            pile30 = "<span class='m11-pile'>" + layers30 + "<span class='m11-deck-count'>" + pileVals30.length + "枚</span></span>";
-          }
           if (!ncRevealStart[key30]) ncRevealStart[key30] = Date.now();
           var el30 = Date.now() - ncRevealStart[key30];
           var anim30 = el30 < 1200;
@@ -10911,7 +10901,6 @@
           h = "<div class='m11-row'><div class='m11-stage" + (anim30 ? " m11-animating" : "") + "'>" +
             stackBtn30 +
             "<div class='m11-land'><div class='nc-imgs'>" + ncImgHtml(cur30, null, cut30 >= 4, "land") + "</div></div>" +
-            pile30 +
             fly30 +
             "</div></div>";
         }
