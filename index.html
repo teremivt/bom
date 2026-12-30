@@ -3496,7 +3496,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:07</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:08</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3946,10 +3946,10 @@
          隊長から時計回り順に1つずつ選ぶ。全員が選んだら消える。
          中身は updateM27Popup() が毎回の描画で組み直す。 -->
     <div class="m22-pass-popup" id="m27Popup" role="alert" aria-hidden="true">
-      <span class="m22-pass-text">引かれたチップを、隊長から時計回り順に1つずつ選ぶ。</span>
+      <span class="m22-pass-text">隊長から順に1つずつ選ぶ。</span>
       <div class="m22-pass-row" id="m27Row"></div>
       <span class="m22-pass-status" id="m27Status"></span>
-      <span class="m22-pass-status">選んだトークンは手札の外側に正しく置いてください（その数値のコードを持っていない場合は手札の脇に置く）。自分の分の値のコードは「公開」でチップを置けます。</span>
+      <span class="m22-pass-status">その数値のコードを持っていない場合は名前の横に置く。</span>
     </div>
 
     <!-- ================= SHEET ================= -->
@@ -10644,13 +10644,13 @@
           h = "<p class='m11-note m17-note m21-note'><span>黄コード2本を切断したらチップを配ります。</span><span>このミッションではフツーノ探知機がありません。</span><span>装備7（非常電池）が出現しません。</span></p>";
         } else {
           var myPick27 = (ms.m27Picks || {})[setup.me];
-          h = "<p class='m11-note m17-note m21-note'><span>引かれたチップを、隊長から時計回り順に1つずつ選ぶ。</span>" + (myPick27 !== undefined ? "<span>あなたの選択：" + (myPick27 === "Y" ? "黄" : "値 " + myPick27) + "。</span>" : "") + "</p><div class='m27-cells'>";
+          h = "<p class='m11-note m17-note m21-note'><span>隊長から順に1つずつ選ぶ。</span>" + (myPick27 !== undefined ? "<span>あなたの選択：" + (myPick27 === "Y" ? "黄" : "値 " + myPick27) + "。</span>" : "") + "</p><div class='m27-cells'>";
           (ms.m27Pool || []).forEach(function (v) {
             var takenBy = -1;
             Object.keys(ms.m27Picks).forEach(function (k) { if (ms.m27Picks[k] === v) takenBy = parseInt(k, 10); });
             h += "<span class='m27-cell'>" + chipImgHtml(v) + "<span>" + (takenBy === -1 ? "未選択" : escHtml(playerLabel(takenBy))) + "</span></span>";
           });
-          h += "</div><p class='m11-note m17-note m21-note'><span>選んだトークンは手札の外側に正しく置いてください（その数値のコードを持っていない場合は手札の脇に置く）。</span><span>自分の分の値のコードは「公開」でチップを置けます。</span></p>";
+          h += "</div><p class='m11-note m17-note m21-note'><span>その数値のコードを持っていない場合は名前の横に置く。</span></p>";
         }
       } else if (id === "M28") {
         h = "<p class='m11-note m17-note m21-note'><span>ラジネス隊長は " + escHtml(playerLabel(sup.lazy)) + "（隊長）" + (sup.lazy === setup.me ? "＝あなた" : "") + " です。</span><span style='color:var(--red);'>ラジネス隊長は装備カード・探知機を使えません。</span><span>ラジネス隊長が2人での切断に失敗してもミス+1だけです（ミスが上限に達したら自動で爆発します）。</span><span>装備2（イレカエレシーバー）と装備8（なんでもレーダー）の効果には参加できます。</span></p>";
