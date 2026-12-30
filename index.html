@@ -3493,7 +3493,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:01</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:03</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10577,7 +10577,7 @@
         // 同じ span の中に続けた (2026-12-26 本人の指示)。
       } else if (id === "M27") {
         if (!ms.m27Done) {
-          h = "<p class='m11-note m17-note m21-note'><span>黄コード2本の切断でトークンを引く（現在 " + prog.yellowCut + " / 2 本）。</span><span>このミッションでは隊長だけを決め、キャラクターカードは配りません（全員フツーノ探知機を持っていません）。</span><span>装備7（非常電池）は配布時に自動で別のカードに差し替えられています。</span>" + (setup.players === 2 ? "<span>2人ゲームでは準備中、隊長はチップを置きません。</span>" : "") + "<span>最初の2本の黄コードが切断されたらすぐに、代表者がトークンを引きます。</span></p>" +
+          h = "<p class='m11-note m17-note m21-note'><span>黄コード2本を切断したらチップを配ります。</span><span>このミッションではフツーノ探知機がありません。</span><span>装備7（非常電池）が出現しません。</span></p>" +
             "<div class='ms-row'>" + msBtn("m27Trigger", null, "チップを人数分引く", "primary") + "</div>";
         } else {
           var myPick27 = (ms.m27Picks || {})[setup.me];
