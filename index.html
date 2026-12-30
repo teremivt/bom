@@ -14375,5 +14375,12 @@
       setTimeout(function () { showInviteToast("招待リンクのコードを読み込みました"); }, 350);
     }
     </script>
+    <script>
+    window.addEventListener("error", function (e) {
+      var d = document.getElementById("errOverlay");
+      if (!d) { d = document.createElement("div"); d.id = "errOverlay"; d.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:9999;background:#a00;color:#fff;font-size:13px;padding:8px;white-space:pre-wrap;"; document.body.appendChild(d); }
+      d.textContent = "ERROR: " + (e.message || "") + " @ " + (e.filename || "") + ":" + (e.lineno || "") + "\n" + ((e.error && e.error.stack) || "");
+    });
+    </script>
   </body>
 </html>
