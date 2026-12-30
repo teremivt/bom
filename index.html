@@ -3510,7 +3510,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 15:35</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 15:44</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10713,23 +10713,7 @@
         var turnP29 = play.turn;
         var src29 = (turnP29 - 1 + setup.players) % setup.players;
         var cur29 = !ms.ncTable ? 0 : !ms.ncTable.revealed ? 1 : 3;
-        h = msStatusHtml([
-          ["手番", escHtml(playerLabel(turnP29)) + (turnP29 === setup.me ? "（あなた）" : "")],
-          ["カードを出す人", "右隣の " + escHtml(playerLabel(src29))],
-          ["テーブル", !ms.ncTable ? "カードなし" : !ms.ncTable.revealed ? "隠しカードあり" : "公開済み：値 " + ms.ncTable.value]
-        ]);
-        h += msStepsHtml([
-          "右隣（" + escHtml(playerLabel(src29)) + "）が自分の数値カード1枚を裏向きで出す（右隣がカードを持っていない場合は、その右隣が代わりに出す）",
-          escHtml(playerLabel(turnP29)) + " が手番を行う",
-          "カードを表向きにする（手番プレイヤーがその数値のコードを切断していた場合、起爆ダイヤルが1スペース進む）",
-          "手番プレイヤーがその数値カードを得る"
-        ], cur29);
-        h += "<div class='ms-row'>";
-        if (!ms.ncTable) h += msBtn("m29Put", null, "① 右隣がカードを出す", "primary");
-        else if (!ms.ncTable.revealed) h += "<span class='ms-big'>テーブルに隠しカードあり" + ((ms.ncTable.from !== undefined ? ms.ncTable.from : src29) === setup.me ? "（あなたが出した " + ms.ncTable.value + "）" : "") + "</span>" + msBtn("m29Reveal", null, "③ 公開する", "primary");
-        else h += "<span class='ms-big'>公開された値：" + ms.ncTable.value + "</span>" + msBtn("m29Take", null, "④ 手札に加える", "primary");
-        h += "</div>";
-        h += "<p>自分の数値カード手札：</p><div class='ms-cards'>";
+        h = "<div class='ms-cards'>";
         h += "</div><div class='nc-imgs'>";
         (ms.ncHands[setup.me] || []).forEach(function (v) { h += ncImgHtml(v, (prog.blue[v] || 0) >= 4 ? "切断済み" : "手札", (prog.blue[v] || 0) >= 4); });
         h += "</div><div class='ms-row'>";
