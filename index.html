@@ -2354,6 +2354,8 @@
       #myStands { grid-area: 1 / 1; }
       #otherPlayers { grid-area: 2 / 1; }
       #otherPlayers .other-player { display: grid; }
+      #otherPlayers .other-player.is-turn { background: linear-gradient(180deg, rgba(255, 209, 102, .08), rgba(255, 209, 102, .02)); box-shadow: inset 0 0 0 1px rgba(255, 209, 102, .30), 0 0 18px rgba(255, 209, 102, .12); }
+      #myHandPanel.is-turn { box-shadow: var(--shadow), 0 0 22px rgba(255, 209, 102, .16), inset 0 0 0 1px rgba(255, 209, 102, .32); }
       #otherPlayers .player-head {
         grid-area: 1 / 1; align-self: end; z-index: 6;
         justify-content: flex-start; align-content: center;
@@ -3504,7 +3506,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 15:11</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 15:17</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9692,6 +9694,7 @@
       prevTileAnimState = curTileAnim;
       checkEquipUnlocks(prog);
       // my hand
+      $("myHandPanel").classList.toggle("is-turn", !!play && play.turn === setup.me);
       $("myBadge").textContent = "自分の手札";
       $("myNameDisplay").textContent = playerLabel(setup.me);
       // M14 only: the captain badge reads 新人 and takes the
@@ -9751,6 +9754,7 @@
       for (var step = 1; step < setup.players; step++) {
         var p = (setup.me + step) % setup.players;
         var block = document.createElement("div"); block.className = "other-player";
+        if (p === play.turn) block.classList.add("is-turn");
         var head = document.createElement("div"); head.className = "player-head";
         if (p === play.turn) { var bt = document.createElement("span"); bt.className = "badge turn-now"; bt.textContent = "この人の番"; head.appendChild(bt); }
         // Free turn order (M10/M45): 手番は「チョキン！」と
