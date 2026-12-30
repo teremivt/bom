@@ -3504,7 +3504,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:54</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 14:02</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9434,31 +9434,8 @@
           if (bn27) bn27.classList.add("no-close");
         }
       } else if (bn27) bn27.classList.remove("no-close");
-      var pickedCount = Object.keys(picks).length;
-      if (pickedCount >= (ms.m27Pool || []).length) { pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); return; }
-      if (picks[setup.me] !== undefined) { pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); return; }
-      var order = m27Order();
-      var turnP = order[pickedCount];
-      var canPick = picks[setup.me] === undefined;
-      var row = $("m27Row");
-      if (row) {
-        var rh = "";
-        (ms.m27Pool || []).forEach(function (v) {
-          var takenBy = -1;
-          Object.keys(picks).forEach(function (k) { if (picks[k] === v) takenBy = parseInt(k, 10); });
-          if (takenBy !== -1) rh += m27ChipSpan(v);
-          else if (canPick) rh += m22PickChipHtml(v, "m27Pick", false);
-          else rh += m27ChipSpan(v).replace("is-taken", "is-wait");
-        });
-        row.innerHTML = rh;
-        row.querySelectorAll("[data-ms]").forEach(function (btn) {
-          btn.addEventListener("click", function () { handleMsAction(btn.getAttribute("data-ms"), btn.getAttribute("data-arg")); });
-        });
-      }
-      var tx27 = $("m27Text");
-      if (tx27) tx27.textContent = playerLabel(turnP) + "はチップを1つ選択してください。";
-      pop.classList.add("show");
-      pop.setAttribute("aria-hidden", "false");
+      pop.classList.remove("show");
+      pop.setAttribute("aria-hidden", "true");
     }
     function renderPlay() {
       updateGameLog();
@@ -10703,7 +10680,24 @@
         // 「ドッチカアタ・レイは出現しません。」として
         // 同じ span の中に続けた (2026-12-26 本人の指示)。
       } else if (id === "M27") {
-        h = "<p class='m11-note m17-note m21-note'><span>黄コード2本を切断したらチップを配ります。</span><span>フツーノ探知機なし。装備7（非常電池）は出現しません。</span></p>";
+        var picks27p = ms.m27Picks || {};
+        var pool27p = ms.m27Pool || [];
+        if (!ms.m27Done || Object.keys(picks27p).length >= pool27p.length) {
+          h = "<p class='m11-note m17-note m21-note'><span>黄コード2本を切断したらチップを配ります。</span><span>フツーノ探知機なし。装備7（非常電池）は出現しません。</span></p>";
+        } else {
+          var order27p = m27Order();
+          var turnP27p = order27p[Object.keys(picks27p).length];
+          var canPick27p = picks27p[setup.me] === undefined;
+          var chips27p = "";
+          pool27p.forEach(function (v) {
+            var takenBy = -1;
+            Object.keys(picks27p).forEach(function (k) { if (picks27p[k] === v) takenBy = parseInt(k, 10); });
+            if (takenBy !== -1) chips27p += m27ChipSpan(v);
+            else if (canPick27p) chips27p += m22PickChipHtml(v, "m27Pick", false);
+            else chips27p += m27ChipSpan(v).replace("is-taken", "is-wait");
+          });
+          h = "<p class='m11-note m17-note m21-note'><span>" + escHtml(playerLabel(turnP27p)) + "はチップを1つ選択してください。</span></p><div class='ms-row' style='justify-content:center;'>" + chips27p + "</div>";
+        }
       } else if (id === "M28") {
         h = "<p class='m11-note m17-note m21-note'><span>ラジネス隊長（" + escHtml(playerLabel(sup.lazy)) + "）は装備カードを使えません。</span><span style='color:var(--red);'>ラジネス隊長が切断に失敗したら即爆発。</span><span>ラジネス隊長に使えるカードは、イレカエレシーバーとなんでもレーダーのみ。</span></p>";
         if (sup.lazy === setup.me) h += "<p class='m11-note m17-note m21-note'><span>あなたがラジネス隊長です。あなたの画面では装備カードとフツーノ探知機の使用ボタンが押せなくなっています。</span></p>";
