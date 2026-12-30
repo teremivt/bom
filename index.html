@@ -3467,7 +3467,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:54</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:56</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -5908,6 +5908,11 @@
       // 出ないミッションでは解放できなくなるため混ぜない。
       if (hzDeckApplies() && equip.length && yellowInfo.used.length >= 2) {
         var hzPos = Math.floor(makeRng(seedStr + "|HZDECK")() * (cfg.blueMax + 1));
+        if (setup.mission === "M12") {
+          // M12 ではヒミツ底は必ず1枚選ばれる (本人の指示
+          // 2026-12-30): 配られた装備の中から抽選で1枠。
+          hzPos = Math.floor(makeRng(seedStr + "|HZM12")() * equip.length);
+        }
         if (hzPos < equip.length) {
           support.hzSlot = hzPos;
           equip[hzPos].hz = true;
