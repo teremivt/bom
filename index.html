@@ -585,6 +585,7 @@
       .m29-group { display: flex; flex-direction: column; align-items: center; }
       .nc-imgs.m29-cards { margin: 0; }
       .m29-cap { font-size: .85rem; font-weight: 700; margin-top: 2px; }
+      .m29-hr { border: none; border-top: 1px solid rgba(143, 163, 189, .35); margin: 10px 0 2px; }
       .nc-imgs .is-sel img { box-shadow: 0 0 0 3px #ffd83d, 0 0 22px 8px rgba(255, 216, 61, .75); }
       .nc-face-img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; }
       .ms-card.nc-stack { padding: 0; overflow: hidden; background: none; border: none; }
@@ -3523,7 +3524,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:19</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:21</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10753,7 +10754,7 @@
         var nextP29 = turnP29;
         for (var nx29 = 1; nx29 <= setup.players; nx29++) { var cand29 = (turnP29 + nx29) % setup.players; if (playerRemaining(cand29) > 0 || nx29 === setup.players) { nextP29 = cand29; break; } }
         var turnName29 = escHtml(playerLabel(turnP29));
-        var nextName29 = escHtml(playerLabel(nextP29));
+        var nextName29 = escHtml(playerLabel(nextP29)) + "(次の人)";
         var rest29 = (ms.ncDeckRest || []).length;
         h = "<div class='m29-board'><div class='m29-deckcell'>";
         if (rest29 > 0) h += "<figure><span class='m11-deck-stack'>" + ncDeckStackHtml(rest29) + "<span class='m11-deck-count'>" + rest29 + "枚</span></span><figcaption>山札</figcaption></figure>";
@@ -10774,7 +10775,7 @@
           });
           h += "</div><div class='m29-cap'>" + escHtml(playerLabel(p29)) + "</div></div>";
         }
-        h += "</div></div><p class='m11-note m17-note m21-note'><span>１．" + nextName29 + "は、数値カードを手札から1枚選ぶ。(公開はしない)</span><span>２．" + turnName29 + "が手番を行ったあと、光っているカードを公開する。" + turnName29 + "が、その数値を切断していたら、ミス+1。</span><span>４．" + turnName29 + "は、その数値カードを手札に加える。</span><span>同じ数値のコードが4本切断されたら、その数値カードを捨て札にする。</span><span>数値カードが1枚になった人は、山札から1枚引く。</span><span>切断すべきコードの数値が1つになった場合、最後の数値カードを捨て札にする。</span><span>装備を使って複数コードを指した場合、切断されたほうが、公開された数値カードと同じだった場合ミス+1。</span></p>";
+        h += "</div></div><hr class='m29-hr'><p class='m11-note m17-note m21-note'><span>１．" + nextName29 + "は、数値カードを手札から1枚選ぶ。(公開はしない)</span><span>２．" + turnName29 + "が手番を行ったあと、光っているカードを公開する。" + turnName29 + "が、その数値を切断していたら、ミス+1。</span><span>４．" + turnName29 + "は、その数値カードを手札に加える。</span><span>同じ数値のコードが4本切断されたら、その数値カードを捨て札にする。</span><span>数値カードが1枚になった人は、山札から1枚引く。</span><span>切断すべきコードの数値が1つになった場合、最後の数値カードを捨て札にする。</span><span>装備を使って複数コードを指した場合、切断されたほうが、公開された数値カードと同じだった場合ミス+1。</span></p>";
       } else if (id === "M30") {
         h = "<p class='m11-note m17-note m21-note'><span>音声ミッションです。最初の手番の前に音声ファイル（Mission30.mp3）を再生してください（全員の端末と同期して再生されます）。</span><span>失敗したら、音声ファイルをもう一度再生し、もっとスピードを上げること。</span><span>成功したら、次のボックス「ミッション31-42」のサプライズボックスを開けること。</span></p>";
         
