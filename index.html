@@ -3546,7 +3546,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 18:01</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月31日 1:53</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -13884,6 +13884,12 @@
         }
       }
       play.noRepeat = p; play.turn = p; play.turnSeq = (play.turnSeq || 0) + 1;
+      // 自由手番: 探知機を使った本人が続けて手番を取ると turnSeq が
+      // 進んで選択上限ブーストが切れてしまう (M10 で探知機を使ってから
+      // チョキンすると2本選べなくなる)。使った本人の取得のときだけ
+      // ブーストを今の手番に付け替える。ミッツケル探知機も同じ仕組み。
+      if (play.detectorUsed && play.detectorUsed[p] && typeof play.boostDetTurn === "number" && play.boostDetTurn >= 0) { play.boostDetTurn = play.turnSeq; stampBoost(); }
+      if (typeof play.boostMitsuTurn === "number" && play.boostMitsuTurn === play.turnSeq - 1) { play.boostMitsuTurn = play.turnSeq; stampBoost(); }
       expireIceShield(); // 万能氷の盾は張った手番限り: 手番が移ったら失効
       if (setup.mission === "M45") { var ms45b = ensureMs(); ms45b.ncClaimTurn = play.turnSeq; stampMs(); }
       clearLastCut(); clearSelection(); publishAndRender();
