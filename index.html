@@ -584,6 +584,10 @@
       .nc-pile-img { position: absolute; left: 0; top: 0; width: 102px; border-radius: 8px; display: block; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
       .m11-pile .m11-deck-count { position: absolute; right: -8px; bottom: -10px; z-index: 30; }
       .m27-cells { display: flex; gap: 12px; flex-wrap: wrap; margin: 2px 0 10px; }
+      #m27Popup .m22-pass-row { justify-content: center; }
+      #m27Popup .pick-chip { flex: 0 0 auto; width: 46px; height: 54px; padding: 14px 4px 6px; font-size: 1.15rem; }
+      #m27Popup .pick-chip .tk-sq { width: 19px; height: 19px; }
+      .blocked-note.no-close .bn-close { display: none; }
       .m27-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .68rem; font-weight: 700; color: #c8d6e8; }
       .pick-chip.is-taken { opacity: .35; }
       .audio-vol { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; white-space: nowrap; }
@@ -3497,7 +3501,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:35</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:40</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3947,10 +3951,8 @@
          隊長から時計回り順に1つずつ選ぶ。全員が選んだら消える。
          中身は updateM27Popup() が毎回の描画で組み直す。 -->
     <div class="m22-pass-popup" id="m27Popup" role="alert" aria-hidden="true">
-      <span class="m22-pass-text">隊長から順に1つずつ選ぶ。</span>
+      <span class="m22-pass-text" id="m27Text"></span>
       <div class="m22-pass-row" id="m27Row"></div>
-      <span class="m22-pass-status" id="m27Status"></span>
-      <span class="m22-pass-status">その数値のコードを持っていない場合は名前の横に置く。</span>
     </div>
 
     <!-- ================= SHEET ================= -->
@@ -9368,6 +9370,16 @@
       if (v === "Y") return "<span class='chip m22-chip yel'><span class='tk-shadow'></span><span class='tk-sq'></span></span>";
       return "<span class='chip m22-chip" + (v === 6 || v === 9 ? " u" : "") + "'><span class='tk-shadow'></span><span class='tk-num'>" + v + "</span></span>";
     }
+    var m27RevealDemand = null; // {v, base}: 自分への「公開してください」要求 (端末ローカルのみ)
+    function m27RevealedCount(v) {
+      var n = 0;
+      myStands().forEach(function (x) { x.st.tiles.forEach(function (t) {
+        var match = v === "Y" ? t.type === "yellow" : (t.type === "blue" && t.value === v);
+        var o = (play.own || {})[t.id];
+        if (match && o && o.info) n++;
+      }); });
+      return n;
+    }
     function m27ChipSpan(v) {
       if (v === "Y") return "<span class='pick-chip yel is-taken'><span class='tk-shadow'></span><span class='tk-sq'></span></span>";
       return "<span class='pick-chip is-taken" + (v === 6 || v === 9 ? " u" : "") + "'><span class='tk-shadow'></span><span class='tk-num'>" + v + "</span></span>";
@@ -9389,12 +9401,24 @@
           var tid27 = m22FirstMatchingTileId(setup.me, myPickNow27);
           var own27 = tid27 ? (play.own || {})[tid27] : null;
           if (tid27 && !(own27 && (own27.cut || own27.info))) {
-            showBlockedNote(myPickNow27 === "Y" ? "黄コードを1本公開してください。" : "「" + myPickNow27 + "」のコードを1本公開してください。");
+            m27RevealDemand = { v: myPickNow27, base: m27RevealedCount(myPickNow27) };
           }
         }
       }
+      var bn27 = $("blockedNote");
+      if (m27RevealDemand) {
+        if (m27RevealedCount(m27RevealDemand.v) > m27RevealDemand.base) {
+          m27RevealDemand = null;
+          if (bn27) bn27.classList.remove("no-close");
+          hideBlockedNote();
+        } else {
+          showBlockedNote(m27RevealDemand.v === "Y" ? "黄コードを1本公開してください。" : "「" + m27RevealDemand.v + "」のコードを1本公開してください。");
+          if (bn27) bn27.classList.add("no-close");
+        }
+      } else if (bn27) bn27.classList.remove("no-close");
       var pickedCount = Object.keys(picks).length;
       if (pickedCount >= (ms.m27Pool || []).length) { pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); return; }
+      if (picks[setup.me] !== undefined) { pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); return; }
       var order = m27Order();
       var turnP = order[pickedCount];
       var canPick = picks[setup.me] === undefined;
@@ -9413,12 +9437,8 @@
           btn.addEventListener("click", function () { handleMsAction(btn.getAttribute("data-ms"), btn.getAttribute("data-arg")); });
         });
       }
-      var st = $("m27Status");
-      if (st) {
-        var parts = [];
-        order.forEach(function (pl) { parts.push(playerLabel(pl) + "：" + (picks[pl] !== undefined ? (picks[pl] === "Y" ? "黄" : picks[pl]) : "未選択")); });
-        st.textContent = "今は " + playerLabel(turnP) + " の番です。　" + parts.join("　");
-      }
+      var tx27 = $("m27Text");
+      if (tx27) tx27.textContent = playerLabel(turnP) + "はチップを1つ選択してください。";
       pop.classList.add("show");
       pop.setAttribute("aria-hidden", "false");
     }
@@ -10675,7 +10695,7 @@
             Object.keys(ms.m27Picks).forEach(function (k) { if (ms.m27Picks[k] === v) takenBy = parseInt(k, 10); });
             h += "<span class='m27-cell'>" + m27ChipImgStr(v) + "<span>" + (takenBy === -1 ? "未選択" : escHtml(playerLabel(takenBy))) + "</span></span>";
           });
-          h += "</div><p class='m11-note m17-note m21-note'><span>その数値のコードを持っていない場合は名前の横に置く。</span></p>";
+          h += "</div>";
         }
       } else if (id === "M28") {
         h = "<p class='m11-note m17-note m21-note'><span>ラジネス隊長（" + escHtml(playerLabel(sup.lazy)) + "）は装備カードを使えません。</span><span style='color:var(--red);'>ラジネス隊長が切断に失敗したら即爆発。</span><span>ラジネス隊長に使えるカードは、イレカエレシーバーとなんでもレーダーのみ。</span></p>";
