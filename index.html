@@ -3525,7 +3525,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:47</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:49</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9391,6 +9391,72 @@
       if (yes) yes.onclick = function () { handleMsAction("m29OpenCard", null); };
       if (no) no.onclick = function () { ncOpenDismissedKey = selKey; pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); };
     }
+    function m29Refill1(ms) {
+      var pr = progress();
+      var changed = false;
+      for (var p = 0; p < setup.players; p++) {
+        var hand = ms.ncHands[p] || [];
+        while (hand.length === 1 && (ms.ncDeckRest || []).length) {
+          var nv = ms.ncDeckRest.shift();
+          changed = true;
+          if ((pr.blue[nv] || 0) >= 4) continue;
+          hand.push(nv);
+        }
+        ms.ncHands[p] = hand;
+      }
+      return changed;
+    }
+    function m29DropValues(ms, dropSet) {
+      var changed = false;
+      if (ms.ncDeckRest && ms.ncDeckRest.length) {
+        var keptD = ms.ncDeckRest.filter(function (v) { return !dropSet[v]; });
+        if (keptD.length !== ms.ncDeckRest.length) { ms.ncDeckRest = keptD; changed = true; }
+      }
+      if (ms.ncHands) {
+        var open = ms.ncOpen || {};
+        var newOpen = {};
+        for (var p = 0; p < setup.players; p++) {
+          var hand = ms.ncHands[p] || [];
+          var kept = [], map = {};
+          hand.forEach(function (v, ix) {
+            if (dropSet[v]) return;
+            map[ix] = kept.length; kept.push(v);
+          });
+          if (kept.length !== hand.length) changed = true;
+          ms.ncHands[p] = kept;
+          Object.keys(open).forEach(function (k) {
+            var pt = k.split("-");
+            if (+pt[0] !== p) return;
+            var oi = +pt[1];
+            if (map[oi] !== undefined) newOpen[p + "-" + map[oi]] = true;
+          });
+          if (ms.ncSel && ms.ncSel.p === p) {
+            var so = ms.ncSel.i;
+            if (map[so] === undefined) { ms.ncSel = null; changed = true; }
+            else if (map[so] !== so) { ms.ncSel = { p: p, i: map[so] }; changed = true; }
+          }
+        }
+        ms.ncOpen = newOpen;
+      }
+      return changed;
+    }
+    function m29AutoClean(ms) {
+      if (!ms.ncHands && !ms.ncDeckRest) return false;
+      var pr = progress();
+      var changed = false;
+      var dropFull = {};
+      Object.keys(pr.blue).forEach(function (v) { if ((pr.blue[v] || 0) >= 4) dropFull[v] = true; });
+      if (m29DropValues(ms, dropFull)) changed = true;
+      var totals = {}, remVals = [];
+      if (game) game.stands.forEach(function (st) { st.tiles.forEach(function (t) { if (t.type === "blue") totals[t.value] = (totals[t.value] || 0) + 1; }); });
+      Object.keys(totals).forEach(function (v) { if ((pr.blue[v] || 0) < totals[v]) remVals.push(v); });
+      if (remVals.length === 1) {
+        var dropLast = {}; dropLast[remVals[0]] = true;
+        if (m29DropValues(ms, dropLast)) changed = true;
+      }
+      if (ms.ncHands && m29Refill1(ms)) changed = true;
+      return changed;
+    }
     var ncPassIdx = null;
     function updateNcPassPopup() {
       var pop = $("ncPassPopup");
@@ -11758,6 +11824,7 @@
             if (ms.ncSel.i === ixPass29) ms.ncSel = null;
             else if (ms.ncSel.i > ixPass29) ms.ncSel = { p: setup.me, i: ms.ncSel.i - 1 };
           }
+          m29Refill1(ms);
         });
         return;
       }
@@ -13760,41 +13827,7 @@
       }
       if (setup.mission === "M29") {
         var msA29 = ensureMs();
-        var prA29 = progress();
-        var chA29 = false;
-        if (msA29.ncDeckRest && msA29.ncDeckRest.length) {
-          var keptA29 = msA29.ncDeckRest.filter(function (v) { return (prA29.blue[v] || 0) < 4; });
-          if (keptA29.length !== msA29.ncDeckRest.length) { msA29.ncDeckRest = keptA29; chA29 = true; }
-        }
-        if (msA29.ncHands) {
-          var openA29 = msA29.ncOpen || {};
-          var newOpenA29 = {};
-          for (var hp29 = 0; hp29 < setup.players; hp29++) {
-            var handA29 = msA29.ncHands[hp29] || [];
-            var keptHand29 = [];
-            var mapA29 = {};
-            handA29.forEach(function (v, ix) {
-              if ((prA29.blue[v] || 0) >= 4) return;
-              mapA29[ix] = keptHand29.length;
-              keptHand29.push(v);
-            });
-            if (keptHand29.length !== handA29.length) chA29 = true;
-            msA29.ncHands[hp29] = keptHand29;
-            Object.keys(openA29).forEach(function (k) {
-              var pt = k.split("-");
-              if (+pt[0] !== hp29) return;
-              var oi = +pt[1];
-              if (mapA29[oi] !== undefined) newOpenA29[hp29 + "-" + mapA29[oi]] = true;
-            });
-            if (msA29.ncSel && msA29.ncSel.p === hp29) {
-              var so29 = msA29.ncSel.i;
-              if (mapA29[so29] === undefined) { msA29.ncSel = null; chA29 = true; }
-              else if (mapA29[so29] !== so29) { msA29.ncSel = { p: hp29, i: mapA29[so29] }; chA29 = true; }
-            }
-          }
-          msA29.ncOpen = newOpenA29;
-        }
-        if (chA29) stampMs();
+        if (m29AutoClean(msA29)) stampMs();
       }
       var key = cutPairKey(tile);
       var lc = play.lastCut;
