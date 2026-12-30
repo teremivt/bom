@@ -9416,7 +9416,15 @@
       pop.classList.add("show");
       pop.setAttribute("aria-hidden", "false");
     }
+    setInterval(function () {
+      var d = document.getElementById("diagOverlay");
+      if (!d) { d = document.createElement("div"); d.id = "diagOverlay"; d.style.cssText = "position:fixed;top:0;left:0;z-index:9998;background:#004;color:#fff;font-size:13px;padding:6px;white-space:pre-wrap;"; document.body.appendChild(d); }
+      var txt = "rp=" + (window.__rp || 0) + " done=" + (window.__rpDone || 0) + " sig=" + (window.__sig || "-");
+      try { if (game && play) { var pr = progress(); txt += " yc=" + pr.yellowCut + " m27Done=" + !!(play.ms && play.ms.m27Done) + " pool=" + ((play.ms && play.ms.m27Pool) || []).length; } } catch (e) { txt += " diagerr:" + e.message; }
+      d.textContent = txt;
+    }, 500);
     function renderPlay() {
+      window.__rp = (window.__rp || 0) + 1;
       updateGameLog();
       // 単独解除の「スタンド2台持ち」文は3人プレイのときだけ表示する
       document.querySelectorAll(".solo-stand-3p").forEach(function (el) { el.classList.toggle("hidden", setup.players !== 3); });
@@ -9426,6 +9434,7 @@
       // the END of the body, so state this render itself mutates
       // (M15 unlocks, priority-stuck) is captured post-mutation.
       var renderSig = renderSignature();
+      window.__sig = (renderSig !== null && renderSig === lastRenderSig) ? "SAME" : "DIFF";
       if (renderSig !== null && renderSig === lastRenderSig) return;
       $("stCode").textContent = setup.code;
       var m = missionById(setup.mission);
@@ -10199,6 +10208,7 @@
         }
       }
       fitEquipEffects();
+      window.__rpDone = (window.__rpDone || 0) + 1;
       lastRenderSig = renderSignature();
       applySwapFx();
     }
