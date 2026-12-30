@@ -1095,7 +1095,9 @@
       .m22-pass-popup .pick-chip { flex: 1 1 0; min-width: 0; width: auto; height: 48px; padding: 12px 0 5px; font-size: 1rem; }
       .m22-pass-popup .pick-chip .tk-sq { width: 16px; height: 16px; }
       .m22-pass-popup .m22-pass-status { display: block; margin-top: 10px; font-size: .82rem; font-weight: 700; color: #c8d6e8; line-height: 1.5; }
-      @media (prefers-reduced-motion: reduce) { .m22-pass-popup { transition: none; } }
+      @media (prefers-reduced-motion: reduce) { .m22-pass-popup { transition: none; }
+      #ncOpenPopup { width: fit-content; max-width: calc(100vw - 28px); text-align: center; padding-left: 22px; padding-right: 22px; }
+      #ncOpenPopup .m22-pass-row { justify-content: center; gap: 8px; } }
       /* ---- 入室状況 (roster) slots: DISPLAY ONLY. They reuse the
          player-number seg buttons' look, but they are <span>s —
          not buttons — so there is no press behaviour at all: no
@@ -3520,7 +3522,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:03</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:04</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
