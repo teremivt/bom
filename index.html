@@ -3466,7 +3466,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:46</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:47</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10264,7 +10264,7 @@
         // play.ms が同期され、全員の画面で山札から1枚が飛び
         // 出し、めくれながら右の枠へ移動して文言が出る。
         h = ncDrawHtml("M11", !!ms.m11Drawn, sup.ncSingle, "m11Draw",
-          "<span>" + sup.ncSingle + "の青コードは赤コードとなります。</span><span>解除するには、" + sup.ncSingle + "だけ残った状態で「安全化」をします。</span>");
+          "<span>" + sup.ncSingle + "の青コードは<span style='color:var(--red); display:inline;'>赤コード</span>となります。</span><span>解除するには、" + sup.ncSingle + "だけ残った状態で「安全化」をします。</span>");
       } else if (id === "M12") {
         // M12 は補助パネルなし (数値カードと解放条件は装備
         // カード側の表示で完結する)。h は空のままにして、
