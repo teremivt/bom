@@ -3568,7 +3568,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月31日 4:19</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月31日 4:22</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -8495,7 +8495,8 @@
     }
     /* カラフルモード時のプレート色グループ (1-3/4-6/7-9/10-12) */
     function colorfulClass(tile) {
-      if (!setup.colorful || !tile || tile.type !== "blue" || typeof tile.value !== "number" || isRedLike(tile)) return "";
+      /* カラフルは2人プレイの時だけ。それ以外では絶対に色分けしない */
+      if (setup.players !== 2 || !setup.colorful || !tile || tile.type !== "blue" || typeof tile.value !== "number" || isRedLike(tile)) return "";
       return " cf" + (Math.floor((tile.value - 1) / 3) + 1);
     }
     function equipTileClass(tile, mine) {
