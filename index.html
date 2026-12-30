@@ -3536,7 +3536,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:27</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:29</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10950,7 +10950,7 @@
         var stackBtn30 = "<button type='button' class='m11-deck-btn' data-ms='deckFlip' aria-label='数値カードの山札（裏向き）タップで1枚めくる'>" +
           "<span class='m11-deck-stack'>" + hint30 + ncDeckStackHtml(Math.max(rest30, 1)) + (rest30 > 0 ? "<span class='m11-deck-count'>" + rest30 + "枚</span>" : "") + "</span></button>";
         var chatBtn30 = "<button type='button' class='btn m30-chat-btn' data-ms='m30ChatToggle'>身振り</button>";
-        var keep3Btn30 = "<button type='button' class='btn m30-keep3-btn" + (ms.m30Keep3 ? " primary" : "") + "' data-ms='m30Keep3Toggle'>3</button>";
+        var keep3Btn30 = "<button type='button' class='btn m30-keep3-btn' data-ms='m30Draw3'>3</button>";
         if (cur30 === null) {
           h = "<div class='m11-row'><div class='m30-stage-wrap'><div class='m11-stage'>" + stackBtn30 + "</div><div class='m30-btn-col'>" + chatBtn30 + keep3Btn30 + "</div></div></div>";
         } else {
@@ -10967,9 +10967,7 @@
               "<div class='m11-face m11-face-front'><img class='nc-face-img' src='" + NC_IMG[cur30] + "' alt='' /></div>" +
               "</div></div>";
           }
-          var landVals30 = [];
-          var from30 = Math.max(1, idx30 - (ms.m30Keep3 ? 2 : 0));
-          for (var f30 = from30; f30 <= idx30; f30++) landVals30.push(deck30[(f30 - 1) % deck30.length]);
+          var landVals30 = (ms.m30Drawn && ms.m30Drawn.length) ? ms.m30Drawn.slice() : [cur30];
           var landHtml30 = landVals30.map(function (v30) { return ncImgHtml(v30, null, (prog.blue[v30] || 0) >= 4, "land"); }).join("");
           h = "<div class='m11-row'><div class='m30-stage-wrap'><div class='m11-stage" + (anim30 ? " m11-animating" : "") + "'>" +
             stackBtn30 +
@@ -11731,6 +11729,7 @@
             ms.ncCurrent = orderF[(ms.ncPos - 1 + deck.length) % deck.length];
             return;
           }
+          if (setup.mission === "M30") ms.m30Drawn = null;
           ms.ncCurrent = deck[ms.ncIndex % deck.length];
           ms.ncIndex++;
         });
@@ -11900,8 +11899,20 @@
         updateMs(function (ms) { ms.ncSel = null; });
         return;
       }
-      if (action === "m30Keep3Toggle") {
-        updateMs(function (ms) { ms.m30Keep3 = !ms.m30Keep3; });
+      if (action === "m30Draw3") {
+        updateMs(function (ms) {
+          var deck = sup.ncDeck || [];
+          if (!deck.length) return;
+          var idxD = ms.ncIndex || 0;
+          var cycD = idxD % deck.length;
+          var flippedD = (idxD > 0 && cycD === 0) ? deck.length : cycD;
+          if (flippedD >= deck.length) flippedD = 0;
+          var nD = Math.min(3, deck.length - flippedD);
+          if (nD <= 0) return;
+          var drawnD = [];
+          for (var kD = 0; kD < nD; kD++) { ms.ncCurrent = deck[ms.ncIndex % deck.length]; ms.ncIndex++; drawnD.push(ms.ncCurrent); }
+          ms.m30Drawn = drawnD;
+        });
         return;
       }
       if (action === "m30ChatToggle") {
