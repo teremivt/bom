@@ -558,6 +558,8 @@
       #timerPopup .tp-btn.primary:active { box-shadow: 0 1px 0 #5f0f06; }
       /* ---- 音声ミッション用プレイヤー (M19/M30/M42/M54/M66) ---- */
       .audio-row { display: flex; align-items: center; gap: 10px; }
+      .audio-vol { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; white-space: nowrap; }
+      .audio-vol input[type="range"] { width: 110px; accent-color: var(--blue); }
       .audio-row input[type="range"] { flex: 1 1 auto; min-width: 0; accent-color: var(--blue); }
       .audio-time { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; font-size: .92rem; }
       /* ---- M11-66 mission support panel ---- */
@@ -3467,7 +3469,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:56</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:58</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3798,7 +3800,7 @@
         </div>
 
         <div class="panel hidden" id="audioPanel">
-          <h2 id="audioTitle">音声ファイル（最初の手番の前に再生してください。）</h2>
+          <h2><span id="audioTitle">音声ファイル（最初の手番の前に再生してください。）</span><span class="audio-vol">音量<input type="range" id="audioVol" min="0" max="200" step="5" value="100" aria-label="音量" /></span></h2>
           <div class="audio-row">
             <button type="button" class="btn primary" id="audioPlayBtn">▶ 再生</button>
             <input type="range" id="audioSeek" min="0" max="0" step="0.1" value="0" aria-label="再生位置" />
@@ -5367,7 +5369,7 @@
     $("missionPagePrevBtn").addEventListener("click", function () { slideMissionPage(-1); });
 
     document.querySelectorAll("[data-step]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
+      btn.addEventListener("click", function () { applyVol(true);
         var parts = btn.getAttribute("data-step").split(",");
         var key = parts[0], d = parseInt(parts[1], 10);
         if (key === "missMax") {
@@ -14176,6 +14178,40 @@
     (function () {
       var el = $("audioEl"), btn = $("audioPlayBtn"), seek = $("audioSeek"), time = $("audioTime");
       if (!el || !btn || !seek || !time) return;
+      /* 音量バー: 同期しない (端末ごとにローカル保存)。
+         デフォルトは真ん中 (100%)、右で最大200%まで大きくできる
+         よう WebAudio のゲインを通す。使えない環境では
+         el.volume (最大100%) にフォールバックする。 */
+      var volEl = $("audioVol");
+      var actx = null, gainNode = null;
+      function ensureGain() {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        if (!actx) {
+          try {
+            actx = new AC();
+            var srcNode = actx.createMediaElementSource(el);
+            gainNode = actx.createGain();
+            srcNode.connect(gainNode); gainNode.connect(actx.destination);
+          } catch (e) { actx = null; gainNode = null; return false; }
+        }
+        if (actx.state === "suspended") actx.resume();
+        return true;
+      }
+      function applyVol(fromGesture) {
+        var v = volEl ? (parseInt(volEl.value, 10) || 0) : 100;
+        try { localStorage.setItem("bom-audio-vol-v1", String(v)); } catch (e) {}
+        if (gainNode) { gainNode.gain.value = v / 100; el.volume = 1; }
+        else if (fromGesture && ensureGain() && gainNode) { gainNode.gain.value = v / 100; el.volume = 1; }
+        else { el.volume = Math.min(1, v / 100); }
+      }
+      if (volEl) {
+        var savedVol = null;
+        try { savedVol = localStorage.getItem("bom-audio-vol-v1"); } catch (e) {}
+        if (savedVol !== null && savedVol !== undefined) volEl.value = savedVol;
+        volEl.addEventListener("input", function () { applyVol(true); });
+        applyVol(false);
+      }
       var seeking = false;
       btn.addEventListener("click", function () {
         showAudioBlocked(false);
