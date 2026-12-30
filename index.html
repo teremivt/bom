@@ -2230,6 +2230,12 @@
         border: 1px solid #000; border-radius: 8px 8px 9px 9px;
         box-shadow: inset 0 -3px 4px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .16), 0 6px 12px rgba(0, 0, 0, .5);
       }
+      .stand-base.is-turn {
+        background:
+          linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .09) 22%, rgba(255, 255, 255, 0) 48%),
+          linear-gradient(180deg, #1a0508 0%, #2a0a10 9px, #7a2432 11px, #5c1a26 15px, #3d1019 27px, #2a0b12 38px, #17050a 100%);
+        box-shadow: inset 0 -3px 4px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .16), 0 6px 12px rgba(0, 0, 0, .5), 0 0 26px 6px rgba(255, 45, 60, .20), 0 0 64px 20px rgba(255, 45, 60, .09);
+      }
       /* the groove: a deep dark slot opening along the top of the
          base, sitting exactly over the line where the tiles enter
          it — the tiles pass behind this front face, so their
@@ -3504,7 +3510,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 15:19</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 15:23</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -8926,6 +8932,7 @@
         var lowCount8 = mkTierRow(lowArr8, "下段");
         if (lowCount8 > 0) {
           var base8 = document.createElement("div"); base8.className = "stand-base"; base8.setAttribute("aria-hidden", "true");
+          if (play && x.st.player === play.turn) base8.classList.add("is-turn");
           var baseW8 = lowCount8 * 76 + (lowCount8 - 1) * 8 + overhang * 2;
           base8.style.width = "min(" + baseW8 + "px, 100%)";
           fillStandBase(base8);
@@ -8940,6 +8947,7 @@
       wrap.appendChild(tiles);
       if (tileCount > 0) {
         var base = document.createElement("div"); base.className = "stand-base"; base.setAttribute("aria-hidden", "true");
+        if (play && x.st.player === play.turn) base.classList.add("is-turn");
         // 台座幅 = タイル列の幅 (タイル最大幅76px x 枚数 + 間隔8px x (枚数-1))
         // + 左右のはみ出し (約1/3枚分 x 2)。台座はタイル列の中心に置かれ
         // (CSSのautoマージン)、列自体がそれより狭いときは列幅に収める。
