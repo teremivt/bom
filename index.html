@@ -3546,7 +3546,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:40</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:42</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3877,7 +3877,7 @@
         </div>
 
         <div class="panel hidden" id="audioPanel">
-          <h2><span id="audioTitle"></span><span class="audio-vol"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><input type="range" id="audioVol" min="0" max="200" step="5" value="100" aria-label="音量" /></span></h2>
+          <h2><span id="audioTitle">音声ファイル</span><span class="audio-vol"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><input type="range" id="audioVol" min="0" max="200" step="5" value="100" aria-label="音量" /></span></h2>
           <div class="audio-row">
             <button type="button" class="btn primary" id="audioPlayBtn">▶ 再生</button>
             <input type="range" id="audioSeek" min="0" max="0" step="0.1" value="0" aria-label="再生位置" />
@@ -14591,7 +14591,7 @@
         return;
       }
       panel.classList.remove("hidden");
-      $("audioTitle").textContent = "";
+      $("audioTitle").textContent = "音声ファイル";
       if (audioMissionLoaded !== setup.mission) {
         audioMissionLoaded = setup.mission;
         audioAppliedStamp = -1; // 新しいファイルには同期状態を反映し直す
