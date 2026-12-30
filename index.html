@@ -254,12 +254,12 @@
       .tile.cf3 .t-num { background: linear-gradient(180deg, #b45fd6, #9645bd); }
       .tile.cf4 .t-num { background: linear-gradient(180deg, #e84a7f, #cf3369); }
       .cf-row { display: flex; align-items: center; gap: 10px; }
-      .cf-label { font-weight: 800; font-size: 1.05rem; }
-      .cf-state { font-weight: 800; min-width: 3ch; }
-      .cf-switch { width: 62px; height: 32px; border-radius: 999px; background: #39415a; border: 1.5px solid var(--line); position: relative; cursor: pointer; padding: 0; flex: 0 0 auto; }
-      .cf-switch .cf-knob { position: absolute; top: 2px; left: 3px; width: 25px; height: 25px; border-radius: 50%; background: #e6ecf7; transition: left .15s ease; }
-      .cf-switch[aria-checked="true"] { background: var(--blue); }
-      .cf-switch[aria-checked="true"] .cf-knob { left: 31px; }
+      .cf-btn { font: inherit; font-weight: 800; font-size: 1.05rem; padding: 8px 22px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel-2); color: var(--text); cursor: pointer; }
+      .cf-btn.on { color: #fff; border-color: transparent; text-shadow: 0 1px 2px rgba(0,0,0,.45);
+        background: linear-gradient(90deg, #e84a7f, #f5820b, #f5c81f, #45bc5e, #3d7de0, #9645bd, #e84a7f);
+        background-size: 200% 100%; animation: cfRainbow 3s linear infinite;
+        box-shadow: 0 0 14px rgba(255,120,200,.55); }
+      @keyframes cfRainbow { to { background-position: 200% 0; } }
       .tile.yel { background: linear-gradient(180deg, #ffd94d, #e0aa06); color: var(--yellow-ink); }
       .tile.red { background: linear-gradient(180deg, #e8604f, var(--red-dark)); color: #fff; }
       .tile.back { background: repeating-linear-gradient(45deg, var(--panel-2) 0 8px, var(--line) 8px 16px); color: var(--muted); border: 1.5px solid var(--line); box-shadow: var(--shadow); }
@@ -3563,7 +3563,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月31日 4:06</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月31日 4:12</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -5441,20 +5441,17 @@
       $("colorfulHint").classList.toggle("hidden", !showColorful);
       if (showColorful) {
         var cs = $("colorfulSeg"); cs.innerHTML = "";
-        var lab = document.createElement("span"); lab.className = "cf-label"; lab.textContent = "カラフル";
-        var sw = document.createElement("button");
-        sw.type = "button"; sw.className = "cf-switch";
-        sw.setAttribute("role", "switch");
-        sw.setAttribute("aria-checked", setup.colorful ? "true" : "false");
-        sw.setAttribute("aria-label", "カラフルモード");
-        sw.innerHTML = "<span class='cf-knob'></span>";
-        sw.addEventListener("click", function () {
+        var cb = document.createElement("button");
+        cb.type = "button"; cb.className = "cf-btn" + (setup.colorful ? " on" : "");
+        cb.textContent = "カラフル";
+        cb.setAttribute("aria-pressed", setup.colorful ? "true" : "false");
+        cb.setAttribute("aria-label", "カラフルモード");
+        cb.addEventListener("click", function () {
           setup.colorful = !setup.colorful;
           saveSetupChoice();
           renderSetup();
         });
-        var st = document.createElement("span"); st.className = "cf-state"; st.textContent = setup.colorful ? "ON" : "OFF";
-        cs.appendChild(lab); cs.appendChild(sw); cs.appendChild(st);
+        cs.appendChild(cb);
       }
       refreshInvitePreview();
     }
