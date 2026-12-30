@@ -3504,7 +3504,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 14:58</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 15:11</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10540,7 +10540,7 @@
         // M20 のパネルはこの2文だけ (山札ノートと同じ書式・中央ぞろえ)。
         // .m20-note: どちらの文も改行させない (CSS 側で幅制限を外し、
         // nowrap + 画面幅に合わせたフォント縮小をしている)。
-        h = "<p class='m11-note m17-note m20-note'><span>右端の1本は「X」となる。「X」は数値順に並んでおらず、装備も使えない。</span><span>イレカエレシーバーは出現しない。</span></p>";
+        h = "<p class='m11-note m17-note m20-note'><span>右端の1本は「X」となる。「X」は数値順に並んでいない。</span><span><span style='color:var(--red); display:inline;'>「X」に装備カードを使えない。</span>(イレカエレシーバーは出現しない)</span></p>";
       } else if (id === "M35") {
         var xReady35 = prog.yellowCut >= game.yellowUsed;
         h = msStatusHtml([
