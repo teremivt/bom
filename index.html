@@ -3474,7 +3474,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 12:41</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 12:45</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10592,7 +10592,7 @@
             ["山札", (ms.constraintIdx + 1) + " / 12 枚目・残り " + (12 - ms.constraintIdx) + " 枚"],
             ["差し替え", canSwap32 ? "いまできます（隊長の手番開始時・任意）" : "隊長の手番開始時だけ・任意", canSwap32 ? "good" : ""]
           ]);
-          h += "<p>現在の制約カード：</p><div class='ms-cards'>" + msCardHtml(cLet32, "制約カード", "cur", "constraint-card") + "</div>" + "<div class='constraint-imgs'>" + constraintImgHtml(cLet32, "現在の制約" + cLet32, true) + constraintBackHtml("山札（残り " + (12 - ms.constraintIdx) + " 枚）", true) + "</div>" + constraintTextHtml(cLet32) +
+          h += "<p>現在の制約カード：</p>" + "<div class='constraint-imgs'>" + constraintImgHtml(cLet32, "現在の制約" + cLet32, true) + constraintBackHtml("山札（残り " + (12 - ms.constraintIdx) + " 枚）", true) + "</div>" + constraintTextHtml(cLet32) +
             "<div class='ms-row'>" + msBtn("constraintNext", null, "隊長の手番開始時：次の制約に差し替える（任意）") + "</div>" +
             "<p class='m11-note m17-note m21-note'><span>差し替えは隊長の各手番開始時のみ・任意です（相談したあとで）。</span><span>全プレイヤーは見えている制約を適用しなければなりません。</span><span>制約のためにアクションを実行できない手番プレイヤーは、そう宣言して手番を飛ばせます（起爆ダイヤルは進まない）。</span><span style='color:var(--red);'>制約は赤コードの公開アクションには適用されません。</span></p>";
         }
@@ -10647,7 +10647,7 @@
           ["現在発動中の制約", "制約 " + cLet57 + "（最新の1枚だけ）"],
           ["次の制約を重ねる", due57 ? "いま重ねられます（値が完成）" : "いずれかの値が4本そろったら", due57 ? "good" : ""]
         ]);
-        h += "<p>現在発動中の制約カード（重ね置き・最新の1枚だけ発動）：</p><div class='ms-cards'>" + msCardHtml(cLet57, "制約カード", "cur", "constraint-card") + "</div>" + "<div class='constraint-imgs'>" + constraintImgHtml(cLet57, "現在の制約" + cLet57, true) + constraintBackHtml("山札", true) + "</div>" + constraintTextHtml(cLet57) +
+        h += "<p>現在発動中の制約カード（重ね置き・最新の1枚だけ発動）：</p>" + "<div class='constraint-imgs'>" + constraintImgHtml(cLet57, "現在の制約" + cLet57, true) + constraintBackHtml("山札", true) + "</div>" + constraintTextHtml(cLet57) +
           "<div class='ms-row'>" + msBtn("constraintNext", null, due57 ? "特定トークンを置いた：その数値の制約を重ねる（次の制約へ）" : "特定トークンを置いた：その数値の制約を重ねる（次の制約へ）", due57 ? "primary" : "") + "</div>" +
           "<p class='m11-note m17-note m21-note'><span>" + (due57 ? "いずれかの値の4本が揃いました（特定トークンを置くタイミングです）。その数値に割り当てられている制約カードをボード上に置いてください。" : "ボード上に特定トークンを置くたびに、その数値に割り当てられている制約カードをボード上に置きます。") + "</span><span>すでに他の制約カードがある場合はその上に重ねて置き、新たな1枚だけが発動します。</span><span>全プレイヤーはこの制約を適用しなければなりません。</span><span>制約のために手番プレイヤーがアクションを実行できない場合、手番プレイヤーはそう宣言して手番を飛ばします（起爆ダイヤルは進めません）。</span><span style='color:var(--red);'>1ラウンド中にどのプレイヤーもアクションを実行できない場合、爆弾は爆発します。</span><span style='color:var(--red);'>制約は赤コードの公開アクションには適用されません。</span></p>";
       } else if (id === "M37") {
@@ -10663,7 +10663,7 @@
             ["山札の残り", (12 - (ms.constraintIdx % 12) - 1) + " 枚"],
             ["次の交換", due ? "いま交換できます（値が完成）" : "いずれかの値が4本そろったら", due ? "good" : ""]
           ]);
-          h += "<p>現在の制約カード：</p><div class='ms-cards'>" + msCardHtml(cLet37, "制約カード", "cur", "constraint-card") + "</div>" + "<div class='constraint-imgs'>" + constraintImgHtml(cLet37, "現在の制約" + cLet37, true) + constraintBackHtml("山札（残り " + (12 - (ms.constraintIdx % 12) - 1) + " 枚）", true) + "</div>" + constraintTextHtml(cLet37) +
+          h += "<p>現在の制約カード：</p>" + "<div class='constraint-imgs'>" + constraintImgHtml(cLet37, "現在の制約" + cLet37, true) + constraintBackHtml("山札（残り " + (12 - (ms.constraintIdx % 12) - 1) + " 枚）", true) + "</div>" + constraintTextHtml(cLet37) +
             "<div class='ms-row'>" + msBtn("constraintNext", null, due ? "値が完成した：次の制約に交換する" : "次の制約に交換する", due ? "primary" : "") + "</div>" +
             "<p class='m11-note m17-note m21-note'><span>" + (due ? "いずれかの値の4本が揃いました。制約を交換してください。" : "いずれかの値の4本が揃うごとに制約が交換されます。") + "</span><span>制約でプレイできない人は宣言してパスできます。</span><span>誰もプレイできないラウンドが丸ごと発生した場合は起爆ダイヤルを1スペース進めて制約を置き換えます。</span><span style='color:var(--red);'>制約は赤コードの公開アクションには適用されません。</span></p>";
         }
