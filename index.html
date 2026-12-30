@@ -641,8 +641,8 @@
          狭い画面では使える幅から逆算してフォントを縮める。
          広い画面では従来どおり 1rem が上限になる */
       .m11-note.m22-note { max-width: none; font-size: min(1rem, calc((100vw - 70px) / 34)); }
-      .m22-arrow { display: inline-block; color: #fff; margin-right: .35em; animation: m22bob .8s ease-in-out infinite alternate; }
-      @keyframes m22bob { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+      .m22-arrow { display: inline-block; color: #fff; margin-right: .4em; align-self: center; animation: m22nudge .8s ease-in-out infinite alternate; }
+      @keyframes m22nudge { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
       .m11-note.m22-note span { white-space: nowrap; }
       /* M26: 説明文のボックスを横長にして、3文とも文の途中で
          折り返さず1行に収める。1文目 (30文字) が .m11-note の
@@ -3465,7 +3465,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:34</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:36</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10410,7 +10410,7 @@
         // 長い案内文を消し、2文に差し替え。フォントサイズは
         // M18 の「[8]なんでもレーダー(条件付)が常時使用可能。」
         // と同じ .m11-note (1rem) を使う。
-        h += "<p class='m11-note m17-note m22-note'><span>初手の公開はせず、自分が持っていない数値のチップを2枚受け取る。</span><span>黄2本切断後、全員がチップをさらに1枚選び、次の手番の人に渡す。</span></p>";
+        h += "<p class='m11-note m17-note m22-note'><span>初手の公開はせず、<span style='color:var(--red); display:inline;'>自分が持っていない数値のチップ</span>を2枚受け取る。</span><span>黄2本切断後、全員がチップをさらに1枚選び、次の手番の人に渡す。</span></p>";
         // 最初に選べるチップの種類は自分の手札で決まる:
         // 持っていない数値の種類数 ＋ (黄を持っていなければ
         // 黄チップ1種類)。1～12全部と黄が手元にある場合は
@@ -10444,7 +10444,7 @@
             // 全種類のカードが手元にある場合 (need22 === 0)
             // のみ表示する。
           } else {
-            h += "<div class='ms-row' style='justify-content:center;'>" + chips22 + "</div><p style='text-align:center;'><span class='m22-arrow'>▲</span>チップを" + need22 + "つ選んでください。</p>";
+            h += "<div class='ms-row' style='justify-content:center;'><span class='m22-arrow'>▶</span>" + chips22 + "</div><p style='text-align:center;'>チップを" + need22 + "つ選んでください。</p>";
           }
         }
       } else if (id === "M23") {
