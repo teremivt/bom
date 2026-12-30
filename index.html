@@ -576,6 +576,8 @@
       .nc-imgs img.land { width: 112px; }
       .nc-imgs figure.done img { opacity: .45; }
       .nc-imgs figcaption { font-size: .85rem; margin-top: 4px; font-weight: 700; }
+      .nc-imgs .nc-tap { cursor: pointer; }
+      .nc-imgs .is-sel img { box-shadow: 0 0 0 3px #ffd83d, 0 0 22px 8px rgba(255, 216, 61, .75); }
       .nc-face-img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; }
       .ms-card.nc-stack { padding: 0; overflow: hidden; background: none; border: none; }
       .ms-card.nc-stack::before, .ms-card.nc-stack::after { display: none; }
@@ -3510,7 +3512,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 15:54</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:00</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3959,6 +3961,13 @@
     <!-- M27 popup: 黄2本が切断されたら自動で下に出る。
          隊長から時計回り順に1つずつ選ぶ。全員が選んだら消える。
          中身は updateM27Popup() が毎回の描画で組み直す。 -->
+    <div class="m22-pass-popup" id="ncOpenPopup" role="alert" aria-hidden="true">
+      <span class="m22-pass-text">公開しますか？</span>
+      <div class="m22-pass-row">
+        <button type="button" class="btn primary" id="ncOpenYes">はい</button>
+        <button type="button" class="btn" id="ncOpenNo">いいえ</button>
+      </div>
+    </div>
     <div class="m22-pass-popup" id="m27Popup" role="alert" aria-hidden="true">
       <span class="m22-pass-text" id="m27Text"></span>
       <div class="m22-pass-row" id="m27Row"></div>
@@ -9346,6 +9355,19 @@
       pop.classList.remove("show");
       pop.setAttribute("aria-hidden", "true");
     }
+    function updateNcOpenPopup() {
+      var pop = $("ncOpenPopup");
+      if (!pop) return;
+      var ms = play && play.ms;
+      var sel = ms && ms.ncSel;
+      var pv = $("playView");
+      var active = setup.mission === "M29" && game && play && ms && !play.outcome && sel && sel.p === setup.me && !(ms.ncOpen || {})[sel.p + "-" + sel.i] && pv && !pv.classList.contains("hidden");
+      if (!active) { pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); return; }
+      pop.classList.add("show"); pop.setAttribute("aria-hidden", "false");
+      var yes = $("ncOpenYes"), no = $("ncOpenNo");
+      if (yes) yes.onclick = function () { handleMsAction("m29OpenCard", null); };
+      if (no) no.onclick = function () { handleMsAction("m29SelOff", null); };
+    }
     function updateM22PassPopup(prog) {
       var pop = $("m22PassPopup");
       if (!pop) return;
@@ -9673,6 +9695,7 @@
       renderMissionSupport(progTop);
       updateM13RedOnlyPopup();
       updateM22PassPopup(progTop);
+      updateNcOpenPopup();
       updateM27Popup(progTop);
       // progress() again would rescan every tile for the identical
       // result — nothing between here and progTop mutates tile state.
@@ -10715,10 +10738,18 @@
         var cur29 = !ms.ncTable ? 0 : !ms.ncTable.revealed ? 1 : 3;
         h = "<div class='ms-cards'>";
         h += "</div><div class='nc-imgs'>";
-        (ms.ncHands[setup.me] || []).forEach(function (v) { h += ncImgHtml(v, (prog.blue[v] || 0) >= 4 ? "切断済み" : "手札", (prog.blue[v] || 0) >= 4); });
+        (ms.ncHands[setup.me] || []).forEach(function (v, ixMe) {
+          var openMe = !!((ms.ncOpen || {})[setup.me + "-" + ixMe]);
+          var selMe = !!(ms.ncSel && ms.ncSel.p === setup.me && ms.ncSel.i === ixMe);
+          h += "<span class='nc-tap" + (selMe ? " is-sel" : "") + "' data-ms='m29SelCard' data-arg='" + ixMe + "'>" + ncImgHtml(v, openMe ? "公開中" : (prog.blue[v] || 0) >= 4 ? "切断済み" : "手札", (prog.blue[v] || 0) >= 4) + "</span>";
+        });
         for (var p29 = 0; p29 < setup.players; p29++) {
           if (p29 === setup.me) continue;
-          (ms.ncHands[p29] || []).forEach(function (v29b, ix29b) { h += ncBackHtml(ix29b === 0 ? escHtml(playerLabel(p29)) : ""); });
+          (ms.ncHands[p29] || []).forEach(function (v29b, ix29b) {
+            var selO = !!(ms.ncSel && ms.ncSel.p === p29 && ms.ncSel.i === ix29b);
+            if ((ms.ncOpen || {})[p29 + "-" + ix29b]) h += ncImgHtml(v29b, escHtml(playerLabel(p29)), false);
+            else h += "<span class='nc-tap" + (selO ? " is-sel" : "") + "'>" + ncBackHtml(ix29b === 0 ? escHtml(playerLabel(p29)) : "") + "</span>";
+          });
         }
         var rest29 = (ms.ncDeckRest || []).length;
         if (rest29 > 0) h += "<figure><span class='m11-deck-stack'>" + ncDeckStackHtml(rest29) + "<span class='m11-deck-count'>" + rest29 + "枚</span></span><figcaption>山札</figcaption></figure>";
@@ -11626,6 +11657,28 @@
         Object.keys(picksNow27).forEach(function (k) { if (picksNow27[k] === val27) taken27 = true; });
         if (taken27) return;
         updateMs(function (ms) { ms.m27Picks[setup.me] = val27; });
+        return;
+      }
+      if (action === "m29SelCard") {
+        var ixSel29 = parseInt(arg, 10);
+        updateMs(function (ms) {
+          if ((ms.ncOpen || {})[setup.me + "-" + ixSel29]) return;
+          if (ms.ncSel && ms.ncSel.p === setup.me && ms.ncSel.i === ixSel29) ms.ncSel = null;
+          else ms.ncSel = { p: setup.me, i: ixSel29 };
+        });
+        return;
+      }
+      if (action === "m29OpenCard") {
+        updateMs(function (ms) {
+          if (!ms.ncSel || ms.ncSel.p !== setup.me) return;
+          if (!ms.ncOpen) ms.ncOpen = {};
+          ms.ncOpen[ms.ncSel.p + "-" + ms.ncSel.i] = true;
+          ms.ncSel = null;
+        });
+        return;
+      }
+      if (action === "m29SelOff") {
+        updateMs(function (ms) { ms.ncSel = null; });
         return;
       }
       if (action === "m29Put") {
