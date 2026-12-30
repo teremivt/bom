@@ -3470,7 +3470,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 12:02</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 12:04</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -14117,9 +14117,9 @@
       var el = $("audioEl"), btn = $("audioPlayBtn"), seek = $("audioSeek"), time = $("audioTime");
       if (!el || !btn || !seek || !time) return;
       /* 音量バー: 同期しない (端末ごとにローカル保存)。
-         デフォルトは真ん中 (100%)、右で最大200%まで大きくできる
-         よう WebAudio のゲインを通す。使えない環境では
-         el.volume (最大100%) にフォールバックする。 */
+         デフォルトは真ん中 (100) で元の音量の半分、右端 (200) で
+         音量バー追加前の音量 (=元音量) になるよう WebAudio の
+         ゲインを通す。使えない環境では el.volume にフォールバック。 */
       var volEl = $("audioVol");
       var actx = null, gainNode = null;
       function ensureGain() {
@@ -14139,9 +14139,9 @@
       function applyVol(fromGesture) {
         var v = volEl ? (parseInt(volEl.value, 10) || 0) : 100;
         try { localStorage.setItem("bom-audio-vol-v1", String(v)); } catch (e) {}
-        if (gainNode) { gainNode.gain.value = v / 100; el.volume = 1; }
-        else if (fromGesture && ensureGain() && gainNode) { gainNode.gain.value = v / 100; el.volume = 1; }
-        else { el.volume = Math.min(1, v / 100); }
+        if (gainNode) { gainNode.gain.value = v / 200; el.volume = 1; }
+        else if (fromGesture && ensureGain() && gainNode) { gainNode.gain.value = v / 200; el.volume = 1; }
+        else { el.volume = Math.min(1, v / 200); }
       }
       if (volEl) {
         var savedVol = null;
