@@ -3546,7 +3546,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:46</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:51</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -14549,7 +14549,7 @@
       return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
     }
     function stampAudio() { if (play) play.audioStamp = nextStamp(play.audioStamp || 0); }
-    function fmtDurText(sec) { sec = Math.floor(sec); var m = Math.floor(sec / 60), ss = sec % 60; return m > 0 ? m + "分" + ss + "秒" : ss + "秒"; }
+    function fmtDurText(sec) { sec = Math.floor(sec); return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); }
     function audioTitleText() { var el = $("audioEl"); return "音声ファイル" + (el && isFinite(el.duration) && el.duration > 0 ? " (" + fmtDurText(el.duration) + ")" : ""); }
     // 同期状態から「今この瞬間の再生位置(秒)」を求める
     function audioExpectedPos() {
