@@ -3546,7 +3546,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:36</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:38</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9850,28 +9850,7 @@
       // reaches everyone. Expiry is a display state only — the
       // outcome buttons stay manual, as elsewhere in this tool.
       var tp = $("timerPanel");
-      if (setup.mission === "M30") {
-        // M30: 音声ファイル側が制限時間を決めるミッション。
-        // ツール側は全員同期のストップウォッチだけを提供する。
-        tp.classList.remove("hidden");
-        $("timerPanel").querySelector("h2").textContent = "ストップウォッチ";
-        var swEl = swElapsedMs();
-        var swState = play.swRunning ? "計測中" : (swEl > 0 ? "一時停止中" : "未開始");
-        var swHtml = "<div class='timer-clock' id='swClock'>" + fmtElapsed(swEl) + "</div>" +
-          "<div class='timer-state'>" + swState + "</div><div class='timer-btns'>";
-        if (play.swRunning) swHtml += "<button type='button' class='btn' id='swPauseBtn'>一時停止</button>";
-        else swHtml += "<button type='button' class='btn primary' id='swStartBtn'>" + (swEl > 0 ? "再開" : "スタート") + "</button>";
-        swHtml += "<button type='button' class='btn' id='swResetBtn'>リセット</button></div>" +
-          "<p class='hint' style='text-align:center; margin:8px 0 0;'>制限時間は音声ファイルの指示に従ってください。</p>";
-        $("timerBody").innerHTML = swHtml;
-        var swsb = $("swStartBtn");
-        if (swsb) swsb.addEventListener("click", function () { play.swStartAt = Date.now(); play.swRunning = true; play._swExpShown = false; stampSw(); publishAndRender(); });
-        var swpb = $("swPauseBtn");
-        if (swpb) swpb.addEventListener("click", function () { play.swBase = swElapsedMs(); play.swStartAt = 0; play.swRunning = false; stampSw(); publishAndRender(); });
-        var swrb = $("swResetBtn");
-        if (swrb) swrb.addEventListener("click", function () { play.swRunning = false; play.swStartAt = 0; play.swBase = 0; stampSw(); publishAndRender(); });
-      }
-      else { tp.classList.add("hidden"); }
+      tp.classList.add("hidden");
       renderMissionSupport(progTop);
       if (document.querySelector(".m11-animating")) { clearTimeout(window._ncAnimT); window._ncAnimT = setTimeout(function () { renderPlay(); }, 1850); }
       updateM13RedOnlyPopup();
