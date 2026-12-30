@@ -3536,7 +3536,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:29</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:32</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9499,10 +9499,10 @@
       if (lastChatIdSeen === last.id) return;
       var started = false, spawned = false;
       log.forEach(function (m) {
-        if (started) { spawnNico(m.text); spawned = true; }
+        if (started) { spawnNico(m.name ? m.name + "：" + m.text : m.text); spawned = true; }
         if (m.id === lastChatIdSeen) started = true;
       });
-      if (!spawned) spawnNico(last.text);
+      if (!spawned) spawnNico(last.name ? last.name + "：" + last.text : last.text);
       lastChatIdSeen = last.id;
     }
     function sendChatText() {
@@ -9513,7 +9513,7 @@
       inp.value = "";
       updateMs(function (ms) {
         if (!ms.chatLog) ms.chatLog = [];
-        ms.chatLog.push({ id: Date.now() + "-" + setup.me + "-" + Math.floor(Math.random() * 1e6), text: text });
+        ms.chatLog.push({ id: Date.now() + "-" + setup.me + "-" + Math.floor(Math.random() * 1e6), name: playerLabel(setup.me), text: text });
         if (ms.chatLog.length > 30) ms.chatLog = ms.chatLog.slice(-30);
       });
     }
