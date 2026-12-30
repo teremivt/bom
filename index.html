@@ -10812,7 +10812,7 @@
         // 配布は data.red = null により青48本のみ。
         h = "<p>赤ワイヤーの山（裏向き・カードの上）：</p><div class='red-pile' aria-hidden='true'>";
         for (var rp = 0; rp < 11; rp++) h += "<span class='red-pile-card'></span>";
-        h += "</div><p class='hint' style='margin:0 0 8px;'>赤11本は誰にも配られません（解除対象ではありません）。配布は青48本のみです。</p>";
+        h += "</div><p class='m11-note m17-note m21-note'><span>赤11本は誰にも配られません（解除対象ではありません）。配布は青48本のみです。</span></p>";
         var paid54 = ms.oxyTicket && ms.oxyTicket.turnSeq === (play.turnSeq || 0);
         h += msStatusHtml([
           ["あなたの酸素", ms.oxygen[setup.me] + " 枚"],
@@ -10826,25 +10826,21 @@
           "<div class='ms-row'><span class='chip'>値1〜4 → 1個</span><span class='chip'>値5〜8 → 2個</span><span class='chip'>値9〜12 → 3個</span></div>" +
           "<div class='ms-row'><span>自分が支払う：</span>" + msBtn("oxyPay54", 1, "1個（値1〜4）") + msBtn("oxyPay54", 2, "2個（値5〜8）") + msBtn("oxyPay54", 3, "3個（値9〜12）") + "</div>" +
           "<div class='ms-row'>" + msBtn("oxyValid54", null, "確定トークンを置いた：全員+1枚得る") + msBtn("oxyPass54", null, "酸素不足で手番を飛ばす（起爆ダイヤル+1）", "danger") + "</div>" +
-          "<p class='hint' style='margin:0;'>自分の酸素は " + ms.oxygen[setup.me] + " 枚。切断アクションを実行するときは、最初にその数値のゾーンに対応する枚数をテーブルの中央（リザーブ）に支払います。充分な酸素トークンがないためにアクションを実行できない場合のみ、手番を飛ばして起爆ダイヤルを1スペース進めます（切断に必要な酸素を持っている場合は、必ず手番を実行しなければなりません）。最初の手番を始める前に、プレイ画面の音声プレイヤーでMission54.mp3を再生してください。</p>";
+          "<p class='m11-note m17-note m21-note'><span>自分の酸素は " + ms.oxygen[setup.me] + " 枚。切断アクションを実行するときは、最初にその数値のゾーンに対応する枚数をテーブルの中央（リザーブ）に支払います。</span><span style='color:var(--red);'>充分な酸素トークンがないためにアクションを実行できない場合のみ、手番を飛ばして起爆ダイヤルを1スペース進めます（切断に必要な酸素を持っている場合は、必ず手番を実行しなければなりません）。</span><span>最初の手番を始める前に、プレイ画面の音声プレイヤーでMission54.mp3を再生してください。</span></p>";
       } else if (id === "M55" || id === "M60") {
         var doneChN = (ms.challengeDone || []).length;
         h = msStatusHtml([
           ["チャレンジ", "残り " + (setup.players - doneChN) + " 枚／達成 " + doneChN + " 枚"],
           ["成功したら", "そのカードを捨て札にしてミス-1", "good"]
         ]);
-        h += "<p>チャレンジカード（プレイ人数に等しい枚数・内容は実物カードで確認）。登場しているいずれかのチャレンジに成功したら、そのカードを捨て札にして起爆ダイヤルを1スペース後退させます：</p><div class='ms-cards'>";
+        h += "<p class='m11-note m17-note m21-note'><span>チャレンジカード（プレイ人数に等しい枚数・内容は実物カードで確認）。</span><span>登場しているいずれかのチャレンジに成功したら、そのカードを捨て札にして起爆ダイヤルを1スペース後退させます。</span></p><div class='ms-cards'>";
         for (var ci = 0; ci < setup.players; ci++) {
           var doneC = ms.challengeDone.indexOf(ci) !== -1;
           h += "<div class='ms-card challenge-card " + (doneC ? "done" : "cur") + "'><div class='ms-v'>" + (ci + 1) + "</div><div class='ms-s'>チャレンジ " + (ci + 1) + (doneC ? "（達成・破棄済み）" : "") + "</div>" + (doneC ? "" : "<button type='button' class='btn primary' data-ms='challengeHit' data-arg='" + ci + "'>成功→破棄（ミス-1）</button>") + "</div>";
         }
-        h += "</div><p class='hint' style='margin:0;'>チャレンジカードには条件が示されており、条件を満たした場合にそのチャレンジに成功します（1人のプレイヤーに関する場合もあれば、チーム全体に関する場合もあります）。起爆ダイヤルの初期位置は実物カードの図のスペースに合わせてください。</p>";
+        h += "</div><p class='m11-note m17-note m21-note'><span>チャレンジカードには条件が示されており、条件を満たした場合にそのチャレンジに成功します（1人のプレイヤーに関する場合もあれば、チーム全体に関する場合もあります）。</span><span>起爆ダイヤルの初期位置は実物カードの図のスペースに合わせてください。</span></p>";
       } else if (id === "M58") {
-        h = msStatusHtml([
-          ["チップ", "使いません（失敗しても置かれない）", "warn"],
-          ["フツーノ探知機", "全員が毎手番・無制限に使えます", "good"]
-        ]) +
-          "<p>チップは箱に戻し、このミッションでは（準備中さえ）使いません。切断に失敗しても、指し示されたコードに関する情報は何も得られません（チップは置かれません）。その代わり、各プレイヤーは手番ごとに個人装備の「フツーノ探知機」を使うことができます（回数制限なし・電池切れなし。下の探知機リストは使用済みになりません）。各プレイヤーは「フツーノ探知機」を持っているキャラクターカードを使う扱いです。装備4（ヒント付箋）と装備7（非常電池）は配布時に自動で別のカードに差し替えられています。</p>";
+        h = "<p class='m11-note m17-note m21-note'><span style='color:var(--red);'>チップは箱に戻し、このミッションでは（準備中さえ）使いません。</span><span>切断に失敗しても、指し示されたコードに関する情報は何も得られません（チップは置かれません）。</span><span>その代わり、各プレイヤーは手番ごとに個人装備の「フツーノ探知機」を使うことができます（回数制限なし・電池切れなし。下の探知機リストは使用済みになりません）。</span><span>各プレイヤーは「フツーノ探知機」を持っているキャラクターカードを使う扱いです。</span><span>装備4（ヒント付箋）と装備7（非常電池）は配布時に自動で別のカードに差し替えられています。</span></p>";
       } else if (id === "M59") {
         var row59 = sup.ncRow || [];
         if (ms.nanoIdx === -1 || ms.nanoIdx === undefined || ms.nanoIdx === null) {
