@@ -3496,7 +3496,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:08</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:10</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9381,6 +9381,18 @@
         return;
       }
       var picks = ms.m27Picks || {};
+      var myPickNow27 = picks[setup.me];
+      if (myPickNow27 !== updateM27Popup._lastOwn27) {
+        var prevOwn27 = updateM27Popup._lastOwn27;
+        updateM27Popup._lastOwn27 = myPickNow27;
+        if (prevOwn27 === undefined && myPickNow27 !== undefined) {
+          var tid27 = m22FirstMatchingTileId(setup.me, myPickNow27);
+          var own27 = tid27 ? (play.own || {})[tid27] : null;
+          if (tid27 && !(own27 && (own27.cut || own27.info))) {
+            showBlockedNote(myPickNow27 === "Y" ? "黄コードを1本公開してください。" : "「" + myPickNow27 + "」のコードを1本公開してください。");
+          }
+        }
+      }
       var pickedCount = Object.keys(picks).length;
       if (pickedCount >= (ms.m27Pool || []).length) { pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); return; }
       var order = m27Order();
@@ -9695,6 +9707,10 @@
           // 表示)。対応するカードが無いものだけ名前の横に出す。
           ((play.ms.m22Got || {})[setup.me] || []).forEach(function (v) { if (!m22FirstMatchingTileId(setup.me, v)) myM22Chips.appendChild(m22NameChip(v)); });
         }
+        if (setup.mission === "M27" && play && play.ms && play.ms.m27Picks) {
+          var myV27 = play.ms.m27Picks[setup.me];
+          if (myV27 !== undefined && !m22FirstMatchingTileId(setup.me, myV27)) myM22Chips.appendChild(m22NameChip(myV27));
+        }
       }
       var mh = $("myStands"); mh.innerHTML = "";
       mh.className = "stands-row";
@@ -9746,6 +9762,10 @@
         if (setup.mission === "M22" && play && play.ms) {
           ((play.ms.m22Picks || {})[p] || []).forEach(function (v) { head.appendChild(m22NameChip(v)); });
           ((play.ms.m22Got || {})[p] || []).forEach(function (v) { if (!m22FirstMatchingTileId(p, v)) head.appendChild(m22NameChip(v)); });
+        }
+        if (setup.mission === "M27" && play && play.ms && play.ms.m27Picks) {
+          var v27h = play.ms.m27Picks[p];
+          if (v27h !== undefined && !m22FirstMatchingTileId(p, v27h)) head.appendChild(m22NameChip(v27h));
         }
         var pList = playerStands(p);
         block.appendChild(head);
