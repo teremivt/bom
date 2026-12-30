@@ -1086,6 +1086,9 @@
         opacity: 0; visibility: hidden; pointer-events: none;
         transition: opacity .18s ease, transform .18s ease, visibility .18s;
       }
+      #ncOpenPopup { width: fit-content; max-width: calc(100vw - 28px); text-align: center; padding: 12px 20px; }
+      #ncOpenPopup .m22-pass-row { justify-content: center; gap: 8px; margin-top: 8px; }
+      #ncOpenPopup .btn { flex: 0 0 auto; width: auto; min-width: 84px; }
       .m22-pass-popup.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); pointer-events: auto; }
       .m22-pass-popup .m22-pass-text { display: block; font-size: .95rem; font-weight: 800; line-height: 1.55; }
       .m22-pass-popup .m22-pass-row { display: flex; flex-wrap: nowrap; gap: 4px; margin-top: 10px; }
@@ -1095,9 +1098,7 @@
       .m22-pass-popup .pick-chip { flex: 1 1 0; min-width: 0; width: auto; height: 48px; padding: 12px 0 5px; font-size: 1rem; }
       .m22-pass-popup .pick-chip .tk-sq { width: 16px; height: 16px; }
       .m22-pass-popup .m22-pass-status { display: block; margin-top: 10px; font-size: .82rem; font-weight: 700; color: #c8d6e8; line-height: 1.5; }
-      @media (prefers-reduced-motion: reduce) { .m22-pass-popup { transition: none; }
-      #ncOpenPopup { width: fit-content; max-width: calc(100vw - 28px); text-align: center; padding-left: 22px; padding-right: 22px; }
-      #ncOpenPopup .m22-pass-row { justify-content: center; gap: 8px; } }
+      @media (prefers-reduced-motion: reduce) { .m22-pass-popup { transition: none; } }
       /* ---- 入室状況 (roster) slots: DISPLAY ONLY. They reuse the
          player-number seg buttons' look, but they are <span>s —
          not buttons — so there is no press behaviour at all: no
@@ -3522,7 +3523,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:06</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:10</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9365,18 +9366,21 @@
       pop.classList.remove("show");
       pop.setAttribute("aria-hidden", "true");
     }
+    var ncOpenDismissedKey = null;
     function updateNcOpenPopup() {
       var pop = $("ncOpenPopup");
       if (!pop) return;
       var ms = play && play.ms;
       var sel = ms && ms.ncSel;
       var pv = $("playView");
-      var active = setup.mission === "M29" && game && play && ms && !play.outcome && sel && sel.p === setup.me && !(ms.ncOpen || {})[sel.p + "-" + sel.i] && pv && !pv.classList.contains("hidden");
+      var selKey = sel ? sel.p + "-" + sel.i : null;
+      if (!sel) ncOpenDismissedKey = null;
+      var active = setup.mission === "M29" && game && play && ms && !play.outcome && sel && sel.p === setup.me && !(ms.ncOpen || {})[sel.p + "-" + sel.i] && selKey !== ncOpenDismissedKey && pv && !pv.classList.contains("hidden");
       if (!active) { pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); return; }
       pop.classList.add("show"); pop.setAttribute("aria-hidden", "false");
       var yes = $("ncOpenYes"), no = $("ncOpenNo");
       if (yes) yes.onclick = function () { handleMsAction("m29OpenCard", null); };
-      if (no) no.onclick = function () { handleMsAction("m29SelOff", null); };
+      if (no) no.onclick = function () { ncOpenDismissedKey = selKey; pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); };
     }
     function updateM22PassPopup(prog) {
       var pop = $("m22PassPopup");
