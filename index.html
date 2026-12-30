@@ -3510,7 +3510,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 15:44</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 15:47</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -6066,7 +6066,7 @@
         // コードの配布は変わらない。
         var hRng29 = makeRng(seedStr + "|M29H");
         var hPool29 = shuffled(supPool(), hRng29);
-        var rightOfCap29 = (capNow - 1 + setup.players) % setup.players;
+        var rightOfCap29 = (capNow + 1) % setup.players;
         support.hands29 = [];
         for (var hp0 = 0; hp0 < setup.players; hp0++) support.hands29.push([]);
         var hIdx29 = 0;
@@ -10716,9 +10716,11 @@
         h = "<div class='ms-cards'>";
         h += "</div><div class='nc-imgs'>";
         (ms.ncHands[setup.me] || []).forEach(function (v) { h += ncImgHtml(v, (prog.blue[v] || 0) >= 4 ? "切断済み" : "手札", (prog.blue[v] || 0) >= 4); });
-        h += "</div><div class='ms-row'>";
-        for (var p29 = 0; p29 < setup.players; p29++) if (p29 !== setup.me) h += "<span class='chip'>" + escHtml(playerLabel(p29)) + "：手札 " + ((ms.ncHands[p29] || []).length) + "枚</span>";
-        h += "<span class='chip'>山札：残り " + ((ms.ncDeckRest || []).length) + "枚</span>";
+        for (var p29 = 0; p29 < setup.players; p29++) {
+          if (p29 === setup.me) continue;
+          (ms.ncHands[p29] || []).forEach(function (v29b, ix29b) { h += ncBackHtml(ix29b === 0 ? escHtml(playerLabel(p29)) : ""); });
+        }
+        (ms.ncDeckRest || []).forEach(function (v29c, ix29c) { h += ncBackHtml(ix29c === 0 ? "山札" : ""); });
         h += "</div><p class='m11-note m17-note m21-note'><span>数値カードが1枚だけになったら自動で補充されます（その数値のコードがすべて切断されている場合は捨て札にして引き直し）。</span><span>同じ数値の4本が切断されたら、対応する数値カードは捨て札になります。</span><span>切断すべきコードの数値が1つだけになったとき、最後の数値カードは即座に捨て札にしてください。</span><span style='color:var(--red); display:inline;'>装備を使って複数のコードを指し示した場合、実際に切断されたコードの数値が公開された数値カードと一致したときにのみ起爆ダイヤルが進みます。</span><span>自分のコードをすべて切断した人は、持っている数値カードを山札に戻します（④の処理で自動で戻ります）。</span></p>";
       } else if (id === "M30") {
         h = "<p class='m11-note m17-note m21-note'><span>音声ミッションです。最初の手番の前に音声ファイル（Mission30.mp3）を再生してください（全員の端末と同期して再生されます）。</span><span>失敗したら、音声ファイルをもう一度再生し、もっとスピードを上げること。</span><span>成功したら、次のボックス「ミッション31-42」のサプライズボックスを開けること。</span></p>";
