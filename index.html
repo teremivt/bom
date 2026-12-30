@@ -1097,7 +1097,7 @@
       .m30-btn-col { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; }
       .m11-land.m30-land-wide { width: auto; }
       .m11-land.m30-land-wide .nc-imgs { flex-wrap: nowrap; }
-      #chatBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 98; display: none; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(16, 24, 40, .97); border-top: 1px solid var(--line); }
+      #chatBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 98; display: none; gap: 8px; width: 100%; max-width: 1240px; box-sizing: border-box; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(16, 24, 40, .97); border-top: 1px solid var(--line); }
       #chatBar.show { display: flex; }
       #chatInput { flex: 1; min-width: 0; background: #0d1526; color: #f4f7fb; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 1rem; }
       #nicoLayer { position: fixed; left: 0; right: 0; top: 0; height: 310px; overflow: hidden; pointer-events: none; z-index: 99; }
@@ -3536,7 +3536,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:25</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:27</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
