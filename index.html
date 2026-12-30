@@ -10967,10 +10967,7 @@
         h += "<p class='m11-note m17-note m21-note'><span>ラインが完成したら、対応表の +1 / -1 を実行してください（ミス±ボタンで調整）。</span><span style='color:var(--red);'>ダイヤルがドクロに到達するか、開始エリアより後ろに戻ると爆発します。</span><span>+1/-1の対応は実物カードの対応表で確認してください。</span></p>";
       } else if (id === "B2") {
         var linesB2 = B2_LINES;
-        h = msStatusHtml([
-          ["チェックできる数字", "各ラインで一番左の未チェックだけ（押せるボタン）"],
-          ["コーヒー", (ms.coffee || 0) + " 個（ライン完成で+1）"]
-        ]);
+        h = "<p class='m11-note m17-note m21-note'><span>チェックできる数字は、各ラインで一番左の未チェックだけです。</span><span>ライン完成でコーヒー+1。</span></p>";
         h += "<p>ライン（黄色チップ＝チェック済み。ライン完成でコーヒー+1）：</p>";
         linesB2.forEach(function (line, li) {
           h += "<div class='ms-row'>";
@@ -10985,16 +10982,12 @@
           h += "</div>";
         });
         h += "<div class='ms-row'><span class='ms-big'>コーヒー：" + (ms.coffee || 0) + " 個</span>" + msBtn("coffeeUse", null, "コーヒーを使って手番をスキップ") + "</div>" +
-          "<p class='hint' style='margin:0;'>単独解除（4本全て）では対応する2つの数字の両方にチェックできます（少なくとも1つがアクセス可能なら可）。切れるワイヤーがない人は起爆装置+1かコーヒー使用です。コーヒーは手番開始時にチェックして手番をスキップし、次の人を指名できます。</p>";
+          "<p class='m11-note m17-note m21-note'><span>単独解除（4本全て）では対応する2つの数字の両方にチェックできます（少なくとも1つがアクセス可能なら可）。</span><span>切れるワイヤーがない人は起爆装置+1かコーヒー使用です。</span><span>コーヒーは手番開始時にチェックして手番をスキップし、次の人を指名できます。</span></p>";
       } else if (id === "B3") {
         var cartsB3 = B3_CARTS;
         var linkedB3 = 0;
         cartsB3.forEach(function (c, ci3) { if (ms.b3Links[ci3]) linkedB3++; });
-        h = msStatusHtml([
-          ["接続済みカートリッジ", linkedB3 + " / " + cartsB3.length + " 組（この中だけ切断できる）"],
-          ["コーヒー", (ms.coffee || 0) + " 個"]
-        ]);
-        h += "<p>カートリッジ（STARTと線でつながったものだけアクセス可能。切断できるのはアクセス可能なカートリッジ内の数字のみ）：</p>";
+        h = "<p class='m11-note m17-note m21-note'><span>接続済みカートリッジ：" + linkedB3 + " / " + cartsB3.length + " 組（この中だけ切断できます）。</span><span>カートリッジはSTARTと線でつながったものだけアクセス可能。切断できるのはアクセス可能なカートリッジ内の数字のみです。</span></p>";
         cartsB3.forEach(function (c, ci3) {
           var linked = !!ms.b3Links[ci3];
           h += "<div class='ms-row'><button type='button' class='btn " + (linked ? "primary" : "") + "' data-ms='b3Link' data-arg='" + ci3 + "'>" + (linked ? "接続済み" : "未接続") + "</button>";
@@ -11009,29 +11002,13 @@
           h += "</div>";
         });
         h += "<div class='ms-row'><span class='ms-big'>コーヒー：" + (ms.coffee || 0) + " 個</span>" + msBtn("coffeeUse", null, "コーヒーを使って手番をスキップ") + "</div>" +
-          "<p class='hint' style='margin:0;'>カートリッジの最後の数字にチェックすると、STARTから新しい線を引く権利を得ます（接続済みにしてください）。切れない人は起爆装置+1かコーヒー使用です。</p>";
+          "<p class='m11-note m17-note m21-note'><span>カートリッジの最後の数字にチェックすると、STARTから新しい線を引く権利を得ます（接続済みにしてください）。</span><span>切れない人は起爆装置+1かコーヒー使用です。</span></p>";
       } else if (id === "X1") {
-        h = msStatusHtml([
-          ["★コードの値", "★ ＝ 0"],
-          ["★★コードの値", "★★ ＝ 13"],
-          ["星コードの切断", "持ち主の最後の切断アクションで2本一緒に", "warn"]
-        ]) + "<div class='ms-row'>" + msBtn("specialStart", "starpair", "星コードのペア切断", "danger") + "</div>" +
-          "<p class='hint' style='margin:0;'>星コードは通常の数値コードとして扱い、その値のペアとして切断しますが、共通ルールが優先します：星コードは、持ち主の「最後の切断アクション」で2本一緒に切ってください（公開中の赤コードも持っている場合は、それらを公開する直前の手番で）。星コードに情報チップは置けません。持ち主全員の条件がそろっていない間は、判定しても切断できません。</p>";
+        h = "<p class='m11-note m17-note m21-note'><span>★コードの値：★ ＝ 0、★★ ＝ 13。</span><span style='color:var(--red);'>星コードは、持ち主の「最後の切断アクション」で2本一緒に切ってください（公開中の赤コードも持っている場合は、それらを公開する直前の手番で）。</span><span style='color:var(--red);'>星コードに情報チップは置けません。</span><span>星コードは通常の数値コードとして扱い、その値のペアとして切断します。</span><span>持ち主全員の条件がそろっていない間は、判定しても切断できません。</span></p>" + "<div class='ms-row'>" + msBtn("specialStart", "starpair", "星コードのペア切断", "danger") + "</div>";
       } else if (id === "X2") {
-        h = msStatusHtml([
-          ["★コードの値", "★ ＝ 0（偶数）"],
-          ["★★コードの値", "★★ ＝ 13（奇数）"],
-          ["前に出すコード", "数値が偶数のすべてのコード"],
-          ["制限", "情報チップなし・装備カードなし・キャラクターカードなし", "warn"]
-        ]) + "<div class='ms-row'>" + msBtn("specialStart", "starpair", "星コードのペア切断", "danger") + "</div>" +
-          "<p class='hint' style='margin:0;'>偶数のコードには自動で「前」マークが付いています（カードの大きさ・位置は全コード同一です）。赤コードと黄コードは小数点の前の数値だけを参照します（例：2.1は偶数、9.5は奇数）。星コードは持ち主の最後の切断アクションで2本一緒に切ってください。</p>";
+        h = "<p class='m11-note m17-note m21-note'><span>★コードの値：★ ＝ 0（偶数）、★★ ＝ 13（奇数）。</span><span>前に出すコードは、数値が偶数のすべてのコードです。</span><span style='color:var(--red);'>情報チップなし・装備カードなし・キャラクターカードなし。</span><span>偶数のコードには自動で「前」マークが付いています（カードの大きさ・位置は全コード同一です）。</span><span>赤コードと黄コードは小数点の前の数値だけを参照します（例：2.1は偶数、9.5は奇数）。</span><span>星コードは持ち主の最後の切断アクションで2本一緒に切ってください。</span></p>" + "<div class='ms-row'>" + msBtn("specialStart", "starpair", "星コードのペア切断", "danger") + "</div>";
       } else if (id === "X3") {
-        h = msStatusHtml([
-          ["秘密コード", "各プレイヤーのスタンドの両端以外へ自動で差し込み済み"],
-          ["星コード", "保持者のスタンドの両端以外へ配置（数値は「星」）"],
-          ["情報チップ", "ランダムに1枚ずつ自動配布済み"]
-        ]) + "<div class='ms-row'>" + msBtn("specialStart", "starpair", "星コードのペア切断", "danger") + "</div>" +
-          "<p class='hint' style='margin:0;'>星コードの数値は「星」と見なされ、数値宣言の対象にはなりません。持ち主の最後の切断アクションで、2本一緒に切ってください。星コードに情報チップは置けません。</p>";
+        h = "<p class='m11-note m17-note m21-note'><span>秘密コードは各プレイヤーのスタンドの両端以外へ自動で差し込み済み。</span><span>星コードは保持者のスタンドの両端以外へ配置（数値は「星」）。</span><span>情報チップはランダムに1枚ずつ自動配布済み。</span><span>星コードの数値は「星」と見なされ、数値宣言の対象にはなりません。</span><span>持ち主の最後の切断アクションで、2本一緒に切ってください。</span><span style='color:var(--red);'>星コードに情報チップは置けません。</span></p>" + "<div class='ms-row'>" + msBtn("specialStart", "starpair", "星コードのペア切断", "danger") + "</div>";
       } else if (id === "X4") {
         var rev4 = !!ms.x4Revealed;
         h = msStatusHtml([
@@ -11040,7 +11017,7 @@
           ["熟練者モード（3〜5人）", ms.x4Expert ? "ON：★保持者はペア切断を実行できません" : "OFF", ms.x4Expert ? "warn" : ""]
         ]) + "<div class='ms-cards'>" + msCardHtml(rev4 ? sup.x4Removed : "？", rev4 ? "取り除かれたコード（公開済み）" : "取り除かれたコード（裏向き）", rev4 ? "cur" : "") + "</div>" +
           "<div class='ms-row'>" + msBtn("specialStart", "starblue", "★と残ったコードのペア切断", "danger") + msBtn("x4Expert", null, "熟練者モード：" + (ms.x4Expert ? "ON" : "OFF")) + "</div>" +
-          "<p class='hint' style='margin:0;'>★コードは「取り除かれたコード」とペアです。同じ数値の青コードと一緒に、★保持者の最後の切断アクションで切断してください（赤コードも持っている場合は、それらを公開する直前の手番で）。ペアが切断されたとき、取り除かれたコードを公開します。数値が一致していなかった場合、爆弾は爆発します。★コードの数値は、装備を使うときも「星」と見なされます。</p>";
+          "<p class='m11-note m17-note m21-note'><span>★コードは「取り除かれたコード」とペアです。</span><span>同じ数値の青コードと一緒に、★保持者の最後の切断アクションで切断してください（赤コードも持っている場合は、それらを公開する直前の手番で）。</span><span>ペアが切断されたとき、取り除かれたコードを公開します。</span><span style='color:var(--red);'>数値が一致していなかった場合、爆弾は爆発します。</span><span>★コードの数値は、装備を使うときも「星」と見なされます。</span></p>";
       } else if (id === "X5") {
         var pro5 = ms.x5Protrude || {};
         var rows5 = [];
@@ -11051,29 +11028,17 @@
           var cf5 = findTileById(capTid5);
           if (cf5 && !tileState(cf5.tile).cut) h += "<div class='ms-row'>" + msBtn("x5CapCut", null, "隊長の突き出しコードを切る", "danger") + "</div>";
         }
-        h += "<p class='hint' style='margin:0;'>突き出しの指定は、自分のコードのシートにある「突き出しに指定」ボタンで行ってください（両端のコードは選べません）。突き出たコードには「出」マークが付き、その下の2本は「封」マークで封鎖されます（切断・公開・装備の対象にできません。装備8 なんでもレーダーの効果では対象になります）。隊長の突き出たコードは、隊長本人は切断できません。</p>";
+        h += "<p class='m11-note m17-note m21-note'><span>突き出しの指定は、自分のコードのシートにある「突き出しに指定」ボタンで行ってください（両端のコードは選べません）。</span><span>突き出たコードには「出」マークが付き、その下の2本は「封」マークで封鎖されます（切断・公開・装備の対象にできません。装備8 なんでもレーダーの効果では対象になります）。</span><span style='color:var(--red);'>隊長の突き出たコードは、隊長本人は切断できません。</span></p>";
       } else if (id === "X6") {
         var ind6all = sup.x6Indicator || [];
         var rows6 = [];
         for (var p6 = 0; p6 < setup.players; p6++) rows6.push([escHtml(playerLabel(p6)) + " の指標黄コード", ind6all[p6] === null || ind6all[p6] === undefined ? "—" : "値 " + ind6all[p6]]);
-        rows6.push(["星コードの切断", "持ち主の最後の切断アクションで2本一緒に", "warn"]);
         h = msStatusHtml(rows6) + "<div class='ms-row'>" + msBtn("specialStart", "starpair", "星コードのペア切断", "danger") + "</div>" +
-          "<p class='hint' style='margin:0;'>星コードは、保持者の指標黄コードの数値を持っているものとしてスタンド内に並んでいます（ソート位置もその数値として扱います）。ただし切断のとき数値は「星」と見なされ、共通ルール通り最後に2本一緒に切ってください。星コードに情報チップは置けません。秘密コードの事前配布とランダムな情報チップ1枚は自動で処理済みです。</p>";
+          "<p class='m11-note m17-note m21-note'><span>星コードは、保持者の指標黄コードの数値を持っているものとしてスタンド内に並んでいます（ソート位置もその数値として扱います）。</span><span>ただし切断のとき数値は「星」と見なされ、持ち主の最後の切断アクションで2本一緒に切ってください。</span><span style='color:var(--red);'>星コードに情報チップは置けません。</span><span>秘密コードの事前配布とランダムな情報チップ1枚は自動で処理済みです。</span></p>";
       } else if (id === "X7") {
-        h = msStatusHtml([
-          ["★コードの値", "★ ＝ 0"],
-          ["★★コードの値", "★★ ＝ 13"],
-          ["山のルール", "各列（山）内では常に上から下の順に切断", "warn"],
-          ["制限", "情報チップなし・装備カードなし・キャラクターカードなし", "warn"]
-        ]) + "<div class='ms-row'>" + msBtn("specialStart", "starpair", "星コードのペア切断", "danger") + "</div>" +
-          "<p class='hint' style='margin:0;'>同じ数値のコードは山になっています。山の下のコードは、上のコードを切るまで切断できません。星コードは持ち主の最後の切断アクションで2本一緒に切ってください。</p>";
+        h = "<p class='m11-note m17-note m21-note'><span>★コードの値：★ ＝ 0、★★ ＝ 13。</span><span style='color:var(--red);'>各列（山）内では常に上から下の順に切断します。</span><span style='color:var(--red);'>情報チップなし・装備カードなし・キャラクターカードなし。</span><span>同じ数値のコードは山になっています。山の下のコードは、上のコードを切るまで切断できません。</span><span>星コードは持ち主の最後の切断アクションで2本一緒に切ってください。</span></p>" + "<div class='ms-row'>" + msBtn("specialStart", "starpair", "星コードのペア切断", "danger") + "</div>";
       } else if (id === "X8") {
-        h = msStatusHtml([
-          ["星コードの値", "★ ＝ 0 ／ ★★ ＝ 0（両方0）"],
-          ["下段の解放", "上にコードがない場合にのみ切断できる", "warn"],
-          ["赤コードの例外", "上段に残っている最後のコードが赤なら公開できる"]
-        ]) + "<div class='ms-row'>" + msBtn("specialStart", "starpair", "星コードのペア切断", "danger") + "</div>" +
-          "<p class='hint' style='margin:0;'>数値0の2本の星コードは一緒に切断しなければなりません（ただし、持ち主の最後の切断アクションである必要はありません）。下段のコードは、上段のコードが切れると解放されます（「封」マークが消えます）。星コードに情報チップは置けません。</p>";
+        h = "<p class='m11-note m17-note m21-note'><span>星コードの値：★ ＝ 0 ／ ★★ ＝ 0（両方0）。</span><span style='color:var(--red);'>下段は、上にコードがない場合にのみ切断できます。</span><span>赤コードの例外：上段に残っている最後のコードが赤なら公開できます。</span><span>数値0の2本の星コードは一緒に切断しなければなりません（ただし、持ち主の最後の切断アクションである必要はありません）。</span><span>下段のコードは、上段のコードが切れると解放されます（「封」マークが消えます）。</span><span style='color:var(--red);'>星コードに情報チップは置けません。</span></p>" + "<div class='ms-row'>" + msBtn("specialStart", "starpair", "星コードのペア切断", "danger") + "</div>";
       } else if (id === "X9") {
         var rows9 = [
           ["簡単モード", ms.x9Easy ? "ON（星コードのあるスタンドを公開中）" : "OFF"],
@@ -11096,7 +11061,7 @@
           h += "</div>";
         }
         h += "<div class='ms-row'>" + msBtn("specialStart", "starpair", "星コードのペア切断", "danger") + msBtn("x9Easy", null, "簡単モード：" + (ms.x9Easy ? "ON" : "OFF")) + msBtn("x9Hero", null, "英雄モード：" + (ms.x9Hero ? "ON" : "OFF")) + "</div>" +
-          "<p class='hint' style='margin:0;'>星コードは2本一緒に切断しなければなりません。数値は時間と共に変わり、★はその右側、★★はその左側で最も近くの、切断されていない青コードと同じ数値を持ちます。2本の現在値が一致したときだけペア切断が成功します（一致していない場合はブロックされます）。星コードの現在値は、持ち主本人にだけ星コード上のバッジで表示されます。星コードに情報チップは置けません。</p>";
+          "<p class='m11-note m17-note m21-note'><span style='color:var(--red);'>星コードは2本一緒に切断しなければなりません。</span><span>数値は時間と共に変わり、★はその右側、★★はその左側で最も近くの、切断されていない青コードと同じ数値を持ちます。</span><span>2本の現在値が一致したときだけペア切断が成功します（一致していない場合はブロックされます）。</span><span>星コードの現在値は、持ち主本人にだけ星コード上のバッジで表示されます。</span><span style='color:var(--red);'>星コードに情報チップは置けません。</span></p>";
       } else if (id === "X10") {
         var rows10 = [
           ["他プレイヤーの横向き", ms.x10Expert ? "指せません（熟練者モード）" : (ms.x10DialBoost ? "起爆ダイヤル進行済み：指せます" : "指せません（ダイヤル+1で可）"), ms.x10DialBoost ? "good" : "warn"],
@@ -11119,14 +11084,11 @@
           else h += "<span class='chip'>縦向きにできる横向きのコードがありません</span>";
           h += "</div>";
         }
-        h += "<p class='hint' style='margin:0;'>他プレイヤーのスタンド内では、相手の縦向きのコードだけを指して切断できます。自分のスタンド内では、縦向きも横向きも切断できます。単独での切断も同様です。横向きのコードには「横」マークが付いています。</p>";
+        h += "<p class='m11-note m17-note m21-note'><span style='color:var(--red);'>他プレイヤーのスタンド内では、相手の縦向きのコードだけを指して切断できます。</span><span>自分のスタンド内では、縦向きも横向きも切断できます。単独での切断も同様です。</span><span>横向きのコードには「横」マークが付いています。</span></p>";
       } else if (id === "X11") {
         var towers11 = sup.x11Towers || [[], []];
         var cut11 = ms.x11Cut || [0, 0];
-        h = msStatusHtml([
-          ["塔の切断", "2人での切断の代わりに、各塔の一番上だけを切断できます"],
-          ["パス", "自分の手番では、パスして起爆ダイヤルを1スペース進められます"]
-        ]);
+        h = "<p class='m11-note m17-note m21-note'><span>塔の切断：2人での切断の代わりに、各塔の一番上だけを切断できます。</span><span>パス：自分の手番では、パスして起爆ダイヤルを1スペース進められます。</span></p>";
         towers11.forEach(function (tw, twi) {
           var c11 = cut11[twi] || 0;
           h += "<p style='margin-bottom:4px;'>塔" + (twi + 1) + "（下が底・上が一番上）：</p><div class='ms-cards'>";
@@ -11139,7 +11101,7 @@
           if (c11 < tw.length) h += "<div class='ms-row'>" + msBtn("x11Tower", String(twi), "塔" + (twi + 1) + "の一番上（値 " + tw[tw.length - 1 - c11] + "）を切る", "danger") + "</div>";
         });
         if (play.turn === setup.me) h += "<div class='ms-row'>" + msBtn("x11Pass", null, "パスして起爆ダイヤル+1") + "</div>";
-        h += "<p class='hint' style='margin:0;'>塔から切る場合、その数値のコードを手札に持っている必要はありません（その数値で切断される1組目のペアでも2組目のペアでもよい）。塔から切断されたコードは表向きでボードの横に置く扱いです。自分のすべてのコードが切断／公開されているプレイヤーは、塔のコードも切断できません。</p>";
+        h += "<p class='m11-note m17-note m21-note'><span>塔から切る場合、その数値のコードを手札に持っている必要はありません（その数値で切断される1組目のペアでも2組目のペアでもよい）。</span><span>塔から切断されたコードは表向きでボードの横に置く扱いです。</span><span style='color:var(--red);'>自分のすべてのコードが切断／公開されているプレイヤーは、塔のコードも切断できません。</span></p>";
       }
       if (!h) { panel.classList.add("hidden"); body.innerHTML = ""; return; }
       panel.classList.remove("hidden");
