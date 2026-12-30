@@ -3504,7 +3504,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:51</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:54</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9415,8 +9415,8 @@
             var autoTid27 = cand27[0];
             setTimeout(function () {
               if (!game || !play || setup.mission !== "M27") return;
-              var oA = (play.own || {})[autoTid27];
-              if (oA && !oA.cut && !oA.info) { ownState(autoTid27).info = true; stampInfo(autoTid27); publishAndRender(); }
+              var oA = ownState(autoTid27);
+              if (!oA.cut && !oA.info) { oA.info = true; stampInfo(autoTid27); publishAndRender(); }
             }, 0);
           } else if (cand27.length >= 2) {
             m27RevealDemand = { v: myPickNow27, base: m27RevealedCount(myPickNow27) };
