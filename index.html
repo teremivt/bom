@@ -3503,7 +3503,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:45</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:47</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9367,7 +9367,7 @@
       pop.setAttribute("aria-hidden", "false");
     }
     /* M27: 選ぶ順 (隊長から時計回り) */
-    function m27Order() { var o = []; for (var i = 0; i < setup.players; i++) o.push((setup.captain + i) % setup.players); return o; }
+    function m27Order() { var o = []; for (var i = 0; i < setup.players; i++) o.push((effectiveCaptain() + i) % setup.players); return o; }
     function m27ChipImgStr(v) {
       if (v === "Y") return "<span class='chip m22-chip yel'><span class='tk-shadow'></span><span class='tk-sq'></span></span>";
       return "<span class='chip m22-chip" + (v === 6 || v === 9 ? " u" : "") + "'><span class='tk-shadow'></span><span class='tk-num'>" + v + "</span></span>";
