@@ -3504,7 +3504,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 14:02</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 14:58</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3835,7 +3835,7 @@
         </div>
 
         <div class="panel hidden" id="audioPanel">
-          <h2><span id="audioTitle">音声ファイル（最初の手番の前に再生してください。）</span><span class="audio-vol"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><input type="range" id="audioVol" min="0" max="200" step="5" value="100" aria-label="音量" /></span></h2>
+          <h2><span id="audioTitle">音声ファイル（最初の手番の前に再生してください。）</span><span class="audio-vol"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><input type="range" id="audioVol" min="0" max="200" step="5" value="100" aria-label="音量" /></span></h2>
           <div class="audio-row">
             <button type="button" class="btn primary" id="audioPlayBtn">▶ 再生</button>
             <input type="range" id="audioSeek" min="0" max="0" step="0.1" value="0" aria-label="再生位置" />
@@ -10534,7 +10534,7 @@
       } else if (id === "M19") {
         h = "";
       } else if (id === "M42") {
-        h = "<p class='m11-note m17-note m21-note'><span>音声ミッションです。君たちの周囲にいくらかスペースを作り、ショーを始めよう！</span><span>最初の手番の前に音声ファイル（Mission42.mp3）を再生してください（全員の端末と同期して再生されます）。</span><span>切断に関する追加ルールはありません。</span></p>" + audioJumpHtml() +
+        h = "<p class='m11-note m17-note m21-note'><span>音声ミッションです。君たちの周囲にいくらかスペースを作り、ショーを始めよう！</span><span>最初の手番の前に音声ファイル（Mission42.mp3）を再生してください（全員の端末と同期して再生されます）。</span><span>切断に関する追加ルールはありません。</span></p>" +
           "<p class='m11-note m17-note m21-note'><span>失敗：ショーの反応は冷ややかだった……ふざけるのはやめて、ショーをもう一度始めよう！</span><span>成功：君たちはその演目を堂々とやり遂げた！次のボックス「ミッション43-54」のサプライズボックスを開けること。</span></p>";
       } else if (id === "M20") {
         // M20 のパネルはこの2文だけ (山札ノートと同じ書式・中央ぞろえ)。
@@ -10731,7 +10731,7 @@
         h += "</div><p class='m11-note m17-note m21-note'><span>数値カードが1枚だけになったら自動で補充されます（その数値のコードがすべて切断されている場合は捨て札にして引き直し）。</span><span>同じ数値の4本が切断されたら、対応する数値カードは捨て札になります。</span><span>切断すべきコードの数値が1つだけになったとき、最後の数値カードは即座に捨て札にしてください。</span><span style='color:var(--red); display:inline;'>装備を使って複数のコードを指し示した場合、実際に切断されたコードの数値が公開された数値カードと一致したときにのみ起爆ダイヤルが進みます。</span><span>自分のコードをすべて切断した人は、持っている数値カードを山札に戻します（④の処理で自動で戻ります）。</span></p>";
       } else if (id === "M30") {
         h = "<p class='m11-note m17-note m21-note'><span>音声ミッションです。最初の手番の前に音声ファイル（Mission30.mp3）を再生してください（全員の端末と同期して再生されます）。</span><span>失敗したら、音声ファイルをもう一度再生し、もっとスピードを上げること。</span><span>成功したら、次のボックス「ミッション31-42」のサプライズボックスを開けること。</span></p>";
-        h += audioJumpHtml();
+        
         h += deckFlipHtml(ms, sup, "数値カードをめくる", prog);
         h += "<p class='m11-note m17-note m21-note'><span>数値カード12枚の山札はボードの横に置く扱いです。</span><span>制限時間は上のストップウォッチで計ってください（詳細は音声ファイル側）。</span></p>";
       } else if (id === "M31") {
@@ -11027,7 +11027,7 @@
           ["中央リザーブ", (ms.oxygenReserve || 0) + " 個"],
           ["この手番の支払い", paid54 ? "済み（" + ms.oxyTicket.cost + " 個）" : "まだ（切断前に払う）", paid54 ? "good" : "warn"]
         ]);
-        h += audioJumpHtml();
+        
         h += "<p>酸素トークン（切断前に中央リザーブへ支払う）：</p><div class='ms-row'>";
         for (var p54 = 0; p54 < setup.players; p54++) h += "<span class='chip'>" + escHtml(playerLabel(p54)) + "：" + ms.oxygen[p54] + "個</span>";
         h += "<span class='chip'>中央リザーブ：" + (ms.oxygenReserve || 0) + "個</span></div>" +
@@ -11166,7 +11166,7 @@
           ["ボムバスターズ駒の位置", "(" + ms.pawnX + ", " + ms.pawnY + ")"],
           ["切断アクションのあと", "条件を満たした制約の方向へ必ず1マス移動", "warn"]
         ]);
-        h += audioJumpHtml();
+        
         if (sides66.length === 5) {
           h += "<p>隠れ家カードの各辺と「アクション」の制約（このツールがランダムに割り当てました。実物の制約カードをこの通りに置いてください）：</p><div class='ms-row'>" +
             "<span class='chip'>北：制約 " + sides66[0] + "</span><span class='chip'>東：制約 " + sides66[1] + "</span><span class='chip'>南：制約 " + sides66[2] + "</span><span class='chip'>西：制約 " + sides66[3] + "</span><span class='chip yellow'>アクション：制約 " + sides66[4] + "</span></div>" +
