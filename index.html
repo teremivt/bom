@@ -3465,7 +3465,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:30</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:34</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10393,11 +10393,7 @@
         h += "</div>";
         h += "<p class='hint' style='margin:0;'>Xワイヤーは黄4本が全て切れた後にのみ切れます（現在 黄 " + prog.yellowCut + " / " + game.yellowUsed + " 本）。装備カードを「X」コードに対して使うことはできず、「X」コードはすべての装備から無視されます。</p>";
       } else if (id === "M21" || id === "M33") {
-        h = msStatusHtml([
-          ["使うトークン", "偶数 ／ 奇数（数値は伝えない）"],
-          ["赤コード", "偶数でも奇数でもありません", "warn"]
-        ]) +
-          "<p>このミッションではチップの代わりに偶数／奇数トークンを常に使います（チップ表示が自動で切り替わっています）。準備中も、2人での切断に失敗したときも、装備4（ヒント付箋）を使ったときも同様です。赤コードは数値を持たないので、偶数でも奇数でもありません。</p>";
+        h = "<p class='m11-note'><span>このミッションでは、偶数／奇数チップを使います。</span><span style='color:var(--red);'>赤コードは、偶数でも奇数でもありません。</span></p>";
       } else if (id === "M22") {
         var picks22 = ms.m22Picks[setup.me] || [];
         // 「あなたの選択」「受け渡しのタイミング」の状態帯と
