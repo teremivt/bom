@@ -580,6 +580,9 @@
       button.ms-card.nc-btn.cur img { outline: 2px solid var(--blue); outline-offset: 1px; }
       .nc-cell { text-align: center; }
       .nc-cell .btn { margin-top: 4px; }
+      .m11-pile { position: relative; flex: 0 0 auto; width: 102px; height: 140px; margin-left: 12px; }
+      .nc-pile-img { position: absolute; left: 0; top: 0; width: 102px; border-radius: 8px; display: block; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+      .m11-pile .m11-deck-count { position: absolute; right: -8px; bottom: -10px; z-index: 30; }
       .audio-vol { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; white-space: nowrap; }
       .audio-vol input[type="range"] { width: 110px; accent-color: var(--blue); }
       .audio-row input[type="range"] { flex: 1 1 auto; min-width: 0; accent-color: var(--blue); }
@@ -3490,7 +3493,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 12:58</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:01</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10242,6 +10245,12 @@
        「ドロー済み」を最初に観測した時刻をミッションごとに
        覚え、経過時間ぶん animation-delay をマイナスにして
        途中から再生を再開させる (全端末共通)。 */
+    /* M18: 混ぜ直し (サイクル) ごとの山札順。サイクル0は
+       support の初期順、その後はシード由来で全端末一致。 */
+    function m18CycleOrder(deck, cycle) {
+      if (!cycle) return deck;
+      return shuffled(deck.slice(), makeRng((game.seedStr || "") + "|M18CYCLE" + cycle));
+    }
     function ncDeckStackHtml(count) {
       var s = "";
       for (var i = 0; i < count; i++) {
@@ -10378,7 +10387,7 @@
         var deck18 = sup.ncDeck || [];
         var cur18 = (ms.ncCurrent === null || ms.ncCurrent === undefined) ? null : ms.ncCurrent;
         // 山札の残り = 全枚数 - 捨て札の数 - 表向きの現在のカード1枚
-        var rest18 = Math.max(0, deck18.length - (ms.ncGone || []).length - (cur18 === null ? 0 : 1));
+        var rest18 = (ms.ncPos !== undefined && ms.ncPos !== null) ? Math.max(0, deck18.length - ms.ncPos) : Math.max(0, deck18.length - (ms.ncGone || []).length - (cur18 === null ? 0 : 1));
         var hint18 = setup.me === play.turn ? "<span class='m11-draw-hint' aria-hidden='true'></span>" : "";
         var stackBtn18 = "<button type='button' class='m11-deck-btn' data-ms='deckFlip' aria-label='数値カードの山札（裏向き）タップで1枚めくる'>" +
           "<span class='m11-deck-stack'>" + hint18 + ncDeckStackHtml(rest18) + (rest18 > 0 ? "<span class='m11-deck-count'>" + rest18 + "枚</span>" : "") + "</span></button>";
@@ -10387,7 +10396,18 @@
             "<p class='m11-note'><span>このミッションでは、初手にカードを公開しない。</span><span>[8]なんでもレーダー<span style='color:var(--red); display:inline;'>(条件付)</span>が<span style='color:var(--red); display:inline;'>常時使用可能。</span></span><span>山札を1枚めくり、出た数字でなんでもレーダーが使える。</span><span>手番の人は、出た数字を切断する人を指名する。</span></p></div>";
         } else {
           var cut18 = prog.blue[cur18] || 0;
-          var key18 = "M18-" + (ms.ncIndex || 0);
+          var key18 = "M18-" + (ms.ncCycle || 0) + "-" + ((ms.ncPos !== undefined && ms.ncPos !== null) ? ms.ncPos : (ms.ncIndex || 0));
+          var pile18 = "";
+          if (ms.ncPos !== undefined && ms.ncPos !== null && ms.ncPos >= 2) {
+            var ord18 = m18CycleOrder(deck18, ms.ncCycle || 0);
+            var pileVals18 = ord18.slice(0, ms.ncPos - 1);
+            var layers18 = "";
+            pileVals18.forEach(function (pv18, ix18) {
+              var offp18 = (ix18 * 1.1).toFixed(1);
+              layers18 += "<img class='nc-pile-img' style='transform: translate(" + offp18 + "px, " + offp18 + "px); z-index:" + (ix18 + 1) + ";' src='" + NC_IMG[pv18] + "' alt='' />";
+            });
+            pile18 = "<span class='m11-pile'>" + layers18 + "<span class='m11-deck-count'>" + pileVals18.length + "枚</span></span>";
+          }
           if (!ncRevealStart[key18]) ncRevealStart[key18] = Date.now();
           var el18 = Date.now() - ncRevealStart[key18];
           var anim18 = el18 < 1200;
@@ -10402,6 +10422,7 @@
           h = "<div class='m11-row'><div class='m11-stage" + (anim18 ? " m11-animating" : "") + "'>" +
             stackBtn18 +
             "<div class='m11-land'><div class='nc-imgs'>" + ncImgHtml(cur18, null, cut18 >= 4, "land") + "</div></div>" +
+            pile18 +
             fly18 +
             "</div>" +
             "<p class='m11-note" + (anim18 ? " m11-note-in" : "") + "'" + delay18 + "><span>「" + cur18 + "」でなんでもレーダーが使用可能。</span><span>使用後、手番の人が「" + cur18 + "」を切る人を決めてください。</span><span>タップで数値カード変更</span></p></div>";
@@ -11341,20 +11362,21 @@
           ms.ncFlipTurn = play.turnSeq || 0;
           ms.ncClaimTurn = setup.mission === "M45" ? -1 : (play.turnSeq || 0);
           if (setup.mission === "M18") {
-            // M18 (公式): 対応する4本のコードが切断されたNumber
-            // カードは捨て札にする。めくる際に切断済みの値に当たっ
-            // たら捨て札にして次へ進む。全て捨て札になったら
-            // 混ぜ直し (ncGone を空に戻して循環) 扱い。
+            // M18 (公式): 4本切れた値のカードは捨て札。山札を
+            // 使い切ったら混ぜ直し (サイクル+1・順番はシード由来)。
+            // めくったカードは右の山に積まれる (ncPos が進捗)。
             var progF = progress();
-            var guardF = 0;
-            while (guardF++ < deck.length * 2) {
-              var cand = deck[ms.ncIndex % deck.length]; ms.ncIndex++;
-              if ((progF.blue[cand] || 0) >= 4) { if (ms.ncGone.indexOf(cand) === -1) ms.ncGone.push(cand); continue; }
-              ms.ncCurrent = cand;
+            if (ms.ncPos === undefined || ms.ncPos === null) { ms.ncPos = (ms.ncCurrent === null || ms.ncCurrent === undefined) ? 0 : 1; ms.ncCycle = 0; }
+            var orderF = m18CycleOrder(deck, ms.ncCycle || 0);
+            var stepsF = 0;
+            while (stepsF++ < deck.length * 2) {
+              if (ms.ncPos >= deck.length) { ms.ncCycle = (ms.ncCycle || 0) + 1; ms.ncPos = 0; orderF = m18CycleOrder(deck, ms.ncCycle); }
+              var candF = orderF[ms.ncPos]; ms.ncPos++;
+              if ((progF.blue[candF] || 0) >= 4) continue;
+              ms.ncCurrent = candF;
               return;
             }
-            ms.ncGone = [];
-            ms.ncCurrent = deck[ms.ncIndex % deck.length]; ms.ncIndex++;
+            ms.ncCurrent = orderF[(ms.ncPos - 1 + deck.length) % deck.length];
             return;
           }
           ms.ncCurrent = deck[ms.ncIndex % deck.length];
