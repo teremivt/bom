@@ -3497,7 +3497,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:32</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:35</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -7627,10 +7627,11 @@
       // 間違いの公開自体 (info フラグ) は呼び出し側で既に
       // 立っているので、公開はそのまま残る。
       if (consumeIceShield()) return;
-      // M14の新人 / M28のラジネス隊長のような「特定の人の失敗
-      // そのものが即爆発」はしない: 誰のミスでも通常のミス+1
+      // M28: ラジネス隊長が切断に失敗したら即爆発 (2026-12-30
+      // 本人の指示で変更)。M14の新人は従来どおり通常のミス+1
       // として数える。ただしミスが上限に達したら、addMiss の
-      // checkAutoBoom で自動で爆発する (2026-12-26 本人の指示)。
+      // checkAutoBoom で自動で爆発する。
+      if (setup.mission === "M28" && game.support && game.support.lazy === owner) { setOutcome("boom"); return; }
       addMiss();
     }
     function ownState(tileId) {
