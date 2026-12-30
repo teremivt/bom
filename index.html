@@ -558,6 +558,7 @@
       #timerPopup .tp-btn.primary:active { box-shadow: 0 1px 0 #5f0f06; }
       /* ---- 音声ミッション用プレイヤー (M19/M30/M42/M54/M66) ---- */
       .audio-row { display: flex; align-items: center; gap: 10px; }
+      #audioPlayBtn { flex: 0 0 auto; width: 7.5em; text-align: center; }
       .audio-vol { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; white-space: nowrap; }
       .audio-vol input[type="range"] { width: 110px; accent-color: var(--blue); }
       .audio-row input[type="range"] { flex: 1 1 auto; min-width: 0; accent-color: var(--blue); }
@@ -3470,7 +3471,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 12:05</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 12:06</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -14182,7 +14183,7 @@
           publishState();
         }
       });
-      el.addEventListener("play", function () { btn.textContent = "⏸ 一時停止"; showAudioBlocked(false); });
+      el.addEventListener("play", function () { btn.textContent = "⏸ 停止"; showAudioBlocked(false); });
       el.addEventListener("pause", function () { btn.textContent = "▶ 再生"; });
       el.addEventListener("ended", function () {
         btn.textContent = "▶ 再生";
