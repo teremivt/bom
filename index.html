@@ -3525,7 +3525,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:34</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:36</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -13760,11 +13760,41 @@
       }
       if (setup.mission === "M29") {
         var msA29 = ensureMs();
+        var prA29 = progress();
+        var chA29 = false;
         if (msA29.ncDeckRest && msA29.ncDeckRest.length) {
-          var prA29 = progress();
           var keptA29 = msA29.ncDeckRest.filter(function (v) { return (prA29.blue[v] || 0) < 4; });
-          if (keptA29.length !== msA29.ncDeckRest.length) { msA29.ncDeckRest = keptA29; stampMs(); }
+          if (keptA29.length !== msA29.ncDeckRest.length) { msA29.ncDeckRest = keptA29; chA29 = true; }
         }
+        if (msA29.ncHands) {
+          var openA29 = msA29.ncOpen || {};
+          var newOpenA29 = {};
+          for (var hp29 = 0; hp29 < setup.players; hp29++) {
+            var handA29 = msA29.ncHands[hp29] || [];
+            var keptHand29 = [];
+            var mapA29 = {};
+            handA29.forEach(function (v, ix) {
+              if ((prA29.blue[v] || 0) >= 4) return;
+              mapA29[ix] = keptHand29.length;
+              keptHand29.push(v);
+            });
+            if (keptHand29.length !== handA29.length) chA29 = true;
+            msA29.ncHands[hp29] = keptHand29;
+            Object.keys(openA29).forEach(function (k) {
+              var pt = k.split("-");
+              if (+pt[0] !== hp29) return;
+              var oi = +pt[1];
+              if (mapA29[oi] !== undefined) newOpenA29[hp29 + "-" + mapA29[oi]] = true;
+            });
+            if (msA29.ncSel && msA29.ncSel.p === hp29) {
+              var so29 = msA29.ncSel.i;
+              if (mapA29[so29] === undefined) { msA29.ncSel = null; chA29 = true; }
+              else if (mapA29[so29] !== so29) { msA29.ncSel = { p: hp29, i: mapA29[so29] }; chA29 = true; }
+            }
+          }
+          msA29.ncOpen = newOpenA29;
+        }
+        if (chA29) stampMs();
       }
       var key = cutPairKey(tile);
       var lc = play.lastCut;
