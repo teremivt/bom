@@ -765,6 +765,16 @@
         0% { transform: translate(0, 0); }
         100% { transform: translate(130px, 0); }
       }
+      .m11-fly.d2 { animation-name: m11fly2; }
+      .m11-fly.d3 { animation-name: m11fly3; }
+      @keyframes m11fly2 {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(256px, 0); }
+      }
+      @keyframes m11fly3 {
+        0% { transform: translate(0, 0); }
+        100% { transform: translate(382px, 0); }
+      }
       .m11-fly-inner {
         position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform;
         animation: m11flip2 1.2s cubic-bezier(.45, .02, .25, 1) both;
@@ -3536,7 +3546,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:32</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:36</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9863,6 +9873,7 @@
       }
       else { tp.classList.add("hidden"); }
       renderMissionSupport(progTop);
+      if (document.querySelector(".m11-animating")) { clearTimeout(window._ncAnimT); window._ncAnimT = setTimeout(function () { renderPlay(); }, 1850); }
       updateM13RedOnlyPopup();
       updateM22PassPopup(progTop);
       updateNcOpenPopup();
@@ -10958,10 +10969,20 @@
           var key30 = "M30-" + idx30;
           if (!ncRevealStart[key30]) ncRevealStart[key30] = Date.now();
           var el30 = Date.now() - ncRevealStart[key30];
-          var anim30 = el30 < 1200;
-          var delay30 = anim30 ? " style='animation-delay:-" + el30 + "ms'" : "";
+          var drawn30 = (ms.m30Drawn && ms.m30Drawn.length > 1) ? ms.m30Drawn : null;
+          var anim30 = el30 < (drawn30 ? 1750 : 1200);
           var fly30 = "";
-          if (anim30) {
+          if (anim30 && drawn30) {
+            drawn30.forEach(function (dv30, di30) {
+              var dl30 = " style='animation-delay:" + (di30 * 250 - el30) + "ms'";
+              var dc30 = di30 === 1 ? " d2" : (di30 === 2 ? " d3" : "");
+              fly30 += "<div class='m11-fly" + dc30 + "'" + dl30 + " aria-hidden='true'><div class='m11-fly-inner'" + dl30 + ">" +
+                "<div class='m11-face m11-face-back'><img class='nc-face-img' src='" + NC_BACK_IMG + "' alt='' /></div>" +
+                "<div class='m11-face m11-face-front'><img class='nc-face-img' src='" + NC_IMG[dv30] + "' alt='' /></div>" +
+                "</div></div>";
+            });
+          } else if (anim30) {
+            var delay30 = " style='animation-delay:-" + el30 + "ms'";
             fly30 = "<div class='m11-fly'" + delay30 + " aria-hidden='true'><div class='m11-fly-inner'" + delay30 + ">" +
               "<div class='m11-face m11-face-back'><img class='nc-face-img' src='" + NC_BACK_IMG + "' alt='' /></div>" +
               "<div class='m11-face m11-face-front'><img class='nc-face-img' src='" + NC_IMG[cur30] + "' alt='' /></div>" +
