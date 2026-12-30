@@ -3466,7 +3466,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:44</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 11:46</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9980,7 +9980,9 @@
             // 残り本数は装備側と数値カード側の合計
             // (両方が0になった時だけカードが消える)。
             // ヒミツ底の装備側は黄色の切断数で数える。
-            ncCnt.textContent = "あと" + ((2 - Math.min(2, m12EquipSideCuts(idx, prog))) + (2 - Math.min(2, prog.blue[ncVal] || 0))) + "本";
+            var eqLeft12 = 2 - Math.min(2, m12EquipSideCuts(idx, prog));
+            var ncLeft12 = 2 - Math.min(2, prog.blue[ncVal] || 0);
+            ncCnt.textContent = eq.value + " あと" + eqLeft12 + "本　" + ncVal + " あと" + ncLeft12 + "本";
             ncEl.appendChild(ncNum); ncEl.appendChild(ncCnt);
             card.appendChild(ncEl);
           }
