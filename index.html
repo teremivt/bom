@@ -3536,7 +3536,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:23</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:25</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9493,9 +9493,9 @@
     function checkChatFlow() {
       if (setup.mission !== "M30" || !play || !play.ms) return;
       var log = play.ms.chatLog || [];
-      if (!log.length) return;
-      var last = log[log.length - 1];
-      if (lastChatIdSeen === null) { lastChatIdSeen = last.id; return; }
+      var last = log.length ? log[log.length - 1] : null;
+      if (lastChatIdSeen === null) { lastChatIdSeen = last ? last.id : ""; return; }
+      if (!last || last.id === lastChatIdSeen) return;
       if (lastChatIdSeen === last.id) return;
       var started = false, spawned = false;
       log.forEach(function (m) {
