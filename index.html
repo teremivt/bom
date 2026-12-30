@@ -3471,7 +3471,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 12:06</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 12:17</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10473,36 +10473,22 @@
         // 同じ span の中に続けた (2026-12-26 本人の指示)。
       } else if (id === "M27") {
         if (!ms.m27Done) {
-          h = msStatusHtml([
-            ["トークンを引く条件", "黄コード 2本の切断"],
-            ["黄の進み具合", prog.yellowCut + " / 2 本　" + msDots(Math.min(prog.yellowCut, 2), 2)],
-            ["いま引ける？", prog.yellowCut >= 2 ? "引けます" : "まだ引けません", prog.yellowCut >= 2 ? "good" : "warn"]
-          ]);
-          h += "<p>このミッションでは隊長だけを決め、キャラクターカードは配りません（全員フツーノ探知機を持っていません）。装備7（非常電池）は配布時に自動で別のカードに差し替えられています。" + (setup.players === 2 ? "2人ゲームでは準備中、隊長はチップを置きません。" : "") + "</p>" +
-            "<p>最初の2本の黄コードが切断されたらすぐに、代表者がトークンを引きます：</p><div class='ms-row'>" + msBtn("m27Trigger", null, "チップを人数分引く", "primary") + "</div>";
+          h = "<p class='m11-note m17-note m21-note'><span>黄コード2本の切断でトークンを引く（現在 " + prog.yellowCut + " / 2 本）。</span><span>このミッションでは隊長だけを決め、キャラクターカードは配りません（全員フツーノ探知機を持っていません）。</span><span>装備7（非常電池）は配布時に自動で別のカードに差し替えられています。</span>" + (setup.players === 2 ? "<span>2人ゲームでは準備中、隊長はチップを置きません。</span>" : "") + "<span>最初の2本の黄コードが切断されたらすぐに、代表者がトークンを引きます。</span></p>" +
+            "<div class='ms-row'>" + msBtn("m27Trigger", null, "チップを人数分引く", "primary") + "</div>";
         } else {
           var myPick27 = (ms.m27Picks || {})[setup.me];
-          h = msStatusHtml([
-            ["選ぶ順番", "隊長から時計回り順に1つずつ"],
-            ["あなたの選択", myPick27 !== undefined ? (myPick27 === "Y" ? "黄" : "値 " + myPick27) : "まだ選んでいません", myPick27 !== undefined ? "good" : "warn"]
-          ]);
-          h += "<p>引かれたチップ（隊長から時計回り順に1つずつ選ぶ）：</p><div class='ms-row'>";
+          h = "<p class='m11-note m17-note m21-note'><span>引かれたチップを、隊長から時計回り順に1つずつ選ぶ。</span>" + (myPick27 !== undefined ? "<span>あなたの選択：" + (myPick27 === "Y" ? "黄" : "値 " + myPick27) + "。</span>" : "") + "</p><div class='ms-row'>";
           (ms.m27Pool || []).forEach(function (v) {
             var takenBy = -1;
             Object.keys(ms.m27Picks).forEach(function (k) { if (ms.m27Picks[k] === v) takenBy = parseInt(k, 10); });
             if (takenBy === -1) h += "<button type='button' class='btn' data-ms='m27Pick' data-arg='" + v + "'>" + (v === "Y" ? "黄" : v) + "</button>";
             else h += "<span class='chip'>" + (v === "Y" ? "黄" : v) + " → " + escHtml(playerLabel(takenBy)) + "</span>";
           });
-          h += "</div><p class='hint' style='margin:0;'>選んだトークンは手札の外側に正しく置いてください（その数値のコードを持っていない場合は手札の脇に置く）。自分の分の値のコードは「公開」でチップを置けます。</p>";
+          h += "</div><p class='m11-note m17-note m21-note'><span>選んだトークンは手札の外側に正しく置いてください（その数値のコードを持っていない場合は手札の脇に置く）。</span><span>自分の分の値のコードは「公開」でチップを置けます。</span></p>";
         }
       } else if (id === "M28") {
-        h = msStatusHtml([
-          ["ラジネス隊長", escHtml(playerLabel(sup.lazy)) + "（隊長）" + (sup.lazy === setup.me ? "＝あなた" : "")],
-          ["隊長の失敗", "2人での切断に失敗 → ミス+1だけ", "bad"],
-          ["隊長の禁止", "装備カード・探知機は使えない", "warn"]
-        ]) +
-          "<p class='hint' style='margin:0;'>ラジネス隊長はキャラクターカードを箱に戻したため、フツーノ探知機を持ちません。装備カードを使うこともできません。ラジネス隊長が2人での切断に失敗しても、このツールでは通常のミス+1だけです（ミスが上限に達したら自動で爆発します）。装備2（イレカエレシーバー）と装備8（なんでもレーダー）の効果には参加できます。</p>";
-        if (sup.lazy === setup.me) h += "<p class='hint' style='margin:0;'>あなたがラジネス隊長です。あなたの画面では装備カードとフツーノ探知機の使用ボタンが押せなくなっています。</p>";
+        h = "<p class='m11-note m17-note m21-note'><span>ラジネス隊長は " + escHtml(playerLabel(sup.lazy)) + "（隊長）" + (sup.lazy === setup.me ? "＝あなた" : "") + " です。</span><span style='color:var(--red);'>ラジネス隊長は装備カード・探知機を使えません。</span><span>ラジネス隊長が2人での切断に失敗してもミス+1だけです（ミスが上限に達したら自動で爆発します）。</span><span>装備2（イレカエレシーバー）と装備8（なんでもレーダー）の効果には参加できます。</span></p>";
+        if (sup.lazy === setup.me) h += "<p class='m11-note m17-note m21-note'><span>あなたがラジネス隊長です。あなたの画面では装備カードとフツーノ探知機の使用ボタンが押せなくなっています。</span></p>";
       } else if (id === "M29") {
         if (!ms.ncHands) { ms.ncHands = JSON.parse(JSON.stringify(sup.hands29 || [])); ms.ncDeckRest = (sup.deck29 || []).slice(); }
         var turnP29 = play.turn;
@@ -10529,12 +10515,12 @@
         h += "</div><div class='ms-row'>";
         for (var p29 = 0; p29 < setup.players; p29++) if (p29 !== setup.me) h += "<span class='chip'>" + escHtml(playerLabel(p29)) + "：手札 " + ((ms.ncHands[p29] || []).length) + "枚</span>";
         h += "<span class='chip'>山札：残り " + ((ms.ncDeckRest || []).length) + "枚</span>";
-        h += "</div><p class='hint' style='margin:0;'>数値カードが1枚だけになったら自動で補充されます（その数値のコードがすべて切断されている場合は捨て札にして引き直し）。同じ数値の4本が切断されたら、対応する数値カードは捨て札になります。切断すべきコードの数値が1つだけになったとき、最後の数値カードは即座に捨て札にしてください。装備を使って複数のコードを指し示した場合、実際に切断されたコードの数値が公開された数値カードと一致したときにのみ起爆ダイヤルが進みます（公開時の自動判定もこの裁定通りです）。自分のコードをすべて切断した人は、持っている数値カードを山札に戻します（④の処理で自動で戻ります）。</p>";
+        h += "</div><p class='m11-note m17-note m21-note'><span>数値カードが1枚だけになったら自動で補充されます（その数値のコードがすべて切断されている場合は捨て札にして引き直し）。</span><span>同じ数値の4本が切断されたら、対応する数値カードは捨て札になります。</span><span>切断すべきコードの数値が1つだけになったとき、最後の数値カードは即座に捨て札にしてください。</span><span style='color:var(--red); display:inline;'>装備を使って複数のコードを指し示した場合、実際に切断されたコードの数値が公開された数値カードと一致したときにのみ起爆ダイヤルが進みます。</span><span>自分のコードをすべて切断した人は、持っている数値カードを山札に戻します（④の処理で自動で戻ります）。</span></p>";
       } else if (id === "M30") {
-        h = "<p class='ms-next'>音声ミッションです。最初の手番の前に音声ファイル（Mission30.mp3）を再生してください（全員の端末と同期して再生されます）。失敗したら、音声ファイルをもう一度再生し、もっとスピードを上げること。成功したら、次のボックス「ミッション31-42」のサプライズボックスを開けること。</p>";
+        h = "<p class='m11-note m17-note m21-note'><span>音声ミッションです。最初の手番の前に音声ファイル（Mission30.mp3）を再生してください（全員の端末と同期して再生されます）。</span><span>失敗したら、音声ファイルをもう一度再生し、もっとスピードを上げること。</span><span>成功したら、次のボックス「ミッション31-42」のサプライズボックスを開けること。</span></p>";
         h += audioJumpHtml();
         h += deckFlipHtml(ms, sup, "数値カードをめくる", prog);
-        h += "<p class='hint' style='margin:0;'>数値カード12枚の山札はボードの横に置く扱いです。制限時間は上のストップウォッチで計ってください（詳細は音声ファイル側）。</p>";
+        h += "<p class='m11-note m17-note m21-note'><span>数値カード12枚の山札はボードの横に置く扱いです。</span><span>制限時間は上のストップウォッチで計ってください（詳細は音声ファイル側）。</span></p>";
       } else if (id === "M31") {
         var myOff31 = ms.constraintOff.indexOf(setup.me) !== -1;
         h = msStatusHtml([
@@ -10547,11 +10533,11 @@
           h += msCardHtml(sup.constraintAssign[p31], escHtml(playerLabel(p31)) + (p31 === setup.me ? "（あなた）" : "") + (off31 ? "（適用終了）" : ""), off31 ? "done" : "cur", "constraint-card");
         }
         h += "</div><div class='ms-row'>" + msBtn("constraintOff", setup.me, ms.constraintOff.indexOf(setup.me) !== -1 ? "自分の制約を適用中に戻す" : "自分の制約を適用できなくなった（裏返す）") + "</div>" +
-          "<p class='hint' style='margin:0;'>制約の内容は実物カードで確認してください。実物ではチップを置く前に、隊長から時計回り順に1枚ずつ選んで表向きで手元に置き" + (setup.players <= 4 ? "、4人以下では残ったカードを捨て札にします" : "") + "（このツールでは自動で割り当て）。裏返したあとで装備2（イレカエレシーバー）によって制約を守れるコードを得たとしても、制約を無視して通常どおりにプレイします。" + (setup.players === 2 ? "2人ゲームでは A＋B か C＋D の組み合わせでは選ばないことを推奨。" : "") + "</p>";
+          "<p class='m11-note m17-note m21-note'><span>制約の内容は実物カードで確認してください。</span><span>実物ではチップを置く前に、隊長から時計回り順に1枚ずつ選んで表向きで手元に置き" + (setup.players <= 4 ? "、4人以下では残ったカードを捨て札にします" : "") + "（このツールでは自動で割り当て）。</span><span>裏返したあとで装備2（イレカエレシーバー）によって制約を守れるコードを得たとしても、制約を無視して通常どおりにプレイします。</span>" + (setup.players === 2 ? "<span>2人ゲームでは A＋B か C＋D の組み合わせでは選ばないことを推奨。</span>" : "") + "</p>";
       } else if (id === "M32") {
         if (ms.constraintIdx >= 12) {
           h = "<p class='ms-big'>制約カードの山札が尽きました：制約なしでプレイを続けることができます。</p>" +
-            "<p class='hint' style='margin:0;'>制約の内容は実物カードで確認してください。</p>";
+            "<p class='m11-note m17-note m21-note'><span>制約の内容は実物カードで確認してください。</span></p>";
         } else {
           var canSwap32 = play.turn === cap && ms.constraintTurn !== (play.turnSeq || 0);
           h = msStatusHtml([
@@ -10561,7 +10547,7 @@
           ]);
           h += "<p>現在の制約カード：</p><div class='ms-cards'>" + msCardHtml("#" + (ms.constraintIdx + 1), "制約カード", "cur", "constraint-card") + "</div>" +
             "<div class='ms-row'>" + msBtn("constraintNext", null, "隊長の手番開始時：次の制約に差し替える（任意）") + "</div>" +
-            "<p class='hint' style='margin:0;'>差し替えは隊長の各手番開始時のみ・任意です（相談したあとで）。全プレイヤーは見えている制約を適用しなければなりません。制約の内容は実物カードで確認してください。制約のためにアクションを実行できない手番プレイヤーは、そう宣言して手番を飛ばせます（起爆ダイヤルは進まない）。制約は赤コードの公開アクションには適用されません。</p>";
+            "<p class='m11-note m17-note m21-note'><span>差し替えは隊長の各手番開始時のみ・任意です（相談したあとで）。</span><span>全プレイヤーは見えている制約を適用しなければなりません。</span><span>制約の内容は実物カードで確認してください。</span><span>制約のためにアクションを実行できない手番プレイヤーは、そう宣言して手番を飛ばせます（起爆ダイヤルは進まない）。</span><span style='color:var(--red);'>制約は赤コードの公開アクションには適用されません。</span></p>";
         }
       } else if (id === "M34") {
         var wRng = makeRng(game.seedStr + "|M34W|" + (ms.weakRound || 0));
@@ -10582,7 +10568,7 @@
           ["A", "B", "C", "D", "E"].forEach(function (L) { h += "<option value='" + L + "'>" + L + "</option>"; });
           h += "</select></label>" + msBtn("weakAccuse", null, "指摘する", "primary") + "</div>" +
             "<div class='ms-row'>" + msBtn("weakRedraw", null, "ウィーケスト・リンクが制約でプレイ不能：起爆ダイヤル+2して全員引き直す") + "</div>" +
-            "<p class='hint' style='margin:0;'>指摘がハズレたら（プレイヤーか制約、またはその両方）起爆ダイヤル+1。当たれば（プレイヤーと制約の両方）全員のキャラクターカードが表向きになって使えるようになり、ウィーケスト・リンクは制約を適用しなくてよくなります。キャラクターカードが隠されているあいだ、プレイヤーは個人装備を持っていません。" + (setup.players === 2 ? "2人プレイ不可のミッションです。" : "") + "</p>";
+            "<p class='m11-note m17-note m21-note'><span style='color:var(--red);'>指摘がハズレたら（プレイヤーか制約、またはその両方）起爆ダイヤル+1。</span><span>当たれば（プレイヤーと制約の両方）全員のキャラクターカードが表向きになって使えるようになり、ウィーケスト・リンクは制約を適用しなくてよくなります。</span><span>キャラクターカードが隠されているあいだ、プレイヤーは個人装備を持っていません。</span>" + (setup.players === 2 ? "<span>2人プレイ不可のミッションです。</span>" : "") + "</p>";
         }
       } else if (id === "M36") {
         var cards36 = sup.seqCards || [];
