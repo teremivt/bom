@@ -3525,7 +3525,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:32</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 16:34</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -13756,6 +13756,14 @@
           msA27.m27Pool = shuffled([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, "Y"], makeRng(game.seedStr + "|M27")).slice(0, setup.players);
           msA27.m27Picks = {};
           stampMs();
+        }
+      }
+      if (setup.mission === "M29") {
+        var msA29 = ensureMs();
+        if (msA29.ncDeckRest && msA29.ncDeckRest.length) {
+          var prA29 = progress();
+          var keptA29 = msA29.ncDeckRest.filter(function (v) { return (prA29.blue[v] || 0) < 4; });
+          if (keptA29.length !== msA29.ncDeckRest.length) { msA29.ncDeckRest = keptA29; stampMs(); }
         }
       }
       var key = cutPairKey(tile);
