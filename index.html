@@ -3501,7 +3501,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:40</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:42</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10685,18 +10685,7 @@
         // 「ドッチカアタ・レイは出現しません。」として
         // 同じ span の中に続けた (2026-12-26 本人の指示)。
       } else if (id === "M27") {
-        if (!ms.m27Done) {
-          h = "<p class='m11-note m17-note m21-note'><span>黄コード2本を切断したらチップを配ります。</span><span>フツーノ探知機なし。装備7（非常電池）は出現しません。</span></p>";
-        } else {
-          var myPick27 = (ms.m27Picks || {})[setup.me];
-          h = "<p class='m11-note m17-note m21-note'><span>隊長から順に1つずつ選ぶ。</span>" + (myPick27 !== undefined ? "<span>あなたの選択：" + (myPick27 === "Y" ? "黄" : "値 " + myPick27) + "。</span>" : "") + "</p><div class='m27-cells'>";
-          (ms.m27Pool || []).forEach(function (v) {
-            var takenBy = -1;
-            Object.keys(ms.m27Picks).forEach(function (k) { if (ms.m27Picks[k] === v) takenBy = parseInt(k, 10); });
-            h += "<span class='m27-cell'>" + m27ChipImgStr(v) + "<span>" + (takenBy === -1 ? "未選択" : escHtml(playerLabel(takenBy))) + "</span></span>";
-          });
-          h += "</div>";
-        }
+        h = "<p class='m11-note m17-note m21-note'><span>黄コード2本を切断したらチップを配ります。</span><span>フツーノ探知機なし。装備7（非常電池）は出現しません。</span></p>";
       } else if (id === "M28") {
         h = "<p class='m11-note m17-note m21-note'><span>ラジネス隊長（" + escHtml(playerLabel(sup.lazy)) + "）は装備カードを使えません。</span><span style='color:var(--red);'>ラジネス隊長が切断に失敗したら即爆発。</span><span>ラジネス隊長に使えるカードは、イレカエレシーバーとなんでもレーダーのみ。</span></p>";
         if (sup.lazy === setup.me) h += "<p class='m11-note m17-note m21-note'><span>あなたがラジネス隊長です。あなたの画面では装備カードとフツーノ探知機の使用ボタンが押せなくなっています。</span></p>";
