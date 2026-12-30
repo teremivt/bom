@@ -1091,6 +1091,12 @@
       #ncOpenPopup, #ncPassPopup { width: fit-content; max-width: calc(100vw - 28px); text-align: center; padding: 12px 20px; }
       #ncOpenPopup .m22-pass-row, #ncPassPopup .m22-pass-row { justify-content: center; gap: 8px; margin-top: 8px; }
       #ncOpenPopup .btn, #ncPassPopup .btn { flex: 0 0 auto; width: auto; min-width: 84px; }
+      .m30-chat-btn { flex: 0 0 auto; }
+      #chatBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 98; display: none; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(16, 24, 40, .97); border-top: 1px solid var(--line); }
+      #chatBar.show { display: flex; }
+      #chatInput { flex: 1; min-width: 0; background: #0d1526; color: #f4f7fb; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 1rem; }
+      #nicoLayer { position: fixed; left: 0; right: 0; top: 0; height: 210px; overflow: hidden; pointer-events: none; z-index: 99; }
+      .nico-comment { position: absolute; left: 100%; white-space: nowrap; font-weight: 800; font-size: 1.35rem; color: #fff; text-shadow: 1px 1px 2px rgba(0, 0, 0, .85), -1px 0 2px rgba(0, 0, 0, .6), 0 0 6px rgba(0, 0, 0, .5); will-change: transform; }
       .m22-pass-popup.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); pointer-events: auto; }
       .m22-pass-popup .m22-pass-text { display: block; font-size: .95rem; font-weight: 800; line-height: 1.55; }
       .m22-pass-popup .m22-pass-row { display: flex; flex-wrap: nowrap; gap: 4px; margin-top: 10px; }
@@ -3525,7 +3531,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:07</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 17:12</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3981,6 +3987,11 @@
         <button type="button" class="btn" id="ncOpenNo">いいえ</button>
       </div>
     </div>
+    <div id="chatBar" aria-hidden="true">
+      <input type="text" id="chatInput" maxlength="60" placeholder="コメントを入力" autocomplete="off">
+      <button type="button" class="btn primary" id="chatSend">送信</button>
+    </div>
+    <div id="nicoLayer" aria-hidden="true"></div>
     <div class="m22-pass-popup" id="ncPassPopup" role="alert" aria-hidden="true">
       <span class="m22-pass-text" id="ncPassText"></span>
       <div class="m22-pass-row">
@@ -9457,6 +9468,55 @@
       if (ms.ncHands && m29Refill1(ms)) changed = true;
       return changed;
     }
+    var chatBarOpen = false;
+    var lastChatIdSeen = null;
+    var nicoLane = 0;
+    function spawnNico(text) {
+      var layer = $("nicoLayer");
+      if (!layer) return;
+      var el = document.createElement("span");
+      el.className = "nico-comment";
+      el.textContent = text;
+      el.style.top = (6 + (nicoLane % 5) * 40) + "px";
+      nicoLane++;
+      layer.appendChild(el);
+      if (el.animate) {
+        var an = el.animate([{ transform: "translateX(0)" }, { transform: "translateX(calc(-100vw - 100%))" }], { duration: 8000, easing: "linear" });
+        an.onfinish = function () { el.remove(); };
+      } else { setTimeout(function () { el.remove(); }, 8200); }
+    }
+    function checkChatFlow() {
+      if (setup.mission !== "M30" || !play || !play.ms) return;
+      var log = play.ms.chatLog || [];
+      if (!log.length) return;
+      var last = log[log.length - 1];
+      if (lastChatIdSeen === null) { lastChatIdSeen = last.id; return; }
+      if (lastChatIdSeen === last.id) return;
+      var started = false, spawned = false;
+      log.forEach(function (m) {
+        if (started) { spawnNico(m.text); spawned = true; }
+        if (m.id === lastChatIdSeen) started = true;
+      });
+      if (!spawned) spawnNico(last.text);
+      lastChatIdSeen = last.id;
+    }
+    function sendChatText() {
+      var inp = $("chatInput");
+      if (!inp) return;
+      var text = (inp.value || "").trim();
+      if (!text) return;
+      inp.value = "";
+      updateMs(function (ms) {
+        if (!ms.chatLog) ms.chatLog = [];
+        ms.chatLog.push({ id: Date.now() + "-" + setup.me + "-" + Math.floor(Math.random() * 1e6), text: text });
+        if (ms.chatLog.length > 30) ms.chatLog = ms.chatLog.slice(-30);
+      });
+    }
+    function wireChatBar() {
+      var send = $("chatSend"), inp = $("chatInput");
+      if (send && !send._wired) { send._wired = true; send.onclick = function () { sendChatText(); }; }
+      if (inp && !inp._wired) { inp._wired = true; inp.addEventListener("keydown", function (e) { if (e.key === "Enter") sendChatText(); }); }
+    }
     var ncPassIdx = null;
     function updateNcPassPopup() {
       var pop = $("ncPassPopup");
@@ -9802,6 +9862,8 @@
       updateM22PassPopup(progTop);
       updateNcOpenPopup();
       updateNcPassPopup();
+      wireChatBar();
+      checkChatFlow();
       updateM27Popup(progTop);
       // progress() again would rescan every tile for the identical
       // result — nothing between here and progTop mutates tile state.
@@ -10882,8 +10944,9 @@
         var hint30 = setup.me === play.turn ? "<span class='m11-draw-hint' aria-hidden='true'></span>" : "";
         var stackBtn30 = "<button type='button' class='m11-deck-btn' data-ms='deckFlip' aria-label='数値カードの山札（裏向き）タップで1枚めくる'>" +
           "<span class='m11-deck-stack'>" + hint30 + ncDeckStackHtml(Math.max(rest30, 1)) + (rest30 > 0 ? "<span class='m11-deck-count'>" + rest30 + "枚</span>" : "") + "</span></button>";
+        var chatBtn30 = "<button type='button' class='btn m30-chat-btn' data-ms='m30ChatToggle'>チャット</button>";
         if (cur30 === null) {
-          h = "<div class='m11-row'><div class='m11-stage'>" + stackBtn30 + "</div></div>";
+          h = "<div class='m11-row'><div class='m11-stage'>" + stackBtn30 + chatBtn30 + "</div></div>";
         } else {
           var cut30 = prog.blue[cur30] || 0;
           var key30 = "M30-" + idx30;
@@ -10901,6 +10964,7 @@
           h = "<div class='m11-row'><div class='m11-stage" + (anim30 ? " m11-animating" : "") + "'>" +
             stackBtn30 +
             "<div class='m11-land'><div class='nc-imgs'>" + ncImgHtml(cur30, null, cut30 >= 4, "land") + "</div></div>" +
+            chatBtn30 +
             fly30 +
             "</div></div>";
         }
@@ -11825,6 +11889,16 @@
       }
       if (action === "m29SelOff") {
         updateMs(function (ms) { ms.ncSel = null; });
+        return;
+      }
+      if (action === "m30ChatToggle") {
+        chatBarOpen = !chatBarOpen;
+        var barT = $("chatBar");
+        if (barT) {
+          barT.classList.toggle("show", chatBarOpen);
+          barT.setAttribute("aria-hidden", chatBarOpen ? "false" : "true");
+          if (chatBarOpen) { var inpT = $("chatInput"); if (inpT) inpT.focus(); }
+        }
         return;
       }
       if (action === "m29PassTap") {
