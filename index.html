@@ -1848,6 +1848,7 @@
       /* M17: セルジオ badge — 隊長 (黄)・新人 (緑グラデ)・この人の番
          (赤)・あなた (青) のどれとも被らない紫グラデーション。
          大きさは新人・隊長と完全一致 (.95rem / 4px 14px / 1.35) */
+      .badge.laziness { background: linear-gradient(180deg, #ffc46b, #f59e2c 55%, #d97706); color: #fff; border-color: #7c4a03; text-shadow: 0 1px 2px rgba(90, 50, 0, .6); box-shadow: 0 2px 0 #7c4a03, inset 0 1px 0 rgba(255, 240, 210, .55); font-size: .95rem; padding: 4px 14px; line-height: 1.35; }
       .badge.sergio { background: linear-gradient(180deg, #c084f5, #9333d6 55%, #6d1faf); color: #fff; border-color: #38095e; text-shadow: 0 1px 2px rgba(40, 0, 70, .6); box-shadow: 0 2px 0 #38095e, inset 0 1px 0 rgba(235, 210, 255, .55); font-size: .95rem; padding: 4px 14px; line-height: 1.35; }
       /* M14: 新人 badge — 黄色のハートを「新人」の文字の左に
          小さく添える。大きさはフォントの約0.95倍に留め、
@@ -3496,7 +3497,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:18</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:28</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9362,6 +9363,10 @@
     }
     /* M27: 選ぶ順 (隊長から時計回り) */
     function m27Order() { var o = []; for (var i = 0; i < setup.players; i++) o.push((setup.captain + i) % setup.players); return o; }
+    function m27ChipImgStr(v) {
+      if (v === "Y") return "<span class='chip m22-chip yel'><span class='tk-shadow'></span><span class='tk-sq'></span></span>";
+      return "<span class='chip m22-chip" + (v === 6 || v === 9 ? " u" : "") + "'><span class='tk-shadow'></span><span class='tk-num'>" + v + "</span></span>";
+    }
     function m27ChipSpan(v) {
       if (v === "Y") return "<span class='pick-chip yel is-taken'><span class='tk-shadow'></span><span class='tk-sq'></span></span>";
       return "<span class='pick-chip is-taken" + (v === 6 || v === 9 ? " u" : "") + "'><span class='tk-shadow'></span><span class='tk-num'>" + v + "</span></span>";
@@ -9416,15 +9421,7 @@
       pop.classList.add("show");
       pop.setAttribute("aria-hidden", "false");
     }
-    setInterval(function () {
-      var d = document.getElementById("diagOverlay");
-      if (!d) { d = document.createElement("div"); d.id = "diagOverlay"; d.style.cssText = "position:fixed;top:0;left:0;z-index:9998;background:#004;color:#fff;font-size:13px;padding:6px;white-space:pre-wrap;"; document.body.appendChild(d); }
-      var txt = "rp=" + (window.__rp || 0) + " done=" + (window.__rpDone || 0) + " sig=" + (window.__sig || "-");
-      try { if (game && play) { var pr = progress(); txt += " yc=" + pr.yellowCut + " m27Done=" + !!(play.ms && play.ms.m27Done) + " pool=" + ((play.ms && play.ms.m27Pool) || []).length; } } catch (e) { txt += " diagerr:" + e.message; }
-      d.textContent = txt;
-    }, 500);
     function renderPlay() {
-      window.__rp = (window.__rp || 0) + 1;
       updateGameLog();
       // 単独解除の「スタンド2台持ち」文は3人プレイのときだけ表示する
       document.querySelectorAll(".solo-stand-3p").forEach(function (el) { el.classList.toggle("hidden", setup.players !== 3); });
@@ -9434,7 +9431,6 @@
       // the END of the body, so state this render itself mutates
       // (M15 unlocks, priority-stuck) is captured post-mutation.
       var renderSig = renderSignature();
-      window.__sig = (renderSig !== null && renderSig === lastRenderSig) ? "SAME" : "DIFF";
       if (renderSig !== null && renderSig === lastRenderSig) return;
       $("stCode").textContent = setup.code;
       var m = missionById(setup.mission);
@@ -9460,6 +9456,7 @@
       // M17: 隊長はいない (セルジオが隊長の位置づけ) ので隊長バッジは
       // 出さず、セルジオ役のプレイヤーの手番には「セルジオ」バッジだけ出す
       var captainBadge = (setup.mission !== "M17" && turnP === effectiveCaptain()) ? (setup.mission === "M14" ? " <span class='badge shinjin'>新人</span>" : " <span class='badge captain'>隊長</span>") : "";
+      if (setup.mission === "M28" && game.support && turnP === game.support.lazy) captainBadge = " <span class='badge laziness'>ラジネス</span>";
       if (setup.mission === "M17" && game.support && turnP === game.support.sergio) captainBadge += " <span class='badge sergio'>セルジオ</span>";
       var turnHtml = isMyTurn
         ? "あなたの番です！"
@@ -9684,9 +9681,11 @@
       // M14 only: the captain badge reads 新人 and takes the
       // 切断成功！ button's colours (.badge.shinjin); every other
       // mission keeps the usual yellow 隊長 badge.
-      $("myCaptainBadge").textContent = setup.mission === "M14" ? "新人" : "隊長";
+      var iAmLazy28 = setup.mission === "M28" && game.support && game.support.lazy === setup.me;
+      $("myCaptainBadge").textContent = setup.mission === "M14" ? "新人" : (iAmLazy28 ? "ラジネス" : "隊長");
       $("myCaptainBadge").classList.toggle("shinjin", setup.mission === "M14");
-      $("myCaptainBadge").classList.toggle("hidden", setup.mission === "M17" || setup.me !== effectiveCaptain()); // M17: 隊長はいないので自分の行にも隊長バッジは出さない (代わりに下のセルジオバッジ)
+      $("myCaptainBadge").classList.toggle("laziness", iAmLazy28);
+      $("myCaptainBadge").classList.toggle("hidden", setup.mission === "M17" || (setup.mission === "M28" ? !iAmLazy28 : setup.me !== effectiveCaptain())); // M17: 隊長はいないので自分の行にも隊長バッジは出さない (代わりに下のセルジオバッジ)
       // M17 only: 自分がセルジオなら「セルジオ」バッジを出す
       $("mySergioBadge").classList.toggle("hidden", !(setup.mission === "M17" && game.support && game.support.sergio === setup.me));
       // M13: 抽選数字を自分の手札に持っていない場合だけ、その数字の
@@ -9744,7 +9743,8 @@
         // ヘッダーの「チョキン！」ボタンから)。
         var nm = document.createElement("span"); nm.className = "p-name"; nm.textContent = playerLabel(p);
         head.appendChild(nm);
-        if (p === effectiveCaptain() && setup.mission !== "M17") { var bd = document.createElement("span"); bd.className = setup.mission === "M14" ? "badge shinjin" : "badge captain"; bd.textContent = setup.mission === "M14" ? "新人" : "隊長"; head.appendChild(bd); } // M17: 隊長バッジは出さない (次のセルジオバッジが代わり)
+        if (setup.mission === "M28" && game.support && p === game.support.lazy) { var bd28 = document.createElement("span"); bd28.className = "badge laziness"; bd28.textContent = "ラジネス"; head.appendChild(bd28); }
+        else if (p === effectiveCaptain() && setup.mission !== "M17") { var bd = document.createElement("span"); bd.className = setup.mission === "M14" ? "badge shinjin" : "badge captain"; bd.textContent = setup.mission === "M14" ? "新人" : "隊長"; head.appendChild(bd); } // M17: 隊長バッジは出さない (次のセルジオバッジが代わり)
         // M17 only: セルジオ役のプレイヤーには「セルジオ」バッジを出す
         if (setup.mission === "M17" && game.support && p === game.support.sergio) { var bs = document.createElement("span"); bs.className = "badge sergio"; bs.textContent = "セルジオ"; head.appendChild(bs); }
         // M13: 抽選数字をその人の手札に持っていない場合だけ、その
@@ -10208,7 +10208,6 @@
         }
       }
       fitEquipEffects();
-      window.__rpDone = (window.__rpDone || 0) + 1;
       lastRenderSig = renderSignature();
       applySwapFx();
     }
@@ -10672,7 +10671,7 @@
           (ms.m27Pool || []).forEach(function (v) {
             var takenBy = -1;
             Object.keys(ms.m27Picks).forEach(function (k) { if (ms.m27Picks[k] === v) takenBy = parseInt(k, 10); });
-            h += "<span class='m27-cell'>" + chipImgHtml(v) + "<span>" + (takenBy === -1 ? "未選択" : escHtml(playerLabel(takenBy))) + "</span></span>";
+            h += "<span class='m27-cell'>" + m27ChipImgStr(v) + "<span>" + (takenBy === -1 ? "未選択" : escHtml(playerLabel(takenBy))) + "</span></span>";
           });
           h += "</div><p class='m11-note m17-note m21-note'><span>その数値のコードを持っていない場合は名前の横に置く。</span></p>";
         }
@@ -14384,13 +14383,6 @@
     if (urlCodeApplied) {
       setTimeout(function () { showInviteToast("招待リンクのコードを読み込みました"); }, 350);
     }
-    </script>
-    <script>
-    window.addEventListener("error", function (e) {
-      var d = document.getElementById("errOverlay");
-      if (!d) { d = document.createElement("div"); d.id = "errOverlay"; d.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:9999;background:#a00;color:#fff;font-size:13px;padding:8px;white-space:pre-wrap;"; document.body.appendChild(d); }
-      d.textContent = "ERROR: " + (e.message || "") + " @ " + (e.filename || "") + ":" + (e.lineno || "") + "\n" + ((e.error && e.error.stack) || "");
-    });
     </script>
   </body>
 </html>
