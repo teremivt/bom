@@ -3496,7 +3496,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:10</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 13:18</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -9366,7 +9366,6 @@
       if (v === "Y") return "<span class='pick-chip yel is-taken'><span class='tk-shadow'></span><span class='tk-sq'></span></span>";
       return "<span class='pick-chip is-taken" + (v === 6 || v === 9 ? " u" : "") + "'><span class='tk-shadow'></span><span class='tk-num'>" + v + "</span></span>";
     }
-    var m27AutoKey = "";
     function updateM27Popup(prog) {
       var pop = $("m27Popup");
       if (!pop) return;
@@ -9374,12 +9373,7 @@
       var active = setup.mission === "M27" && game && play && play.ms && !play.outcome && pv && !pv.classList.contains("hidden") && prog;
       if (!active) { pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); return; }
       var ms = play.ms;
-      if (!ms.m27Done) {
-        var key = setup.code + "|" + (play.attempt || 1);
-        if (prog.yellowCut >= 2 && m27AutoKey !== key) { m27AutoKey = key; handleMsAction("m27Trigger", null); }
-        pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true");
-        return;
-      }
+      if (!ms.m27Done) { pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); return; }
       var picks = ms.m27Picks || {};
       var myPickNow27 = picks[setup.me];
       if (myPickNow27 !== updateM27Popup._lastOwn27) {
@@ -9397,7 +9391,7 @@
       if (pickedCount >= (ms.m27Pool || []).length) { pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); return; }
       var order = m27Order();
       var turnP = order[pickedCount];
-      var myTurn = turnP === setup.me && picks[setup.me] === undefined;
+      var canPick = picks[setup.me] === undefined;
       var row = $("m27Row");
       if (row) {
         var rh = "";
@@ -9405,7 +9399,7 @@
           var takenBy = -1;
           Object.keys(picks).forEach(function (k) { if (picks[k] === v) takenBy = parseInt(k, 10); });
           if (takenBy !== -1) rh += m27ChipSpan(v);
-          else if (myTurn) rh += m22PickChipHtml(v, "m27Pick", false);
+          else if (canPick) rh += m22PickChipHtml(v, "m27Pick", false);
           else rh += m27ChipSpan(v).replace("is-taken", "is-wait");
         });
         row.innerHTML = rh;
@@ -10661,7 +10655,7 @@
         // 同じ span の中に続けた (2026-12-26 本人の指示)。
       } else if (id === "M27") {
         if (!ms.m27Done) {
-          h = "<p class='m11-note m17-note m21-note'><span>黄コード2本を切断したらチップを配ります。</span><span>このミッションではフツーノ探知機がありません。</span><span>装備7（非常電池）が出現しません。</span></p>";
+          h = "<p class='m11-note m17-note m21-note'><span>黄コード2本を切断したらチップを配ります。</span><span>フツーノ探知機なし。装備7（非常電池）は出現しません。</span></p>";
         } else {
           var myPick27 = (ms.m27Picks || {})[setup.me];
           h = "<p class='m11-note m17-note m21-note'><span>隊長から順に1つずつ選ぶ。</span>" + (myPick27 !== undefined ? "<span>あなたの選択：" + (myPick27 === "Y" ? "黄" : "値 " + myPick27) + "。</span>" : "") + "</p><div class='m27-cells'>";
@@ -11601,13 +11595,10 @@
         var msNow27 = play.ms || {};
         if (!msNow27.m27Done || !msNow27.m27Pool || msNow27.m27Pool.indexOf(val27) === -1) return;
         var picksNow27 = msNow27.m27Picks || {};
-        if (picksNow27[setup.me] !== undefined) { showBlockedNote("M27：すでに選んでいます。"); return; }
+        if (picksNow27[setup.me] !== undefined) return;
         var taken27 = false;
         Object.keys(picksNow27).forEach(function (k) { if (picksNow27[k] === val27) taken27 = true; });
-        if (taken27) { showBlockedNote("M27：そのチップはすでに選ばれています。"); return; }
-        var order27 = m27Order();
-        var turn27 = order27[Object.keys(picksNow27).length];
-        if (turn27 !== setup.me) { showBlockedNote("M27：隊長から時計回り順に選びます。今は " + playerLabel(turn27) + " の番です。"); return; }
+        if (taken27) return;
         updateMs(function (ms) { ms.m27Picks[setup.me] = val27; });
         return;
       }
@@ -13599,6 +13590,15 @@
     // Called on the acting terminal right after a tile flips
     // cut false -> true (owner = the player who owns the tile).
     function handleCutAdvance(tile, owner) {
+      if (setup.mission === "M27") {
+        var msA27 = ensureMs();
+        if (!msA27.m27Done && progress().yellowCut >= 2) {
+          msA27.m27Done = true;
+          msA27.m27Pool = shuffled([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, "Y"], makeRng(game.seedStr + "|M27")).slice(0, setup.players);
+          msA27.m27Picks = {};
+          stampMs();
+        }
+      }
       var key = cutPairKey(tile);
       var lc = play.lastCut;
       if (key && lc && lc.key === key && lc.player !== owner) {
