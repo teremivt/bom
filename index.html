@@ -3510,7 +3510,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 15:27</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月30日 15:32</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10182,13 +10182,13 @@
             // 使用済みの探知機カードにも「使用済み」表記は出さない
             // (装備カードと同じユーザー指定)。使用済みかどうかは
             // カードの減光 (.used) とボタンの「未使用に戻す」表示で分かる。
-            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<span class='det-name'>フツーノ探知機</span>" + (m58 ? "<span class='det-status'>手番ごとに使用可<br>（M58：回数制限なし・電池切れなし）</span>" : play.detectorUsed[p] ? "" : "<span class='det-example'><span class='det-ex-label'>使用例</span><strong class='det-q'>AかBは1ですか？</strong><span class='det-note'>(数字のみ)</span></span>") + (lazyDet ? "<span class='det-block-note'>（ラジネス隊長はフツーノ探知機を持ちません）</span>" : "") + (noDet34 ? "<span class='det-block-note'>（M34：キャラクターカードが隠されているあいだは個人装備を持っていません）</span>" : "");
+            t.innerHTML = "<strong>" + escHtml(playerLabel(p)) + "</strong>" + (p === setup.me ? " <span class='badge blue'>あなた</span>" : "") + "<span class='det-name'>フツーノ探知機</span>" + (play.detectorUsed[p] ? "" : "<span class='det-example'><span class='det-ex-label'>使用例</span><strong class='det-q'>AかBは1ですか？</strong><span class='det-note'>(数字のみ)</span></span>") + (lazyDet ? "<span class='det-block-note'>（ラジネス隊長はフツーノ探知機を持ちません）</span>" : "") + (noDet34 ? "<span class='det-block-note'>（M34：キャラクターカードが隠されているあいだは個人装備を持っていません）</span>" : "");
             var detReason = sergioDet ? "セルジオはフツーノ探知機を使えません。"
               : lazyDet ? "ラジネス隊長はフツーノ探知機を持ちません。"
               : noDet34 ? "M34：キャラクターカードが隠されているあいだは、誰も個人装備（フツーノ探知機）を持っていません。弱い輪を当てると使えるようになります。" : null;
             var b = document.createElement("button");
             b.type = "button"; b.className = "btn" + (play.detectorUsed[p] ? "" : " primary");
-            b.textContent = m58 ? "使う（この手番）" : (play.detectorUsed[p] ? "未使用に戻す" : "カードを使う");
+            b.textContent = m58 ? "使用制限なし" : (play.detectorUsed[p] ? "未使用に戻す" : "カードを使う");
             b.style.marginLeft = "auto";
             // 禁止中も disabled にはしない: クリックを受けて
             // 理由を下部ポップアップで出し、操作は実行しない。
