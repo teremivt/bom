@@ -3568,7 +3568,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：12月31日 4:22</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：1月1日 23:03</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10136,15 +10136,8 @@
             var ncVal = equipNcOf(idx);
             // ヒミツ底のカードには「数値カード ○（取り除かれ
             // ました）」の黒ピルを出さない (ユーザー指定)。
-            if (!hzThis && m12NcRemoved(idx, prog)) {
-              // 装備の値2本＋数値カードの値2本の両方が切れた
-              // 時点で、数値カードだけが取り除かれ、装備は
-              // 使えるようになる。残っている間は文字ラベル
-              // ではなく、実物どおり数値カード自体を装備
-              // カードの上に重ねて表示する (下の .e-nc
-              // オーバーレイ)。
-              ncNote = " <span class='e-timing'>数値カード " + ncVal + "（取り除かれました）</span>";
-            }
+            // 「数値カード ○（取り除かれました）」の黒ピルは
+            // 全カード共通で出さない (ユーザー指定)。
           }
           var faceDown15 = setup.mission === "M15" && !unlocked && !eq.used;
           /* M23 (公式): 装備カードはランダム7枚の裏向きの山札。
@@ -10363,7 +10356,7 @@
             ncCnts.className = "e-nc-counts";
             var ncCntA = document.createElement("div");
             ncCntA.className = "e-nc-count";
-            ncCntA.textContent = eq.value + " あと" + eqLeft12 + "本";
+            ncCntA.textContent = (hzThis ? "黄" : eq.value) + " あと" + eqLeft12 + "本";
             var ncCntB = document.createElement("div");
             ncCntB.className = "e-nc-count";
             ncCntB.textContent = ncVal + " あと" + ncLeft12 + "本";
