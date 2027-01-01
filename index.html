@@ -2424,6 +2424,12 @@
         min-height: 46px; margin: 0; padding-left: 1ch;
       }
       #otherPlayers .stands-row { grid-area: 1 / 1; }
+      /* 名前だけを少し上げる: 台座の高さ (情報行の下端揃え) から、
+         コードの真ん中くらいの高さへ。バッジ・チップ・ボタンなど
+         名前以外の情報は台座の高さのまま (2027-01-02 本人の指示)。
+         タイル高さ76px・台座46px・重なり40px なので、数字の中心は
+         台座下端から約44px、情報行の中心は約23px、その差 ≈ 21px。 */
+      #myHandPanel .my-name, #otherPlayers .player-head .p-name { transform: translateY(-21px); }
       /* 他プレイヤーのタイル上の空きも通常の 45px と同じ:
          詰めるのは公開チップがはみ出さずに収まる範囲まで
          (2026-12-26 本人の修正)。以前 37px まで詰めたら
@@ -3570,7 +3576,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：1月1日 23:30</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：1月2日 0:15</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
