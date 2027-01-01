@@ -3185,8 +3185,10 @@
         display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 12px; align-items: stretch;
       }
-      #equipList, #detectorList { display: contents; }
-      #equipList .equip-card, #detectorList .equip-card {
+      #equipGrid .equip-card { order: 1; }
+      #equipGrid .equip-card.detector-card { order: 0; }
+      #equipGrid > .hint { grid-column: 1 / -1; order: 1; }
+      #equipGrid .equip-card:not(.detector-card), #equipGrid .equip-card.detector-card {
         width: auto; min-width: 0; margin: 0;
         aspect-ratio: 59 / 86;
         flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px;
@@ -3222,9 +3224,9 @@
          edge — never under the tag. Its size scales with the
          viewport, so even the longest title (9 chars) fits
          within 2 lines at any width */
-      #equipList .equip-card .e-head { order: 1; flex: 0 0 auto; width: 100%; display: flex; align-items: flex-start; }
-      #equipList .equip-card .e-head .e-val { flex: 0 0 auto; margin-right: 6px; }
-      #equipList .equip-card .e-name {
+      #equipGrid .equip-card:not(.detector-card) .e-head { order: 1; flex: 0 0 auto; width: 100%; display: flex; align-items: flex-start; }
+      #equipGrid .equip-card:not(.detector-card) .e-head .e-val { flex: 0 0 auto; margin-right: 6px; }
+      #equipGrid .equip-card:not(.detector-card) .e-name {
         flex: 1 1 auto; min-width: 0;
         font-weight: 800; color: #1c1200; line-height: 1.25;
         font-size: min(1.2vw, 1.05rem);
@@ -3233,7 +3235,7 @@
          inline SVG, no filters, no animation. The overlay
          element is only rendered while the card is locked, so
          it disappears the moment the card unlocks. */
-      #equipList .equip-card { position: relative; }
+      #equipGrid .equip-card:not(.detector-card) { position: relative; }
       .equip-card .e-lock {
         position: absolute; inset: 0; z-index: 3; pointer-events: none;
         border-radius: inherit; overflow: hidden;
@@ -3263,7 +3265,7 @@
          edge carries the cut progress. Absolute positioning +
          the shared .ms-card face only — no filters, no
          animation (performance rule). */
-      #equipList .equip-card .e-nc {
+      #equipGrid .equip-card:not(.detector-card) .e-nc {
         position: absolute; z-index: 2; pointer-events: none;
         top: calc(18% - 2px); left: -2px;
         width: calc(100% + 4px); height: calc(100% + 4px);
@@ -3271,7 +3273,7 @@
       }
       /* the number on the overlaid 数値カード only: 80% of the
          normal .ms-v size — the card itself keeps its size */
-      #equipList .equip-card .e-nc .ms-v { font-size: min(8.8vw, 6.88rem); }
+      #equipGrid .equip-card:not(.detector-card) .e-nc .ms-v { font-size: min(8.8vw, 6.88rem); }
       /* while the 数値カード lies on an equipment card, the
          card lets the overlay spill past its bottom edge and
          stacks above the next row, so the spilled end lies on
@@ -3289,8 +3291,8 @@
          keeps its old clipped look via clip-path. Clicks pass
          through the spilled end (.e-nc is pointer-events:
          none). */
-      #equipList .equip-card.has-nc { overflow: visible; z-index: 5; min-width: 0; min-height: 0; }
-      #equipList .equip-card.has-nc .e-art { clip-path: inset(10px 10px 0 0); }
+      #equipGrid .equip-card:not(.detector-card).has-nc { overflow: visible; z-index: 5; min-width: 0; min-height: 0; }
+      #equipGrid .equip-card:not(.detector-card).has-nc .e-art { clip-path: inset(10px 10px 0 0); }
       /* M12 spacing: while a 数値カード lies on an equipment card,
          its bottom end spills 18% of the card height + 2px past
          the card's bottom edge (card height = column width ×
@@ -3335,19 +3337,19 @@
          locked treatment stays ON TOP of the back art: the whole
          card is still darkened (.locked opacity) and the padlock
          overlay (.e-lock, z-index 3) still sits over it. */
-      #equipList .equip-card.face-down .e-head,
-      #equipList .equip-card.face-down > span:not(.e-val),
-      #equipList .equip-card.face-down .btn { display: none; }
-      #equipList .equip-card .e-back {
+      #equipGrid .equip-card:not(.detector-card).face-down .e-head,
+      #equipGrid .equip-card:not(.detector-card).face-down > span:not(.e-val),
+      #equipGrid .equip-card:not(.detector-card).face-down .btn { display: none; }
+      #equipGrid .equip-card:not(.detector-card) .e-back {
         position: absolute; inset: 0; z-index: 1; pointer-events: none;
       }
-      #equipList .equip-card .e-back svg { display: block; width: 100%; height: 100%; }
+      #equipGrid .equip-card:not(.detector-card) .e-back svg { display: block; width: 100%; height: 100%; }
       /* timing chip (e.g. 自分のターン): the black pill sits
          directly on the orange card — the white panel that used
          to wrap it is gone, and with its padding gone the effect
          panel and button below pack up by that amount */
-      #equipList .equip-card > span:not(.e-val) { order: 2; flex: 0 0 auto; width: 100%; background: transparent; box-shadow: none; border-radius: 0; padding: 0; }
-      #equipList .equip-card .e-effect {
+      #equipGrid .equip-card:not(.detector-card) > span:not(.e-val) { order: 2; flex: 0 0 auto; width: 100%; background: transparent; box-shadow: none; border-radius: 0; padding: 0; }
+      #equipGrid .equip-card:not(.detector-card) .e-effect {
         order: 3; flex: 1 1 auto; min-height: 0; width: 100%;
         margin: 0; overflow: hidden; line-height: 1.5;
       }
@@ -3355,12 +3357,12 @@
          (黄〜橙の四角に黒い ≠) の画像を文中に埋め込む。サイズは
          em 指定なので、効果文のフォント縮小 (fitEquipEffects) に
          連動してトークンも一緒に小さくなる */
-      #equipList .equip-card .e-effect .neq-token-img,
-      #equipList .equip-card .e-effect .eq-token-img {
+      #equipGrid .equip-card:not(.detector-card) .e-effect .neq-token-img,
+      #equipGrid .equip-card:not(.detector-card) .e-effect .eq-token-img {
         width: 1.7em; height: 1.7em; object-fit: contain;
         vertical-align: -0.48em; margin: 0 1px;
       }
-      #equipList .equip-card .btn { order: 4; flex: 0 0 auto; width: 100%; margin: 0; }
+      #equipGrid .equip-card:not(.detector-card) .btn { order: 4; flex: 0 0 auto; width: 100%; margin: 0; }
       /* per-card artwork watermark (装備1〜12, 公式原画の再現):
          pushed right up into the top-right corner of the card
          (slight bleed past the corner, clipped by the card's
@@ -3371,14 +3373,14 @@
          no animation, never takes pointer events — and every
          piece of card content is raised above it (z-index 1),
          so the text stays fully readable. */
-      #equipList .equip-card .e-art {
+      #equipGrid .equip-card:not(.detector-card) .e-art {
         position: absolute; top: -10px; right: -10px; z-index: 0;
         width: 76%; max-width: 168px; padding: 0;
         opacity: .18; pointer-events: none;
       }
-      #equipList .equip-card .e-art svg { display: block; width: 100%; height: auto; }
-      #equipList .equip-card .e-head, #equipList .equip-card > span:not(.e-val),
-      #equipList .equip-card .e-effect, #equipList .equip-card .btn {
+      #equipGrid .equip-card:not(.detector-card) .e-art svg { display: block; width: 100%; height: auto; }
+      #equipGrid .equip-card:not(.detector-card) .e-head, #equipGrid .equip-card:not(.detector-card) > span:not(.e-val),
+      #equipGrid .equip-card:not(.detector-card) .e-effect, #equipGrid .equip-card:not(.detector-card) .btn {
         position: relative; z-index: 1;
       }
       /* --- personal equipment (detector) cards: same box, own design ---
@@ -3386,8 +3388,8 @@
          scrollbar can ever appear inside the card); instead
          fitEquipEffects() shrinks the detector text stepwise
          until it fits the card in full. */
-      #detectorList .equip-card > span { flex: 1 1 auto; min-height: 0; overflow: hidden; }
-      #detectorList .equip-card .btn { flex: 0 0 auto; width: 100%; margin: 0; }
+      #equipGrid .equip-card.detector-card > span { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+      #equipGrid .equip-card.detector-card .btn { flex: 0 0 auto; width: 100%; margin: 0; }
       /* 使用済み label: pulled out of the top-packed flow and
          centred vertically in the text column (the span fills
          the card above the button), so on a used detector card
@@ -3399,8 +3401,8 @@
          centred 使用済み label below (detector cards had no
          position of their own, so the absolute label used to
          anchor to some outer box instead of the card) */
-      #detectorList .equip-card.detector-card { position: relative; }
-      #detectorList .equip-card.detector-card.used .det-status {
+      #equipGrid .equip-card.detector-card.detector-card { position: relative; }
+      #equipGrid .equip-card.detector-card.detector-card.used .det-status {
         position: absolute; left: 0; right: 0; top: 50%;
         transform: translateY(-50%); margin-top: 0; text-align: center;
       }
@@ -3568,7 +3570,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：1月1日 23:03</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：1月1日 23:13</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -3932,7 +3934,7 @@
 
         <div class="panel" id="equipPanel">
           <h2>装備カード</h2>
-          <div id="equipGrid"><div id="detectorList"></div><div id="equipList"></div></div>
+          <div id="equipGrid"></div>
         </div>
 
         <div class="panel" id="logPanel">
@@ -9136,7 +9138,7 @@
        フォントを段階的に小さくする。収まっているカードは元の
        サイズのまま。renderPlay の最後と画面リサイズ時に呼ぶ。 */
     function fitEquipEffects() {
-      var els = document.querySelectorAll("#equipList .equip-card .e-effect");
+      var els = document.querySelectorAll("#equipGrid .equip-card:not(.detector-card) .e-effect");
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
         el.style.fontSize = "";
@@ -9164,7 +9166,7 @@
          はみ出すカードだけプレイヤー名・探知機名・使用例・注記などの
          文字を一律の比率で段階的に小さくし、詰まったら使用例プレートの
          余白も詰めて、全文がカード内に収まるようにする。 */
-      var detSpans = document.querySelectorAll("#detectorList .equip-card > span");
+      var detSpans = document.querySelectorAll("#equipGrid .equip-card.detector-card > span");
       for (var d = 0; d < detSpans.length; d++) {
         var span = detSpans[d];
         var parts = span.querySelectorAll("strong, .det-name, .det-ex-label, .det-note, .det-status, .det-block-note");
@@ -10063,7 +10065,7 @@
       if (!game.cfg.equip || (game.equip.length === 0 && setup.mission !== "M39")) { ep.classList.add("hidden"); }
       else {
         ep.classList.remove("hidden");
-        var el = $("equipList"); el.innerHTML = "";
+        var el = $("equipGrid"); el.innerHTML = "";
         if (setup.mission === "M39") {
           // M39 (公式): 装備カードはボード上に置かない。カード
           // 自体を出さず、探知機リストだけを残す。
@@ -10388,7 +10390,7 @@
           }
           el.appendChild(card);
         });
-        var dl = $("detectorList"); dl.innerHTML = "";
+        var dl = $("equipGrid");
         // M27 (公式): キャラクターカードを配らないので全員フツーノ
         // 探知機を持っていない — カード自体を最初から表示しない
         // X2/X7 (公式): キャラクターカードを配らない (個人装備なし)
