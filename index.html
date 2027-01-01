@@ -3570,7 +3570,7 @@
       <!-- ================= SETUP ================= -->
       <section id="setupView">
         <div class="page-head">
-          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：1月1日 23:13</span></h1>
+          <h1>ボムバスターズオンライン<span style="font-size:.5em; font-weight:400; opacity:.45; margin-left:.4em; letter-spacing:.02em; text-shadow:none;">最終更新：1月1日 23:30</span></h1>
           <div class="invite-preview" id="invitePreview" aria-live="polite"></div>
         </div>
         <div class="wire-strip" aria-hidden="true"></div>
@@ -10092,7 +10092,7 @@
           // 暗転＋鍵マークを残す表示の両方で使う)
           var isSergioMe = setup.mission === "M17" && game.support && game.support.sergio === setup.me;
           var sergioLocked = !!isSergioMe && !eq.used;
-          if (!eq.used && setup.mission === "M14" && game.support && game.support.intern === setup.me && eq.value === 9) useBlocked = "新人（あなた）は装備9（万能氷）を使えません";
+          if (!eq.used && setup.mission === "M14" && effectiveCaptain() === setup.me && eq.value === 9) useBlocked = "新人（あなた）は装備9（万能氷）を使えません";
           if (!eq.used && isSergioMe) useBlocked = "セルジオは装備カードを使えません";
           if (!eq.used && setup.mission === "M28" && game.support && game.support.lazy === setup.me) useBlocked = "ラジネス隊長（あなた）は装備カードを使えません";
           // 押せない理由: disabled にはせず、クリックを受けて
@@ -10668,7 +10668,7 @@
         // M14の補助パネル: 新人のプレイヤー番号 (動的)・
         // 新人がミスすると爆発、の1行と、万能氷の使用不可の
         // 1行の2行構成。ステータス表や説明文は置かない。
-        h = "<p class='m11-note m17-note m21-note'><span>" + (sup.intern + 1) + "Pは新人です。<span style='color:var(--red); display:inline;'>新人がミスすると爆発。</span></span><span>新人は「万能氷」が使えません。</span></p>";
+        h = "<p class='m11-note m17-note m21-note'><span>" + (effectiveCaptain() + 1) + "Pは新人です。<span style='color:var(--red); display:inline;'>新人がミスすると爆発。</span></span><span>新人は「万能氷」が使えません。</span></p>";
       } else if (id === "M15") {
         // M15: 数値カードは M11 と同じ山札形式で見せる。裏向きの
         // 山札 (残り枚数つき) の横に、めくれた現在の対象カード
